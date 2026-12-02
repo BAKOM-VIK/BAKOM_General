@@ -1,0 +1,8 @@
+# Exporte und erzeugte Dateien enthalten Geschäftsdaten und gehören nicht ins Repository
+eingang/*
+!eingang/LIESMICH.txt
+ausgabe/*
+!ausgabe/LIESMICH.txt
+__pycache__/
+*.pyc
+~$*

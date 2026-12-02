@@ -1,0 +1,10 @@
+Ordner «ausgabe»
+================
+
+Hier legt das Werkzeug bei jedem Lauf zwei Dateien ab (mit Datum und Uhrzeit im Namen):
+
+  - Pruefbericht_JJJJMMTT_HHMMSS.xlsx     zuerst öffnen und kontrollieren
+  - AN_EGOV_IMPORT_JJJJMMTT_HHMMSS.xlsx   Importdatei für Acta Nova E-Gov (erst nach der Kontrolle verwenden)
+
+Fehlt die Importdatei, ist ein Selbsttest fehlgeschlagen; der Grund steht im Prüfbericht auf dem Blatt «Übersicht».
+Die Dateien enthalten Geschäftsdaten und werden bewusst nicht ins Git-Repository aufgenommen.

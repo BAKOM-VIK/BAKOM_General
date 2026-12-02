@@ -1,0 +1,13 @@
+Ordner «eingang»
+================
+
+Hier hinein gehören für einen Lauf genau diese Dateien:
+
+  1. der Export des Ordnungssystems aus Acta Nova GEVER   (z. B. AN_GEVER_TTMMJJJJ_HHMMSS.xlsx)
+  2. der Export des Ordnungssystems aus Acta Nova E-Gov   (z. B. AN_EGOV_TTMMJJJJ_HHMMSS.xlsx)
+  3. optional: ein Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide»
+
+Wichtig:
+  - Die Exporte unverändert ablegen (nicht in Excel öffnen und speichern).
+  - Alte Exporte vorher entfernen – es darf je System nur eine Datei im Ordner liegen.
+  - Die Dateien enthalten Geschäftsdaten und werden bewusst nicht ins Git-Repository aufgenommen.

@@ -1,0 +1,2311 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+OS-Abgleich: Ordnungssystem aus Acta Nova GEVER nach Acta Nova E-Gov übertragen
+================================================================================
+
+Zweck
+-----
+Das Ordnungssystem (OS) wird in Acta Nova GEVER geführt (Master, synchronisiert
+mit StrucTool). Die Fachapplikation Acta Nova E-Gov muss dasselbe OS führen,
+aber mit *invertiertem* aktenführendem System:
+
+  * Positionen, die GEVER an E-Gov abgetreten hat (in GEVER «Auswahl möglich =
+    Nein» plus Markierung «E-Gov»), sind in E-Gov aktiv und wählbar.
+  * Positionen, die GEVER selbst führt, sind in E-Gov inaktiv.
+  * Die Aktenführungs-Metadaten (Titel, Archivwürdigkeit, Fristen, Datenschutz,
+    Klassifizierung, Öffentlichkeitsstatus ...) werden aus GEVER übernommen.
+  * Widersprechen sich GEVER und der heutige Zustand von E-Gov, wird nichts
+    automatisch abgeschaltet: Der Fall kommt auf eine Entscheidliste.
+
+Das Skript liest einen GEVER-Export und einen E-Gov-Export (Transportkanal
+«SubjectAreaTransportChannel», Excel) und erzeugt daraus
+
+  1. eine Importdatei für E-Gov (Struktur und TransportIDs des E-Gov-Exports
+     bleiben erhalten; alles Unveränderte bleibt bytegenau wie exportiert) und
+  2. einen Prüfbericht (Excel) für die Kontrolle durch einen Menschen
+     («Human in the loop») inklusive Entscheidliste für Konfliktfälle.
+
+Es werden KEINE Daten in Acta Nova verändert. Der Import der erzeugten Datei
+erfolgt bewusst von Hand durch die zuständige Stelle.
+
+Aufruf
+------
+    python os_abgleich.py --gever GEVER.xlsx --egov EGOV.xlsx
+                          [--entscheide Pruefbericht.xlsx] [--ausgabe ORDNER]
+                          [--belassen EIGENSCHAFT] [--referenz-erlauben WERT]
+
+Ohne Argumente gestartet sucht das Skript die beiden Exporte (und einen
+allfälligen Prüfbericht mit Entscheiden) im Unterordner «eingang» und schreibt
+nach «ausgabe».
+
+Dokumentation: siehe Ordner «docs» (Analyse, Lösungsvorschlag, Anleitung).
+
+Voraussetzungen: Python 3.8 oder neuer. Es werden keine Zusatzpakete benötigt.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import posixpath
+import re
+import sys
+import zipfile
+from collections import Counter, OrderedDict
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+VERSION = "0.1.0 (Prototyp)"
+
+# =============================================================================
+# 1. Fachliche Regeln (hier wird festgelegt, WAS das Skript macht)
+# =============================================================================
+
+STERN = "*"  # Acta Nova: «Wert wird von der übergeordneten Position geerbt»
+
+# Regelarten für Spalten
+SCHLUESSEL = "Schlüssel/Struktur"
+INVERTIEREN = "Invertierung"
+BEMERKUNG = "Bemerkung"
+UEBERNEHMEN = "Übernehmen"
+BELASSEN = "Belassen"
+
+# Regel je Eigenschaft. Die Eigenschaft ist der letzte Teil des technischen
+# Spaltennamens (zweite Zeile der Spaltenüberschrift im Export), weil sich die
+# Namensräume zwischen GEVER und E-Gov unterscheiden
+# (z. B. ...Bund.Domain.Mixins... gegenüber ...Bund.Deletion.Domain.Mixins...).
+# Alles, was hier nicht aufgeführt ist, wird in E-Gov BELASSEN.
+SPALTENREGELN = OrderedDict([
+    # -- Identität und Struktur: bei bestehenden Positionen bleibt E-Gov unverändert
+    ("TransportID", SCHLUESSEL),
+    ("TopLevelSubjectArea", SCHLUESSEL),
+    ("ParentSubjectArea", SCHLUESSEL),
+    ("ShortName", SCHLUESSEL),
+    ("LeadingShortNameSeparator", SCHLUESSEL),
+    # -- Aktenführendes System: wird berechnet (Invertierung)
+    ("IsActive", INVERTIEREN),
+    ("CanBeSelected", INVERTIEREN),
+    ("Remark", BEMERKUNG),
+    # -- Aktenführungs-Metadaten: wirksamer GEVER-Wert wird übernommen
+    ("Name:de", UEBERNEHMEN),
+    ("Name:en", UEBERNEHMEN),
+    ("Name:fr", UEBERNEHMEN),
+    ("Name:it", UEBERNEHMEN),
+    ("DefaultDeletionModeCH", UEBERNEHMEN),          # Archivwürdigkeit
+    ("ArchivalValueReasonOptional", UEBERNEHMEN),    # Beschreibung Methode / Archivwürdigkeit Begründung
+    ("DefaultDeletionBackupYears", UEBERNEHMEN),     # Aufbewahrungsfrist (Jahre)
+    ("DefaultDeletionDelayYears", UEBERNEHMEN),      # Aussonderungsfrist (Jahre)
+    ("RetentionPeriodCategory", UEBERNEHMEN),        # Schutzfristkategorie
+    ("PublicDisclosureIntention", UEBERNEHMEN),      # Öffentlichkeitsstatus Zugangsgesuch
+    ("PublicDisclosureReason", UEBERNEHMEN),         # Öffentlichkeitsstatus Begründung
+    ("DataProtection", UEBERNEHMEN),                 # Datenschutz
+    ("ClassificationCategory", UEBERNEHMEN),         # Klassifizierungskategorie
+])
+
+# Eigenschaften, deren Werte Verweise/Wertelisten sind. Ein GEVER-Wert wird nur
+# geschrieben, wenn er in E-Gov nachweislich vorkommt (sonst könnte der Import
+# an einem unbekannten Verweis scheitern). Ausnahmen: --referenz-erlauben.
+REFERENZ_EIGENSCHAFTEN = {
+    "DefaultDeletionModeCH", "RetentionPeriodCategory", "PublicDisclosureIntention",
+    "DataProtection", "ClassificationCategory", "LeadingGroup",
+}
+
+# Woran wird erkannt, dass GEVER eine Position an die Fachapplikation abgetreten hat?
+# a) Text in «Beschreibung Position» (heutiger Stand der Daten)
+MUSTER_HINWEIS_FACHAPP = re.compile(
+    r"(fachapplikation|fachanwendung|application|applicazione)\s+«?\s*e[\s\-]?gov\b", re.I)
+# b) Spalten, deren Überschrift «Fachanwendung»/«Fachapplikation» enthält, sowie
+#    «Standort» (falls GEVER diese Attribute künftig exportiert) mit Wert «E-Gov»
+MUSTER_SPALTE_FACHANWENDUNG = re.compile(r"fachanwendung|fachapplikation", re.I)
+MUSTER_NAME_FACHAPP = re.compile(r"\be[\s\-]?gov\b", re.I)
+ZUSATZ_MARKER_EIGENSCHAFTEN = {"Location"}
+# Hinweis in E-Gov «Dossiers werden in GEVER geführt» (wird entfernt, sobald E-Gov führt)
+MUSTER_GEVER = re.compile(r"\bGEVER\b")
+MUSTER_VERB_GEFUEHRT = re.compile(r"gef(ü|ue)hrt|g[ée]r[ée]s|gestiti", re.I)
+# Indiz in «Beschreibung Dossierbildung» (nur Hinweis, keine Markierung)
+MUSTER_MIGRIERT = re.compile(r"e[\s\-]?gov\S*\s+migriert", re.I)
+
+# Führung (Soll) einer Position
+F_EGOV = "E-Gov führt"
+F_GEVER = "GEVER führt"
+F_GESPERRT = "in GEVER gesperrt"
+F_UNKLAR = "unklar"
+F_INAKTIV = "in GEVER inaktiv"
+F_STRUKTUR = "Strukturknoten"
+F_NUR_EGOV = "nur in E-Gov"
+
+# Entscheide des Menschen (Blatt «Entscheide» im Prüfbericht)
+E_EGOV = "E-Gov führt"
+E_GEVER = "GEVER führt"
+E_BELASSEN = "belassen"
+ENTSCHEID_WERTE = [E_EGOV, E_GEVER, E_BELASSEN]
+
+KONFLIKT_TEXT = {
+    "K1": "In GEVER wählbar (GEVER führt), in E-Gov aber aktiv – die Position ist heute in beiden Systemen nutzbar.",
+    "K2": "In GEVER nicht wählbar, aber ohne Markierung «E-Gov»; in E-Gov aktiv.",
+    "K3": "In GEVER als «E-Gov» markiert, aber weiterhin wählbar (Auswahl möglich = Ja).",
+    "K4": "Position existiert nur in E-Gov und ist dort aktiv (im GEVER-/StrucTool-OS nicht vorhanden).",
+    "K5": "In GEVER inaktiv, in E-Gov aktiv.",
+    "K6": "In GEVER Strukturknoten (hat Unterpositionen), in E-Gov aktive Position ohne Unterpositionen.",
+}
+
+
+class Abbruch(Exception):
+    """Fachlicher Abbruch mit einer für Anwender verständlichen Meldung."""
+
+
+# =============================================================================
+# 2. Kleine Helfer
+# =============================================================================
+
+NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+NS_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+RE_ZELLREF = re.compile(r"^([A-Z]+)(\d+)$")
+RE_GUID = re.compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
+RE_STEUERZEICHEN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+RE_VERWEIS = re.compile(
+    r"^(?:[#!][^#!]*[#!])?(.*?)(?:#GEV)?:\w*(?:ClassificationType|TenantGroup|SubjectArea|Template|ApplicationContext)$")
+EXCEL_NULLDATUM = dt.datetime(1899, 12, 30)
+
+
+def spalten_buchstabe(index):
+    """0 -> 'A', 26 -> 'AA'"""
+    text, n = "", index + 1
+    while n:
+        n, rest = divmod(n - 1, 26)
+        text = chr(65 + rest) + text
+    return text
+
+
+def spalten_index(buchstaben):
+    """'A' -> 0, 'AA' -> 26"""
+    n = 0
+    for zeichen in buchstaben:
+        n = n * 26 + (ord(zeichen) - 64)
+    return n - 1
+
+
+def leer(wert):
+    return wert is None or (isinstance(wert, str) and wert == "")
+
+
+def gleich(a, b):
+    """Wertevergleich: leer == leer, 5 == 5.0, aber True != 1."""
+    if leer(a) and leer(b):
+        return True
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return float(a) == float(b)
+    return a == b
+
+
+def anzeige(wert):
+    """Wert für den Prüfbericht als Text."""
+    if wert is None:
+        return ""
+    if wert is True:
+        return "Ja"
+    if wert is False:
+        return "Nein"
+    if isinstance(wert, dt.datetime):
+        if wert.time() == dt.time(0, 0):
+            return wert.strftime("%d.%m.%Y")
+        return wert.strftime("%d.%m.%Y %H:%M")
+    if isinstance(wert, float) and wert.is_integer():
+        return str(int(wert))
+    return str(wert)
+
+
+def kurz(wert):
+    """Lesbare Kurzform (Verweise wie '#Typ#Wert#GEV:Typ' werden auf 'Wert' gekürzt)."""
+    if wert == STERN:
+        return "* (geerbt)"
+    if isinstance(wert, str) and "\n" not in wert:
+        treffer = RE_VERWEIS.match(wert)
+        if treffer and treffer.group(1):
+            return treffer.group(1)
+    return anzeige(wert)
+
+
+def zeilenumbrueche(text):
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def xml_text(text):
+    text = RE_STEUERZEICHEN.sub("", text)
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def xml_attr(text):
+    return xml_text(text).replace('"', "&quot;")
+
+
+def nummernschluessel(nummer):
+    """Sortierschlüssel: lexikografisch entspricht der Baumreihenfolge des OS."""
+    return nummer
+
+
+# =============================================================================
+# 3. Excel-Dateien lesen (nur Standardbibliothek)
+# =============================================================================
+
+def _si_text(element):
+    """Text eines <si>/<is>-Elements (einfacher Text oder Rich-Text-Läufe)."""
+    teile = []
+    for kind in element:
+        name = kind.tag.rsplit("}", 1)[-1]
+        if name == "t":
+            teile.append(kind.text or "")
+        elif name == "r":
+            for enkel in kind:
+                if enkel.tag.rsplit("}", 1)[-1] == "t":
+                    teile.append(enkel.text or "")
+    text = "".join(teile)
+    text = re.sub(r"_x([0-9A-Fa-f]{4})_", lambda m: chr(int(m.group(1), 16)), text)
+    return zeilenumbrueche(text)
+
+
+def _ist_datumsformat(numfmt_id, eigene_formate):
+    if numfmt_id in eigene_formate:
+        code = eigene_formate[numfmt_id]
+        code = re.sub(r'"[^"]*"', "", code)
+        code = re.sub(r"\[[^\]]*\]", "", code)
+        code = re.sub(r"\\.", "", code)
+        return bool(re.search(r"[dmyhs]", code, re.I)) and "general" not in code.lower()
+    return 14 <= numfmt_id <= 22 or 27 <= numfmt_id <= 36 or 45 <= numfmt_id <= 47 or 50 <= numfmt_id <= 58
+
+
+class Arbeitsmappe:
+    """Eine .xlsx-Datei: alle Paketteile als Bytes plus gelesene Zellwerte."""
+
+    def __init__(self, pfad):
+        self.pfad = Path(pfad)
+        try:
+            with zipfile.ZipFile(self.pfad) as paket:
+                self.infos = paket.infolist()
+                self.teile = OrderedDict((info.filename, paket.read(info.filename)) for info in self.infos)
+        except FileNotFoundError:
+            raise Abbruch("Die Datei «%s» wurde nicht gefunden." % self.pfad)
+        except (zipfile.BadZipFile, OSError) as fehler:
+            raise Abbruch("Die Datei «%s» ist keine lesbare Excel-Datei (.xlsx): %s" % (self.pfad.name, fehler))
+        self._cache = {}
+        self.formeln = 0   # Anzahl gelesener Formelzellen (ein unveränderter Acta-Nova-Export enthält keine)
+        self._lese_struktur()
+
+    # -- Paketstruktur -------------------------------------------------------
+    def _xml(self, teil):
+        try:
+            return ET.fromstring(self.teile[teil])
+        except KeyError:
+            raise Abbruch("In «%s» fehlt der Teil «%s» – ist das eine Excel-Arbeitsmappe?" % (self.pfad.name, teil))
+        except ET.ParseError as fehler:
+            raise Abbruch("«%s»: Teil «%s» ist kein gültiges XML (%s)." % (self.pfad.name, teil, fehler))
+
+    @staticmethod
+    def _ziel(basis_teil, ziel):
+        if ziel.startswith("/"):
+            return ziel[1:]
+        return posixpath.normpath(posixpath.join(posixpath.dirname(basis_teil), ziel))
+
+    def _beziehungen(self, teil):
+        rels = posixpath.join(posixpath.dirname(teil), "_rels", posixpath.basename(teil) + ".rels")
+        ergebnis = []
+        if rels in self.teile:
+            for rel in self._xml(rels):
+                ergebnis.append((rel.get("Id"), rel.get("Type") or "", self._ziel(teil, rel.get("Target") or "")))
+        return ergebnis
+
+    def _lese_struktur(self):
+        self.wb_teil = "xl/workbook.xml"
+        if "_rels/.rels" in self.teile:
+            for rel in self._xml("_rels/.rels"):
+                if (rel.get("Type") or "").endswith("/officeDocument"):
+                    self.wb_teil = self._ziel("", rel.get("Target") or "")
+        wurzel = self._xml(self.wb_teil)
+        if wurzel.tag != "{%s}workbook" % NS_MAIN:
+            raise Abbruch("«%s» hat ein nicht unterstütztes Excel-Format (bitte als normale .xlsx-Datei speichern)."
+                          % self.pfad.name)
+        ns = "{%s}" % NS_MAIN
+        beziehungen = self._beziehungen(self.wb_teil)
+        ziel_von_id = dict((rid, ziel) for rid, _typ, ziel in beziehungen)
+        self.sst_teil = next((z for _i, t, z in beziehungen if t.endswith("/sharedStrings")), None)
+        self.stil_teil = next((z for _i, t, z in beziehungen if t.endswith("/styles")), None)
+        eigenschaften = wurzel.find(ns + "workbookPr")
+        self.date1904 = eigenschaften is not None and eigenschaften.get("date1904") in ("1", "true")
+        self.blaetter = []  # (Name, Teil)
+        for blatt in wurzel.find(ns + "sheets"):
+            self.blaetter.append((blatt.get("name"), ziel_von_id.get(blatt.get("{%s}id" % NS_REL))))
+        # gemeinsame Zeichenketten
+        self.sst = []
+        if self.sst_teil and self.sst_teil in self.teile:
+            for si in self._xml(self.sst_teil):
+                if si.tag == ns + "si":
+                    self.sst.append(_si_text(si))
+        # Datumsformate
+        self.datumsstile = set()
+        self.xf_numfmt = []
+        if self.stil_teil and self.stil_teil in self.teile:
+            stile = self._xml(self.stil_teil)
+            eigene = {}
+            numfmts = stile.find(ns + "numFmts")
+            if numfmts is not None:
+                for nf in numfmts:
+                    try:
+                        eigene[int(nf.get("numFmtId"))] = nf.get("formatCode") or ""
+                    except (TypeError, ValueError):
+                        pass
+            xfs = stile.find(ns + "cellXfs")
+            if xfs is not None:
+                for index, xf in enumerate(xfs):
+                    numfmt = int(xf.get("numFmtId") or 0)
+                    self.xf_numfmt.append(numfmt)
+                    if _ist_datumsformat(numfmt, eigene):
+                        self.datumsstile.add(index)
+
+    # -- Zellwerte -----------------------------------------------------------
+    def blattnamen(self):
+        return [name for name, _teil in self.blaetter]
+
+    def teil_von_blatt(self, name):
+        for blattname, teil in self.blaetter:
+            if blattname == name:
+                return teil
+        raise Abbruch("In «%s» fehlt das Arbeitsblatt «%s»." % (self.pfad.name, name))
+
+    def _zellwert(self, zelle, ns):
+        typ = zelle.get("t")
+        v = zelle.find(ns + "v")
+        text = v.text if v is not None else None
+        if zelle.find(ns + "f") is not None:
+            self.formeln += 1
+            if text is None:
+                raise Abbruch("«%s», Zelle %s enthält eine Formel ohne berechneten Wert. Bitte den Export unverändert "
+                              "verwenden, so wie er aus Acta Nova heruntergeladen wurde." % (self.pfad.name, zelle.get("r")))
+        if typ == "s":
+            if text is None:
+                return None
+            wert = self.sst[int(text)]
+            return wert if wert != "" else None
+        if typ == "inlineStr":
+            inline = zelle.find(ns + "is")
+            wert = _si_text(inline) if inline is not None else None
+            return wert if wert else None
+        if typ == "b":
+            return None if text is None else text.strip() in ("1", "true")
+        if typ in ("str", "e"):
+            return zeilenumbrueche(text) if text else None
+        if text is None or text.strip() == "":
+            return None
+        if typ == "d":
+            try:
+                return dt.datetime.fromisoformat(text.strip().rstrip("Z"))
+            except ValueError:
+                return text
+        try:
+            stil = int(zelle.get("s") or 0)
+        except ValueError:
+            stil = 0
+        try:
+            if stil in self.datumsstile:
+                tage = float(text)
+                if self.date1904:
+                    tage += 1462
+                return EXCEL_NULLDATUM + dt.timedelta(days=tage)
+            if re.match(r"^-?\d+$", text.strip()):
+                return int(text)
+            zahl = float(text)
+            return int(zahl) if zahl.is_integer() and abs(zahl) < 1e15 else zahl
+        except ValueError:
+            return text
+
+    def zellen(self, blattname):
+        """dict: Zeilennummer (ab 1) -> dict: Spaltenindex (ab 0) -> Wert (nur gefüllte Zellen)."""
+        if blattname in self._cache:
+            return self._cache[blattname]
+        teil = self.teil_von_blatt(blattname)
+        wurzel = self._xml(teil)
+        ns = "{%s}" % NS_MAIN
+        daten = OrderedDict()
+        blattdaten = wurzel.find(ns + "sheetData")
+        zeilennr = 0
+        if blattdaten is not None:
+            for zeile in blattdaten.findall(ns + "row"):
+                zeilennr = int(zeile.get("r")) if zeile.get("r") else zeilennr + 1
+                spalte = -1
+                for zelle in zeile.findall(ns + "c"):
+                    ref = RE_ZELLREF.match(zelle.get("r") or "")
+                    spalte = spalten_index(ref.group(1)) if ref else spalte + 1
+                    wert = self._zellwert(zelle, ns)
+                    if wert is not None:
+                        daten.setdefault(zeilennr, {})[spalte] = wert
+        self._cache[blattname] = daten
+        return daten
+
+    def matrix(self, blattname):
+        """Liste von Zeilen (Index 0 = Zeile 1), jede Zeile als Liste gleicher Länge."""
+        daten = self.zellen(blattname)
+        if not daten:
+            return []
+        breite = max(max(z) for z in daten.values() if z) + 1
+        hoehe = max(daten)
+        return [[daten.get(nr, {}).get(sp) for sp in range(breite)] for nr in range(1, hoehe + 1)]
+
+
+# =============================================================================
+# 4. Ein Acta-Nova-Export des Ordnungssystems
+# =============================================================================
+
+class Spalte:
+    def __init__(self, index, kopf):
+        self.index = index
+        self.buchstabe = spalten_buchstabe(index)
+        kopf = zeilenumbrueche(str(kopf)).strip()
+        erste, _trenner, zweite = kopf.partition("\n")
+        self.bezeichnung = erste.strip()
+        self.technisch = (zweite.strip() or erste.strip())
+        self.eigenschaft = self.technisch.rsplit(".", 1)[-1]
+
+    def __repr__(self):
+        return "<Spalte %s %s>" % (self.buchstabe, self.eigenschaft)
+
+
+class Export:
+    """Ein Excel-Export des Transportkanals «SubjectAreaTransportChannel»."""
+
+    PFLICHT = ["TransportID", "ParentSubjectArea", "TopLevelSubjectArea", "ShortName",
+               "LeadingShortNameSeparator", "IsActive", "CanBeSelected", "Remark", "Name:de"]
+
+    def __init__(self, pfad):
+        self.mappe = Arbeitsmappe(pfad)
+        self.name = self.mappe.pfad.name
+        self._lese_inhalt()
+        self._lese_positionen()
+        self._lese_hierarchie()
+        self._baue_baum()
+
+    # -- Blatt «Inhalt» ------------------------------------------------------
+    def _lese_inhalt(self):
+        namen = self.mappe.blattnamen()
+        if not namen:
+            raise Abbruch("«%s» enthält keine Arbeitsblätter." % self.name)
+        zeilen = self.mappe.matrix(namen[0])
+        self.kanal = {}
+        self.alias = OrderedDict()  # Alias -> Arbeitsblattname oder None
+        json_zeile = None
+        for index, zeile in enumerate(zeilen):
+            zelle = zeile[1] if len(zeile) > 1 else None
+            if isinstance(zelle, str) and zelle.lstrip().startswith("{"):
+                try:
+                    self.kanal = json.loads(zelle)
+                    json_zeile = index
+                    break
+                except ValueError:
+                    pass
+        for zeile in zeilen[(json_zeile + 1) if json_zeile is not None else 0:]:
+            a = zeile[0] if len(zeile) > 0 else None
+            b = zeile[1] if len(zeile) > 1 else None
+            c = zeile[2] if len(zeile) > 2 else None
+            if isinstance(a, str) and isinstance(b, str) and RE_GUID.match(b.strip()):
+                self.alias[a.strip()] = c.strip() if isinstance(c, str) and c.strip() else None
+        self.app_titel = str(self.kanal.get("AppTitle") or "")
+        self.export_zeit = str(self.kanal.get("ExportDateTime") or "")
+        self.export_name = str(self.kanal.get("Name") or "")
+        self.ist_egov = bool(re.search(r"e-?gov", self.app_titel, re.I))
+
+        def blatt(alias, ersatz_index):
+            name = self.alias.get(alias)
+            if name and name in namen:
+                return name
+            return namen[ersatz_index] if len(namen) > ersatz_index else None
+
+        self.blatt_positionen = blatt("SubjectArea", 1)
+        self.blatt_hierarchie = blatt("TopLevelSubjectArea", 2)
+        self.blatt_standard = blatt("DefaultSubjectArea", 3)
+        if not self.blatt_positionen:
+            raise Abbruch("«%s» sieht nicht wie ein Export des Ordnungssystems aus "
+                          "(Arbeitsblatt «Ordnungsposition» fehlt)." % self.name)
+
+    # -- Tabellenblätter -----------------------------------------------------
+    def _lese_tabelle(self, blattname):
+        zeilen = self.mappe.zellen(blattname)
+        kopf = zeilen.get(1, {})
+        if not kopf:
+            raise Abbruch("«%s», Blatt «%s»: Die Kopfzeile fehlt." % (self.name, blattname))
+        spalten = [Spalte(index, kopf[index]) for index in sorted(kopf)]
+        doppelt = [e for e, n in Counter(s.eigenschaft for s in spalten).items() if n > 1]
+        if doppelt:
+            raise Abbruch("«%s», Blatt «%s»: Spaltennamen sind nicht eindeutig: %s"
+                          % (self.name, blattname, ", ".join(doppelt)))
+        eintraege = []
+        for nr in sorted(zeilen):
+            if nr == 1 or not zeilen[nr]:
+                continue
+            eintrag = dict((s.eigenschaft, zeilen[nr].get(s.index)) for s in spalten)
+            eintrag["_zeile"] = nr
+            eintraege.append(eintrag)
+        return spalten, eintraege
+
+    def _lese_positionen(self):
+        self.spalten, self.positionen = self._lese_tabelle(self.blatt_positionen)
+        self.spalte = dict((s.eigenschaft, s) for s in self.spalten)
+        fehlend = [e for e in self.PFLICHT if e not in self.spalte]
+        if fehlend:
+            raise Abbruch("«%s»: Im Blatt «%s» fehlen erwartete Spalten: %s. Ist das ein Export des "
+                          "Ordnungssystems (Transportkanal SubjectAreaTransportChannel)?"
+                          % (self.name, self.blatt_positionen, ", ".join(fehlend)))
+        if not self.positionen:
+            raise Abbruch("«%s»: Das Blatt «%s» enthält keine Positionen." % (self.name, self.blatt_positionen))
+        for pos in self.positionen:
+            if leer(pos.get("TransportID")):
+                raise Abbruch("«%s», Zeile %d: TransportID fehlt." % (self.name, pos["_zeile"]))
+            pos["TransportID"] = str(pos["TransportID"])
+            for eig in ("IsActive", "CanBeSelected"):
+                if not isinstance(pos.get(eig), bool):
+                    raise Abbruch("«%s», Zeile %d: Die Spalte «%s» enthält keinen Ja/Nein-Wert (gefunden: «%s»). "
+                                  "Bitte den Export unverändert verwenden." % (self.name, pos["_zeile"],
+                                                                                self.spalte[eig].bezeichnung, anzeige(pos.get(eig))))
+        self.zeile_von_tid = OrderedDict()
+        for pos in self.positionen:
+            if pos["TransportID"] in self.zeile_von_tid:
+                raise Abbruch("«%s»: TransportID «%s» kommt mehrfach vor." % (self.name, pos["TransportID"]))
+            self.zeile_von_tid[pos["TransportID"]] = pos
+
+    def _lese_hierarchie(self):
+        self.hierarchie = {}
+        self.hier_spalten = []
+        self.standard = {}
+        self.std_spalten = []
+        if self.blatt_hierarchie:
+            self.hier_spalten, zeilen = self._lese_tabelle(self.blatt_hierarchie)
+            if len(zeilen) != 1:
+                raise Abbruch("«%s»: Das Blatt «%s» muss genau eine Ordnungspositionshierarchie enthalten "
+                              "(gefunden: %d). Bitte nur das eine Ordnungssystem exportieren."
+                              % (self.name, self.blatt_hierarchie, len(zeilen)))
+            self.hierarchie = zeilen[0]
+        if self.blatt_standard:
+            self.std_spalten, zeilen = self._lese_tabelle(self.blatt_standard)
+            ziel = str(self.hierarchie.get("ParentSubjectArea") or "").rpartition(":")[0]
+            for zeile in zeilen:
+                if str(zeile.get("TransportID")) == ziel or len(zeilen) == 1:
+                    self.standard = zeile
+                    break
+        self.hier_id = str(self.hierarchie.get("TransportID") or "")
+        self.hier_kurz = str(self.hierarchie.get("ShortName") or "")
+
+    def abweichungen_vom_original(self):
+        """Indizien, dass die Datei nach dem Export in einer Office-Anwendung gespeichert wurde."""
+        gruende = []
+        teil = self.mappe.teil_von_blatt(self.blatt_positionen)
+        anfang = self.mappe.teile[teil][:400].decode("utf-8", "replace")
+        if "<x:worksheet" not in anfang:
+            gruende.append("anderer innerer Aufbau als ein Acta-Nova-Export")
+        if not any(name.endswith(".psmdcp") for name in self.mappe.teile):
+            gruende.append("Dateieigenschaften fehlen")
+        if self.mappe.formeln:
+            gruende.append("%d Zellen enthalten Formeln" % self.mappe.formeln)
+        return gruende
+
+    # -- Baum, Positionsnummern, Vererbung ------------------------------------
+    @staticmethod
+    def verweis(wert):
+        """'<TransportID>:<Alias>' -> (TransportID, Alias)"""
+        tid, _trenner, alias = str(wert or "").rpartition(":")
+        return tid, alias
+
+    def _baue_baum(self):
+        self.eltern = {}
+        self.kinder = dict((tid, []) for tid in self.zeile_von_tid)
+        alias_zaehler = Counter()
+        for tid, pos in self.zeile_von_tid.items():
+            eltern_tid, alias = self.verweis(pos.get("ParentSubjectArea"))
+            if eltern_tid in self.zeile_von_tid and alias != "TopLevelSubjectArea":
+                self.eltern[tid] = eltern_tid
+                self.kinder[eltern_tid].append(tid)
+                alias_zaehler[alias] += 1
+            elif alias == "TopLevelSubjectArea" or eltern_tid == self.hier_id:
+                self.eltern[tid] = None
+            else:
+                raise Abbruch("«%s», Zeile %d: Die übergeordnete Position «%s» ist im Export nicht enthalten. "
+                              "Bitte das Ordnungssystem vollständig exportieren."
+                              % (self.name, pos["_zeile"], pos.get("ParentSubjectArea")))
+        self.alias_position = alias_zaehler.most_common(1)[0][0] if alias_zaehler else "SubjectArea"
+        self._wirksam = {}
+        self.tiefe = {}
+        self.nummer = {}
+        for tid in self.zeile_von_tid:
+            self._berechne_nummer(tid, set())
+        self.tid_von_nummer = {}
+        for tid, nummer in self.nummer.items():
+            if nummer in self.tid_von_nummer:
+                raise Abbruch("«%s»: Die Positionsnummer «%s» kommt mehrfach vor (TransportID «%s» und «%s»)."
+                              % (self.name, nummer, self.tid_von_nummer[nummer], tid))
+            self.tid_von_nummer[nummer] = tid
+
+    def _berechne_nummer(self, tid, unterwegs):
+        if tid in self.nummer:
+            return self.nummer[tid]
+        if tid in unterwegs:
+            raise Abbruch("«%s»: Die Hierarchie enthält einen Zirkelbezug bei TransportID «%s»." % (self.name, tid))
+        unterwegs.add(tid)
+        pos = self.zeile_von_tid[tid]
+        kurzname = anzeige(pos.get("ShortName"))
+        eltern = self.eltern[tid]
+        if eltern is None:
+            self.tiefe[tid] = 0
+            self.nummer[tid] = kurzname
+        else:
+            oben = self._berechne_nummer(eltern, unterwegs)
+            trenner = self.wirksam(tid, "LeadingShortNameSeparator")
+            self.tiefe[tid] = self.tiefe[eltern] + 1
+            self.nummer[tid] = oben + (anzeige(trenner) if not leer(trenner) else "") + kurzname
+        unterwegs.discard(tid)
+        return self.nummer[tid]
+
+    def wirksam_oben(self, eigenschaft):
+        """Wert, den eine Position der obersten Ebene erbt (Hierarchie, sonst Standardeinstellung)."""
+        wert = self.hierarchie.get(eigenschaft, STERN) if self.hierarchie else STERN
+        if wert == STERN:
+            wert = self.standard.get(eigenschaft) if self.standard else None
+            if wert == STERN:
+                wert = None
+        return wert
+
+    def wirksam(self, tid, eigenschaft):
+        """Wirksamer Wert einer Eigenschaft (löst '*' = geerbt über die Hierarchie auf)."""
+        schluessel = (tid, eigenschaft)
+        if schluessel in self._wirksam:
+            return self._wirksam[schluessel]
+        kette = []
+        aktuell = tid
+        wert = None
+        while True:
+            if (aktuell, eigenschaft) in self._wirksam:
+                wert = self._wirksam[(aktuell, eigenschaft)]
+                break
+            kette.append(aktuell)
+            wert = self.zeile_von_tid[aktuell].get(eigenschaft)
+            if wert != STERN:
+                break
+            aktuell = self.eltern[aktuell]
+            if aktuell is None:
+                wert = self.wirksam_oben(eigenschaft)
+                break
+            if len(kette) > 1000:
+                raise Abbruch("«%s»: Zirkelbezug in der Hierarchie." % self.name)
+        for element in kette:
+            self._wirksam[(element, eigenschaft)] = wert
+        return wert
+
+    def bekannte_werte(self, eigenschaft):
+        """Alle Werte, die in diesem Export für eine Eigenschaft vorkommen (ohne '*' und leer)."""
+        werte = set()
+        for quelle in (self.positionen, [self.hierarchie], [self.standard]):
+            for zeile in quelle:
+                wert = zeile.get(eigenschaft) if zeile else None
+                if not leer(wert) and wert != STERN:
+                    werte.add(wert)
+        return werte
+
+
+# =============================================================================
+# 5. Entscheide einlesen (Blatt «Entscheide» eines früheren Prüfberichts)
+# =============================================================================
+
+def lese_entscheide(pfad):
+    """Liefert dict: Positionsnummer -> (Entscheid, Bemerkung)."""
+    mappe = Arbeitsmappe(pfad)
+    if "Entscheide" not in mappe.blattnamen():
+        raise Abbruch("«%s» enthält kein Blatt «Entscheide». Bitte den Prüfbericht eines früheren Laufs angeben."
+                      % mappe.pfad.name)
+    zeilen = mappe.matrix("Entscheide")
+    if not zeilen:
+        return {}
+    kopf = [str(z).strip().lower() if z is not None else "" for z in zeilen[0]]
+
+    def spalte(*namen):
+        for name in namen:
+            for index, text in enumerate(kopf):
+                if text.startswith(name):
+                    return index
+        return None
+
+    sp_pos, sp_ent, sp_bem = spalte("position"), spalte("entscheid"), spalte("bemerkung")
+    if sp_pos is None or sp_ent is None:
+        raise Abbruch("«%s», Blatt «Entscheide»: Die Spalten «Position» und «Entscheid» wurden nicht gefunden."
+                      % mappe.pfad.name)
+    entscheide = OrderedDict()
+    fehler = []
+    for nr, zeile in enumerate(zeilen[1:], start=2):
+        position, entscheid = zeile[sp_pos], zeile[sp_ent]
+        if leer(position) or leer(entscheid):
+            continue
+        if not isinstance(position, str):
+            fehler.append("Zeile %d: Die Position «%s» ist als Zahl statt als Text gespeichert." % (nr, position))
+            continue
+        text = str(entscheid).strip().lower().replace(chr(0x2011), "-")  # geschützter Bindestrich
+        if text.startswith("e-gov") or text.startswith("egov"):
+            code = E_EGOV
+        elif text.startswith("gever"):
+            code = E_GEVER
+        elif text.startswith("belassen"):
+            code = E_BELASSEN
+        else:
+            fehler.append("Zeile %d: Entscheid «%s» ist ungültig (erlaubt: %s)."
+                          % (nr, entscheid, ", ".join(ENTSCHEID_WERTE)))
+            continue
+        bemerkung = zeile[sp_bem] if sp_bem is not None and sp_bem < len(zeile) else None
+        entscheide[position.strip()] = (code, anzeige(bemerkung))
+    if fehler:
+        raise Abbruch("Im Blatt «Entscheide» von «%s» sind Einträge fehlerhaft:\n  - %s"
+                      % (mappe.pfad.name, "\n  - ".join(fehler)))
+    return entscheide
+
+
+# =============================================================================
+# 6. Der eigentliche Abgleich
+# =============================================================================
+
+class Pos:
+    """Eine Position im zusammengeführten Baum (GEVER und/oder E-Gov)."""
+
+    def __init__(self, nr):
+        self.nr = nr
+        self.gever = None        # Zeile aus dem GEVER-Export
+        self.egov = None         # Zeile aus dem E-Gov-Export (None = neue Position)
+        self.gever_tid = None
+        self.egov_tid = None     # TransportID in E-Gov (bestehend oder neu vergeben)
+        self.eltern = None       # Nummer der übergeordneten Position
+        self.kinder = []
+        self.tiefe = 0
+        self.knoten_gever = False
+        self.knoten_egov = False
+        self.markierung = []     # Quellen der Markierung «E-Gov» in GEVER
+        self.fuehrung = None
+        self.konflikt = None
+        self.entscheid = None
+        self.entscheid_bemerkung = ""
+        self.eigen_aktiv = False
+        self.aktiv_neu = None
+        self.auswahl_neu = None
+        self.grund = ""
+        self.neu_werte = {}      # Eigenschaft -> neuer Rohwert
+        self.regel = {}          # Eigenschaft -> Begründung der Änderung
+        self.gesperrt = set()    # Eigenschaften, deren GEVER-Wert nicht geschrieben werden durfte
+        self.zeile_neu = None    # Zeilennummer in der Importdatei
+
+    @property
+    def neu(self):
+        return self.egov is None
+
+    @property
+    def titel(self):
+        quelle = self.gever or self.egov or {}
+        return anzeige(quelle.get("Name:de"))
+
+    def roh(self, eigenschaft):
+        """Aktueller Rohwert in der Zieldatei (nach bisher beschlossenen Änderungen)."""
+        if eigenschaft in self.neu_werte:
+            return self.neu_werte[eigenschaft]
+        return self.egov.get(eigenschaft) if self.egov else None
+
+    def roh_alt(self, eigenschaft):
+        return self.egov.get(eigenschaft) if self.egov else None
+
+
+class Abgleich:
+    def __init__(self, gever, egov, entscheide=None, erlaubte_referenzen=(), belassen=()):
+        self.gever = gever
+        self.egov = egov
+        self.entscheide = dict(entscheide or {})
+        self.erlaubte_referenzen = set(erlaubte_referenzen or ())
+        self.belassen = set(belassen or ())   # Eigenschaften, die ausnahmsweise NICHT übernommen werden
+        unbekannt = [e for e in self.belassen if SPALTENREGELN.get(e) != UEBERNEHMEN]
+        if unbekannt:
+            raise Abbruch("--belassen: «%s» ist keine Eigenschaft, die übernommen wird. Möglich sind: %s"
+                          % (", ".join(unbekannt), ", ".join(e for e, r in SPALTENREGELN.items() if r == UEBERNEHMEN)))
+        self.hinweise = []       # (Art, Position, Titel, Spalte, Text)
+        self.pos = OrderedDict()
+        self.markierungsquellen = Counter()
+        self._bekannt = {}       # Eigenschaft -> Menge der in E-Gov vorkommenden Werte
+        self.rechne()
+
+    # -- Hilfen ----------------------------------------------------------------
+    def hinweis(self, art, pos, spalte, text):
+        self.hinweise.append((art, pos.nr if pos else "", pos.titel if pos else "", spalte, text))
+
+    def regel_fuer(self, eigenschaft):
+        if eigenschaft in self.belassen:
+            return BELASSEN
+        return SPALTENREGELN.get(eigenschaft, BELASSEN)
+
+    def bezeichnung(self, eigenschaft):
+        spalte = self.egov.spalte.get(eigenschaft) or self.gever.spalte.get(eigenschaft)
+        return spalte.bezeichnung if spalte else eigenschaft
+
+    # -- Ablauf ----------------------------------------------------------------
+    def rechne(self):
+        self._pruefe_rollen()
+        self._fuehre_zusammen()
+        self._bestimme_fuehrung()
+        self._lege_neue_positionen_an()
+        self._berechne_status()
+        self._berechne_bemerkung()
+        self._uebernehme_metadaten()
+        self._sammle_hinweise()
+        self._sammle_aenderungen()
+
+    def _pruefe_rollen(self):
+        if self.gever.ist_egov:
+            raise Abbruch("Die als GEVER-Export angegebene Datei «%s» stammt laut Blatt «Inhalt» aus E-Gov "
+                          "(%s). Wurden die Dateien vertauscht?" % (self.gever.name, self.gever.app_titel))
+        if not self.egov.ist_egov:
+            raise Abbruch("Die als E-Gov-Export angegebene Datei «%s» stammt laut Blatt «Inhalt» nicht aus E-Gov "
+                          "(%s). Wurden die Dateien vertauscht?" % (self.egov.name, self.egov.app_titel))
+        if self.gever.hier_kurz and self.egov.hier_kurz and self.gever.hier_kurz != self.egov.hier_kurz:
+            raise Abbruch("Die Exporte gehören zu verschiedenen Ordnungssystemen (GEVER: «%s», E-Gov: «%s»)."
+                          % (self.gever.hier_kurz, self.egov.hier_kurz))
+        self.egov_veraendert = self.egov.abweichungen_vom_original()
+        if self.egov.mappe.formeln:
+            raise Abbruch("Der E-Gov-Export «%s» enthält Formeln (z. B. =TRUE()). Das geschieht, wenn die Datei nach dem "
+                          "Export in einer Office-Anwendung gespeichert wurde. Bitte den Export neu aus Acta Nova "
+                          "herunterladen und unverändert verwenden." % self.egov.name)
+        if self.egov_veraendert:
+            self.hinweise.append((
+                "E-Gov-Export verändert", "", "", "",
+                "Der E-Gov-Export scheint nach dem Herunterladen in einer Office-Anwendung gespeichert worden zu sein "
+                "(%s). Die Importdatei wird trotzdem erzeugt; sicherer ist es, den Export neu herunterzuladen und "
+                "unverändert zu verwenden." % "; ".join(self.egov_veraendert)))
+
+    def _fuehre_zusammen(self):
+        g, e = self.gever, self.egov
+        nummern = sorted(set(g.tid_von_nummer) | set(e.tid_von_nummer), key=nummernschluessel)
+        for nr in nummern:
+            p = Pos(nr)
+            if nr in g.tid_von_nummer:
+                p.gever_tid = g.tid_von_nummer[nr]
+                p.gever = g.zeile_von_tid[p.gever_tid]
+                p.knoten_gever = bool(g.kinder[p.gever_tid])
+            if nr in e.tid_von_nummer:
+                p.egov_tid = e.tid_von_nummer[nr]
+                p.egov = e.zeile_von_tid[p.egov_tid]
+                p.knoten_egov = bool(e.kinder[p.egov_tid])
+            self.pos[nr] = p
+        for nr, p in self.pos.items():
+            eltern_e = eltern_g = None
+            if p.egov is not None:
+                tid = e.eltern[p.egov_tid]
+                eltern_e = e.nummer[tid] if tid is not None else None
+            if p.gever is not None:
+                tid = g.eltern[p.gever_tid]
+                eltern_g = g.nummer[tid] if tid is not None else None
+            if p.egov is not None and p.gever is not None and eltern_e != eltern_g:
+                self.hinweis("Hierarchie abweichend", p, "",
+                             "Übergeordnete Position in GEVER: «%s», in E-Gov: «%s». E-Gov bleibt unverändert – "
+                             "bitte manuell klären (Position verschoben?)." % (eltern_g or "–", eltern_e or "–"))
+            p.eltern = eltern_e if p.egov is not None else eltern_g
+        for nr, p in self.pos.items():
+            if p.eltern is not None:
+                self.pos[p.eltern].kinder.append(nr)
+        # Tiefe über die Elternkette (Eltern stehen lexikografisch immer vor den Kindern)
+        for nr, p in self.pos.items():
+            p.tiefe = 0 if p.eltern is None else self.pos[p.eltern].tiefe + 1
+        self.von_oben = sorted(self.pos, key=lambda n: (self.pos[n].tiefe, nummernschluessel(n)))
+
+    def _markierung(self, zeile):
+        quellen = []
+        bemerkung = zeile.get("Remark")
+        if isinstance(bemerkung, str) and MUSTER_HINWEIS_FACHAPP.search(bemerkung):
+            quellen.append(self.gever.spalte["Remark"].bezeichnung)
+        for spalte in self.gever.spalten:
+            if spalte.eigenschaft == "Remark":
+                continue
+            if MUSTER_SPALTE_FACHANWENDUNG.search(spalte.bezeichnung) or spalte.eigenschaft in ZUSATZ_MARKER_EIGENSCHAFTEN:
+                wert = zeile.get(spalte.eigenschaft)
+                if isinstance(wert, str) and wert != STERN and MUSTER_NAME_FACHAPP.search(wert):
+                    quellen.append(spalte.bezeichnung)
+        return quellen
+
+    def _bestimme_fuehrung(self):
+        for p in self.pos.values():
+            if p.gever is None:
+                p.fuehrung = F_NUR_EGOV
+                continue
+            p.markierung = self._markierung(p.gever)
+            for quelle in p.markierung:
+                self.markierungsquellen[quelle] += 1
+            auswahl = p.gever.get("CanBeSelected") is True
+            if p.knoten_gever:
+                p.fuehrung = F_STRUKTUR
+            elif p.gever.get("IsActive") is False:
+                p.fuehrung = F_INAKTIV
+            elif p.markierung and not auswahl:
+                p.fuehrung = F_EGOV
+            elif p.markierung and auswahl:
+                p.fuehrung = F_UNKLAR
+            elif auswahl:
+                p.fuehrung = F_GEVER
+            else:
+                p.fuehrung = F_GESPERRT
+
+    # -- Neue Positionen (in GEVER vorhanden, in E-Gov noch nicht) -------------
+    def _neue_tid(self, p):
+        tid = p.gever_tid
+        treffer = re.match(r"^ActaNova-(.+)-%s$" % re.escape(self.gever.hier_kurz or "BAKOM"), tid)
+        kandidat = treffer.group(1) if treffer else tid
+        if kandidat in self.egov.zeile_von_tid or kandidat in self._vergebene_tids:
+            besitzer = self.egov.nummer.get(kandidat)
+            self.hinweis("TransportID-Kollision", p, "TransportID",
+                         "Die für die neue Position vorgesehene TransportID «%s» ist in E-Gov bereits vergeben "
+                         "(Position «%s»). Wurde die Position in GEVER verschoben oder umnummeriert? Die Position "
+                         "wird NICHT angelegt – bitte manuell klären." % (kandidat, besitzer or "?"))
+            return None
+        self._vergebene_tids.add(kandidat)
+        return kandidat
+
+    def _standard_neu(self, eigenschaft):
+        werte = [z.get(eigenschaft) for z in self.egov.positionen]
+        if STERN in werte:
+            return STERN
+        return Counter(werte).most_common(1)[0][0] if werte else None
+
+    def _lege_neue_positionen_an(self):
+        self._vergebene_tids = set()
+        self.nicht_angelegt = []
+        hier_verweis = None
+        for zeile in self.egov.positionen:
+            hier_verweis = zeile.get("TopLevelSubjectArea")
+            break
+        for nr in self.von_oben:
+            p = self.pos[nr]
+            if not p.neu:
+                continue
+            if p.eltern is not None and self.pos[p.eltern].egov_tid is None:
+                self.nicht_angelegt.append(nr)
+                self.hinweis("Position nicht angelegt", p, "",
+                             "Die übergeordnete Position «%s» konnte nicht angelegt werden." % p.eltern)
+                continue
+            tid = self._neue_tid(p)
+            if tid is None:
+                self.nicht_angelegt.append(nr)
+                continue
+            p.egov_tid = tid
+            werte = {}
+            for spalte in self.egov.spalten:
+                eig = spalte.eigenschaft
+                regel = self.regel_fuer(eig)
+                if eig == "TransportID":
+                    wert = tid
+                elif eig == "TopLevelSubjectArea":
+                    wert = hier_verweis
+                elif eig == "ParentSubjectArea":
+                    wert = hier_verweis if p.eltern is None else "%s:%s" % (self.pos[p.eltern].egov_tid,
+                                                                             self.egov.alias_position)
+                elif eig == "ShortName":
+                    wert = anzeige(p.gever.get("ShortName"))   # immer als Text
+                elif eig == "LeadingShortNameSeparator":
+                    wert = self.gever.wirksam(p.gever_tid, eig)
+                    wert = None if leer(wert) else wert
+                elif regel in (UEBERNEHMEN, INVERTIEREN, BEMERKUNG):
+                    wert = None  # wird in den folgenden Schritten gesetzt
+                elif eig == "LeadingGroup":
+                    wert = self.gever.wirksam(p.gever_tid, eig) if eig in self.gever.spalte else None
+                    if not leer(wert) and not self._referenz_bekannt(eig, wert):
+                        self.hinweis("Referenz nicht nachgewiesen", p, spalte.bezeichnung,
+                                     "«%s» kommt in E-Gov nicht vor; die neue Position wird ohne federführende "
+                                     "Organisationseinheit angelegt." % kurz(wert))
+                        wert = None
+                elif eig in ("ValidFrom", "ValidTo"):
+                    wert = p.gever.get(eig) if eig in self.gever.spalte else None
+                    wert = None if wert == STERN else wert
+                else:
+                    wert = self._standard_neu(eig)
+                werte[eig] = wert
+            p.neu_werte = werte
+            for eig in werte:
+                p.regel[eig] = "Neue Position (in GEVER vorhanden, in E-Gov noch nicht)"
+        for nr in self.nicht_angelegt:
+            del self.pos[nr]
+        if self.nicht_angelegt:
+            for p in self.pos.values():
+                p.kinder = [k for k in p.kinder if k in self.pos]
+            self.von_oben = [nr for nr in self.von_oben if nr in self.pos]
+
+    # -- Aktiv / Auswahl möglich (Invertierung) -------------------------------
+    def _berechne_status(self):
+        unbenutzt = dict(self.entscheide)
+        for nr in self.von_oben:
+            p = self.pos[nr]
+            aktiv_alt = bool(p.egov.get("IsActive")) if p.egov else False
+            auswahl_alt = p.egov.get("CanBeSelected") if p.egov else (p.gever.get("CanBeSelected") if p.gever else None)
+            p.auswahl_neu = auswahl_alt
+            f = p.fuehrung
+            konflikt = None
+            if f == F_EGOV:
+                p.eigen_aktiv, p.auswahl_neu = True, True
+                p.grund = "GEVER: Auswahl möglich = Nein und Markierung «E-Gov» (%s)" % ", ".join(p.markierung)
+            elif f == F_STRUKTUR:
+                p.eigen_aktiv = False
+                p.auswahl_neu = False
+                p.grund = "Strukturknoten: aktiv, wenn mindestens eine Unterposition aktiv ist"
+                if p.egov is not None and aktiv_alt and not p.knoten_egov:
+                    konflikt = "K6"
+            elif f == F_NUR_EGOV:
+                p.eigen_aktiv = aktiv_alt
+                p.grund = "Nur in E-Gov vorhanden (im GEVER-OS nicht enthalten)"
+                if aktiv_alt and not p.kinder:
+                    konflikt = "K4"
+            else:
+                p.eigen_aktiv = False
+                p.grund = {
+                    F_GEVER: "GEVER: Auswahl möglich = Ja, keine Markierung «E-Gov»",
+                    F_GESPERRT: "GEVER: Auswahl möglich = Nein, keine Markierung «E-Gov»",
+                    F_UNKLAR: "GEVER: Markierung «E-Gov», aber Auswahl möglich = Ja",
+                    F_INAKTIV: "GEVER: Position ist inaktiv",
+                }[f]
+                if f == F_UNKLAR:
+                    konflikt = "K3"
+                elif aktiv_alt:
+                    konflikt = {F_GEVER: "K1", F_GESPERRT: "K2", F_INAKTIV: "K5"}[f]
+            if konflikt:
+                p.konflikt = konflikt
+                entscheid = self.entscheide.get(nr)
+                unbenutzt.pop(nr, None)
+                if entscheid:
+                    p.entscheid, p.entscheid_bemerkung = entscheid
+                if p.entscheid == E_EGOV:
+                    p.eigen_aktiv, p.auswahl_neu = True, True
+                    p.grund += " | Entscheid: E-Gov führt"
+                    if p.gever is not None:
+                        self.hinweis("Nacharbeit in GEVER", p, "",
+                                     "Entscheid «E-Gov führt»: Die Position bleibt in E-Gov aktiv. Damit sie nicht in "
+                                     "beiden Systemen nutzbar ist, in GEVER/StrucTool nachführen: Auswahl möglich = Nein "
+                                     "und Markierung «E-Gov» setzen. Danach entfällt dieser Entscheid.")
+                    else:
+                        self.hinweis("Nacharbeit in GEVER", p, "",
+                                     "Entscheid «E-Gov führt» für eine Position, die es im GEVER-OS nicht gibt: Bitte "
+                                     "die Position über StrucTool ins OS aufnehmen (in GEVER: Auswahl möglich = Nein, "
+                                     "Markierung «E-Gov»).")
+                elif p.entscheid == E_GEVER:
+                    p.eigen_aktiv = False
+                    if f == F_STRUKTUR:
+                        p.auswahl_neu = False
+                    p.grund += " | Entscheid: GEVER führt"
+                else:
+                    p.eigen_aktiv = aktiv_alt
+                    p.auswahl_neu = auswahl_alt
+                    p.grund += " | Konflikt %s: bleibt vorerst unverändert" % konflikt
+        for nr, (entscheid, _bem) in unbenutzt.items():
+            if nr in self.pos:
+                self.hinweis("Entscheid nicht verwendet", self.pos[nr], "",
+                             "Für diese Position liegt der Entscheid «%s» vor, es besteht aber kein Konflikt (mehr). "
+                             "Massgebend sind die Angaben in GEVER." % entscheid)
+            else:
+                self.hinweise.append(("Entscheid nicht verwendet", nr, "", "",
+                                      "Entscheid «%s» für eine Position, die es in keinem Export gibt." % entscheid))
+        # Knoten von unten nach oben: aktiv, wenn selbst aktiv oder eine Unterposition aktiv ist
+        for nr in reversed(self.von_oben):
+            p = self.pos[nr]
+            p.aktiv_neu = bool(p.eigen_aktiv or any(self.pos[k].aktiv_neu for k in p.kinder))
+        for p in self.pos.values():
+            if p.neu:
+                p.neu_werte["IsActive"] = p.aktiv_neu
+                p.neu_werte["CanBeSelected"] = bool(p.auswahl_neu) if p.auswahl_neu is not None else True
+                continue
+            if p.fuehrung == F_NUR_EGOV and p.entscheid is None:
+                # nie anfassen; Abweichung von der Regel nur melden
+                if p.aktiv_neu != bool(p.egov.get("IsActive")):
+                    self.hinweis("Nur in E-Gov", p, "Aktiv",
+                                 "Diese nur in E-Gov vorhandene Position ist inaktiv, hat aber aktive "
+                                 "Unterpositionen – bitte prüfen.")
+                p.aktiv_neu = bool(p.egov.get("IsActive"))
+                continue
+            if not gleich(p.egov.get("IsActive"), p.aktiv_neu):
+                p.neu_werte["IsActive"] = p.aktiv_neu
+                if p.kinder and p.fuehrung in (F_STRUKTUR, F_NUR_EGOV) and p.entscheid is None:
+                    p.regel["IsActive"] = ("Strukturknoten: wird aktiv, weil eine Unterposition aktiv ist"
+                                           if p.aktiv_neu else
+                                           "Strukturknoten: wird inaktiv, weil keine Unterposition mehr aktiv ist")
+                else:
+                    p.regel["IsActive"] = "Invertierung: " + p.grund
+            if p.auswahl_neu is not None and not gleich(p.egov.get("CanBeSelected"), p.auswahl_neu):
+                p.neu_werte["CanBeSelected"] = p.auswahl_neu
+                p.regel["CanBeSelected"] = ("Strukturknoten sind nicht wählbar (wie in GEVER)"
+                                            if p.fuehrung == F_STRUKTUR else "Invertierung: " + p.grund)
+
+    # -- Bemerkung / Beschreibung Position -------------------------------------
+    @staticmethod
+    def ohne_fachapp_hinweis(text):
+        if not isinstance(text, str):
+            return text
+        zeilen = [z for z in text.split("\n") if not MUSTER_HINWEIS_FACHAPP.search(z)]
+        ergebnis = "\n".join(zeilen).strip()
+        return ergebnis or None
+
+    @staticmethod
+    def ohne_gever_hinweis(text):
+        if not isinstance(text, str):
+            return text
+        zeilen = [z for z in text.split("\n") if not (MUSTER_GEVER.search(z) and MUSTER_VERB_GEFUEHRT.search(z))]
+        ergebnis = "\n".join(zeilen).strip()
+        return ergebnis or None
+
+    def _berechne_bemerkung(self):
+        if "Remark" not in self.egov.spalte:
+            return
+        for p in self.pos.values():
+            alt = p.roh_alt("Remark")
+            ziel = alt
+            regel = None
+            if p.gever is not None:
+                aus_gever = self.ohne_fachapp_hinweis(p.gever.get("Remark"))
+                if aus_gever == STERN:
+                    aus_gever = None
+                if not leer(aus_gever):
+                    ziel = aus_gever
+                    regel = "Beschreibung Position aus GEVER übernommen (ohne Hinweis auf die Fachapplikation)"
+            egov_fuehrt = (p.fuehrung == F_EGOV or p.entscheid == E_EGOV) and bool(p.aktiv_neu)
+            if egov_fuehrt and isinstance(ziel, str):
+                bereinigt = self.ohne_gever_hinweis(ziel)
+                if bereinigt != ziel:
+                    ziel = bereinigt
+                    regel = "Hinweis «wird in GEVER geführt» entfernt, weil die Position in E-Gov geführt wird"
+            if isinstance(ziel, str):
+                bereinigt = self.ohne_fachapp_hinweis(ziel)
+                if bereinigt != ziel:
+                    ziel = bereinigt
+                    regel = "Hinweis auf die Fachapplikation E-Gov entfernt (in E-Gov selbst sinnlos)"
+            if p.neu:
+                p.neu_werte["Remark"] = ziel
+            elif not gleich(alt, ziel):
+                p.neu_werte["Remark"] = ziel
+                p.regel["Remark"] = regel or "Bemerkung angepasst"
+
+    # -- Aktenführungs-Metadaten ----------------------------------------------
+    def _referenz_bekannt(self, eigenschaft, wert):
+        if eigenschaft not in self._bekannt:
+            self._bekannt[eigenschaft] = self.egov.bekannte_werte(eigenschaft)
+        return wert in self._bekannt[eigenschaft] or wert in self.erlaubte_referenzen
+
+    def wirksam_neu(self, nr, eigenschaft):
+        """Wirksamer Wert in E-Gov NACH den bisher beschlossenen Änderungen."""
+        while True:
+            p = self.pos[nr]
+            wert = p.roh(eigenschaft)
+            if wert != STERN:
+                return wert
+            if p.eltern is None:
+                return self.egov.wirksam_oben(eigenschaft)
+            nr = p.eltern
+
+    def wirksam_alt(self, p, eigenschaft):
+        if p.egov is None:
+            return None
+        return self.egov.wirksam(p.egov_tid, eigenschaft)
+
+    def _uebernehme_metadaten(self):
+        """Überträgt die Aktenführungs-Metadaten.
+
+        Je Position und Spalte gilt als Ziel:
+          * der wirksame GEVER-Wert, wenn er nicht leer und in E-Gov bekannt ist;
+          * sonst der bisher in E-Gov wirksame Wert (nichts löschen, nichts verändern).
+        Geschrieben wird nur, wenn der in E-Gov wirksame Wert sonst vom Ziel abweichen würde. Dabei wird von
+        oben nach unten gearbeitet, damit Zellen mit '*' (geerbt) korrekt beurteilt werden: Ändert sich eine
+        übergeordnete Position, wird bei erbenden Unterpositionen der richtige Wert ausdrücklich gesetzt.
+        """
+        self.eig_uebernehmen = [s.eigenschaft for s in self.egov.spalten
+                                if self.regel_fuer(s.eigenschaft) == UEBERNEHMEN and s.eigenschaft in self.gever.spalte]
+        self.egov_wert_bleibt = Counter()   # Eigenschaft -> Anzahl (GEVER leer, E-Gov hat Wert)
+        self.ziel_wirksam = {}              # (Nummer, Eigenschaft) -> Zielwert (für die Selbsttests)
+        gemeldet = set()
+        for nr in self.von_oben:  # Eltern vor Kindern
+            p = self.pos[nr]
+            for eig in self.eig_uebernehmen:
+                bisher = self.wirksam_alt(p, eig)
+                ziel, aus_gever = bisher, False
+                if p.gever is not None:
+                    wert = self.gever.wirksam(p.gever_tid, eig)
+                    if leer(wert):
+                        if not leer(bisher):
+                            self.egov_wert_bleibt[eig] += 1
+                    elif (eig in REFERENZ_EIGENSCHAFTEN and not gleich(wert, bisher)
+                          and not self._referenz_bekannt(eig, wert)):
+                        p.gesperrt.add(eig)
+                        if (eig, wert) not in gemeldet:
+                            gemeldet.add((eig, wert))
+                            betroffen = [n for n in self.von_oben if self.pos[n].gever is not None
+                                         and self.gever.wirksam(self.pos[n].gever_tid, eig) == wert]
+                            self.hinweise.append((
+                                "Referenz nicht nachgewiesen", "", "", self.bezeichnung(eig),
+                                "Der GEVER-Wert «%s» kommt im E-Gov-Export nirgends vor und wird deshalb NICHT "
+                                "übernommen (betroffen: %d Positionen, z. B. %s). Wenn der Wert in E-Gov existiert, "
+                                "kann er mit --referenz-erlauben freigegeben werden. Technischer Wert: %s"
+                                % (kurz(wert), len(betroffen), ", ".join(betroffen[:8]), wert)))
+                    else:
+                        ziel, aus_gever = wert, True
+                self.ziel_wirksam[(nr, eig)] = ziel
+                if gleich(self.wirksam_neu(nr, eig), ziel):
+                    continue
+                p.neu_werte[eig] = None if leer(ziel) else ziel
+                if p.neu:
+                    continue
+                if aus_gever and not gleich(bisher, ziel):
+                    p.regel[eig] = "Wirksamer GEVER-Wert übernommen"
+                elif aus_gever:
+                    p.regel[eig] = ("Wirksamer Wert bleibt gleich: Die Zelle erbte bisher («*») und wird fest gesetzt, "
+                                    "weil sich die übergeordnete Position ändert")
+                else:
+                    p.regel[eig] = ("Bisheriger wirksamer E-Gov-Wert wird fest gesetzt, damit er sich durch die Änderung "
+                                    "der übergeordneten Position nicht ungewollt ändert")
+
+    # -- Hinweise ---------------------------------------------------------------
+    def _sammle_hinweise(self):
+        g = self.gever
+        for p in self.pos.values():
+            if p.gever is None:
+                continue
+            dossierbildung = p.gever.get("FileMappingDescription")
+            if isinstance(dossierbildung, str) and MUSTER_MIGRIERT.search(dossierbildung) and not p.markierung:
+                self.hinweis("GEVER-Stammdaten prüfen", p, self.gever.spalte["FileMappingDescription"].bezeichnung,
+                             "Laut «%s» wurde die Position nach E-Gov migriert, sie ist in GEVER aber weder als "
+                             "«E-Gov» markiert noch gesperrt (Auswahl möglich = %s). In E-Gov: %s."
+                             % (self.gever.spalte["FileMappingDescription"].bezeichnung,
+                                anzeige(p.gever.get("CanBeSelected")),
+                                "aktiv" if (p.egov and p.egov.get("IsActive")) else "inaktiv"))
+            if p.aktiv_neu and not p.neu:
+                if "Name:de" in p.neu_werte:
+                    self.hinweis("Titeländerung an aktiver E-Gov-Position", p, self.bezeichnung("Name:de"),
+                                 "Titel bisher in E-Gov: «%s» → neu aus GEVER: «%s». Bitte prüfen, welcher "
+                                 "Titel richtig ist (falls E-Gov: zuerst in GEVER/StrucTool korrigieren)."
+                                 % (anzeige(p.roh_alt("Name:de")), anzeige(p.neu_werte["Name:de"])))
+                if "LeadingGroup" in g.spalte and "LeadingGroup" in self.egov.spalte:
+                    ffoe_g = g.wirksam(p.gever_tid, "LeadingGroup")
+                    ffoe_e = self.egov.wirksam(p.egov_tid, "LeadingGroup")
+                    if not leer(ffoe_g) and not leer(ffoe_e) and not gleich(ffoe_g, ffoe_e) and not p.kinder:
+                        self.hinweis("Abweichung (nicht übernommen)", p, self.bezeichnung("LeadingGroup"),
+                                     "GEVER: «%s», E-Gov: «%s». Die federführende Organisationseinheit ist "
+                                     "systemspezifisch und wird nicht übernommen." % (kurz(ffoe_g), kurz(ffoe_e)))
+        # Informationen, die E-Gov nicht aufnehmen kann
+        for spalte in g.spalten:
+            if spalte.eigenschaft in self.egov.spalte:
+                continue
+            gefuellt = [z for z in g.positionen if not leer(z.get(spalte.eigenschaft)) and z.get(spalte.eigenschaft) != STERN]
+            if gefuellt:
+                werte = Counter(anzeige(z.get(spalte.eigenschaft)) for z in gefuellt)
+                beispiel = ", ".join("«%s» (%d)" % (w if len(w) < 60 else w[:57] + "…", n) for w, n in werte.most_common(3))
+                self.hinweise.append((
+                    "Nicht übertragbar", "", "", spalte.bezeichnung,
+                    "Diese GEVER-Spalte gibt es in E-Gov nicht (%s). %d Positionen haben einen eigenen Wert, "
+                    "häufigste Werte: %s." % (spalte.technisch, len(gefuellt), beispiel)))
+        for eig, anzahl in self.egov_wert_bleibt.items():
+            self.hinweise.append((
+                "E-Gov-Wert bleibt erhalten", "", "", self.bezeichnung(eig),
+                "Bei %d Positionen ist der GEVER-Wert leer, E-Gov hat aber einen Wert. Dieser wird NICHT gelöscht "
+                "(Grundsatz: ein leerer GEVER-Wert überschreibt nichts)." % anzahl))
+
+    # -- Zusammenstellung der Änderungen ----------------------------------------
+    def _sammle_aenderungen(self):
+        self.aenderungen = []   # dict je geänderter Zelle (nur bestehende Positionen)
+        for nr, p in self.pos.items():
+            if p.neu:
+                continue
+            for eig in list(p.neu_werte):
+                if eig not in self.egov.spalte:
+                    del p.neu_werte[eig]
+                    continue
+                alt, neu = p.roh_alt(eig), p.neu_werte[eig]
+                if gleich(alt, neu):
+                    del p.neu_werte[eig]
+                    continue
+                self.aenderungen.append({
+                    "pos": p, "eig": eig, "alt": alt, "neu": neu,
+                    "wirksam_alt": self.wirksam_alt(p, eig), "wirksam_neu": self.wirksam_neu(nr, eig),
+                    "regel": p.regel.get(eig, ""),
+                })
+        self.neue = [p for p in self.pos.values() if p.neu]
+        self.neue.sort(key=lambda p: (p.tiefe, nummernschluessel(p.nr)))
+        self.konflikte = [p for p in self.pos.values() if p.konflikt]
+        self.offene_konflikte = [p for p in self.konflikte if p.entscheid is None]
+        self.nur_egov = [p for p in self.pos.values() if p.gever is None]
+        self.statuswechsel = []
+        for p in self.pos.values():
+            aktiv_alt = p.egov.get("IsActive") if p.egov else None
+            auswahl_alt = p.egov.get("CanBeSelected") if p.egov else None
+            aktiv_neu = p.neu_werte.get("IsActive", aktiv_alt)
+            auswahl_neu = p.neu_werte.get("CanBeSelected", auswahl_alt)
+            if p.neu or not gleich(aktiv_alt, aktiv_neu) or not gleich(auswahl_alt, auswahl_neu):
+                self.statuswechsel.append((p, aktiv_alt, aktiv_neu, auswahl_alt, auswahl_neu))
+
+    # -- Kennzahlen -------------------------------------------------------------
+    def aktion(self, p):
+        if p.neu:
+            return "neu anlegen (%s)" % ("aktiv" if p.aktiv_neu else "inaktiv")
+        if "IsActive" in p.neu_werte:
+            return "aktivieren" if p.neu_werte["IsActive"] else "deaktivieren"
+        if p.konflikt and p.entscheid is None:
+            return "Konflikt – Status unverändert"
+        if p.gever is None:
+            return "nur in E-Gov – geerbte Werte fixiert" if p.neu_werte else "nur in E-Gov – unverändert"
+        if p.neu_werte:
+            return "Metadaten anpassen"
+        return "unverändert"
+
+
+# =============================================================================
+# 7. Importdatei schreiben (gezielte Änderung des E-Gov-Exports auf Textebene)
+# =============================================================================
+
+class ImportdateiSchreiber:
+    """Schreibt die E-Gov-Importdatei.
+
+    Grundsatz: Der E-Gov-Export wird nicht neu erzeugt, sondern gezielt geändert.
+    Nur die betroffenen Zellen im Blatt «Ordnungsposition» werden ersetzt, neue
+    Zeilen angehängt und neue Texte an die Zeichenkettentabelle angefügt. Alle
+    anderen Teile der Datei bleiben bytegenau wie von Acta Nova exportiert.
+    """
+
+    def __init__(self, export):
+        self.export = export
+        self.mappe = export.mappe
+        self.blattname = export.blatt_positionen
+        self.teil = self.mappe.teil_von_blatt(self.blattname)
+        self.xml = self.mappe.teile[self.teil].decode("utf-8")
+        self.p = self._praefix(self.xml, "worksheet")
+        self.neue_strings = []
+        self.neue_zeilen = 0
+        self._zerlege()
+        self._lese_sst()
+        self._bestimme_stile()
+
+    @staticmethod
+    def _praefix(xml, wurzel):
+        treffer = re.search(r"<((?:[A-Za-z_][\w.\-]*:)?)%s[\s>]" % wurzel, xml)
+        if not treffer:
+            raise Abbruch("Unerwarteter Aufbau der Excel-Datei (Element «%s» nicht gefunden)." % wurzel)
+        return treffer.group(1)
+
+    def _format_fehler(self, detail):
+        return Abbruch(
+            "Das Blatt «%s» im E-Gov-Export hat einen unerwarteten inneren Aufbau (%s). Bitte den Export "
+            "unverändert verwenden, so wie er aus Acta Nova heruntergeladen wurde (nicht in Excel öffnen und "
+            "speichern)." % (self.blattname, detail))
+
+    def _zerlege(self):
+        p = re.escape(self.p)
+        treffer = re.search(r"<%ssheetData>(.*)</%ssheetData>" % (p, p), self.xml, re.S)
+        if not treffer:
+            raise self._format_fehler("sheetData fehlt")
+        self.kopf, self.fuss, innen = self.xml[:treffer.start(1)], self.xml[treffer.end(1):], treffer.group(1)
+        re_zeile = re.compile(r"<%srow\b([^>]*?)(/>|>(.*?)</%srow>)" % (p, p), re.S)
+        re_zelle = re.compile(r"<%sc\b([^>]*?)(/>|>(.*?)</%sc>)" % (p, p), re.S)
+        self.zeilen = OrderedDict()
+        position = 0
+        for zt in re_zeile.finditer(innen):
+            if zt.start() != position:
+                raise self._format_fehler("Text zwischen Zeilen")
+            position = zt.end()
+            attribute = zt.group(1)
+            nummer = re.search(r'\br="(\d+)"', attribute)
+            if not nummer:
+                raise self._format_fehler("Zeile ohne Nummer")
+            inhalt = zt.group(3) or ""
+            zellen, zpos = [], 0
+            for ct in re_zelle.finditer(inhalt):
+                if ct.start() != zpos:
+                    raise self._format_fehler("Text zwischen Zellen")
+                zpos = ct.end()
+                ref = re.search(r'\br="([A-Z]+)\d+"', ct.group(1))
+                if not ref:
+                    raise self._format_fehler("Zelle ohne Bezug")
+                zellen.append([spalten_index(ref.group(1)), ct.group(0)])
+            if zpos != len(inhalt):
+                raise self._format_fehler("unbekannter Zellinhalt")
+            self.zeilen[int(nummer.group(1))] = {"attr": attribute.rstrip(), "zellen": zellen,
+                                                 "roh": zt.group(0), "geaendert": False}
+        if position != len(innen):
+            raise self._format_fehler("unbekannter Inhalt nach den Zeilen")
+        if not self.zeilen:
+            raise self._format_fehler("keine Zeilen")
+
+    def _lese_sst(self):
+        teil = self.mappe.sst_teil
+        if not teil or teil not in self.mappe.teile:
+            raise self._format_fehler("Zeichenkettentabelle fehlt")
+        self.sst_xml = self.mappe.teile[teil].decode("utf-8")
+        self.sp = self._praefix(self.sst_xml, "sst")
+        sp = re.escape(self.sp)
+        eintraege = re.findall(r"<%ssi>.*?</%ssi>|<%ssi\s*/>" % (sp, sp, sp), self.sst_xml, re.S)
+        if len(eintraege) != len(self.mappe.sst):
+            raise self._format_fehler("Zeichenkettentabelle nicht lesbar")
+        einfach = re.compile(r"^<%ssi><%st(?: xml:space=\"preserve\")?>[^<]*</%st></%ssi>$" % (sp, sp, sp, sp), re.S)
+        self.sst_index = {}
+        for index, (roh, text) in enumerate(zip(eintraege, self.mappe.sst)):
+            if einfach.match(roh) and text not in self.sst_index:
+                self.sst_index[text] = index   # nur einfache Einträge wiederverwenden (keine Rich-Text-Kopfzeilen)
+
+    def _bestimme_stile(self):
+        p = re.escape(self.p)
+        re_wert = re.compile(r"<%sv>(.*?)</%sv>" % (p, p), re.S)
+        zaehler = {"normal": Counter(), "stern": Counter(), "umbruch": Counter(), "datum": Counter()}
+        for nummer, zeile in self.zeilen.items():
+            if nummer == 1:
+                continue
+            for _spalte, roh in zeile["zellen"]:
+                kopf = roh[:roh.find(">")]
+                stil = re.search(r'\bs="(\d+)"', kopf)
+                stil = int(stil.group(1)) if stil else 0
+                typ = re.search(r'\bt="(\w+)"', kopf)
+                typ = typ.group(1) if typ else None
+                wert = re_wert.search(roh)
+                if wert is None:
+                    continue
+                if typ == "s":
+                    text = self.mappe.sst[int(wert.group(1))]
+                    art = "stern" if text == STERN else ("umbruch" if "\n" in text else "normal")
+                elif typ in ("b", "n"):
+                    art = "normal"
+                elif typ is None:
+                    art = "datum" if stil in self.mappe.datumsstile else "normal"
+                else:
+                    continue
+                zaehler[art][stil] += 1
+
+        def haeufigster(art, ersatz):
+            return zaehler[art].most_common(1)[0][0] if zaehler[art] else ersatz
+
+        self.s_normal = haeufigster("normal", 0)
+        self.s_stern = haeufigster("stern", self.s_normal)
+        self.s_umbruch = haeufigster("umbruch", self.s_normal)
+        self.s_datum = haeufigster("datum", min(self.mappe.datumsstile) if self.mappe.datumsstile else None)
+
+    # -- Zellen -------------------------------------------------------------------
+    def _sst_nummer(self, text):
+        if text not in self.sst_index:
+            self.sst_index[text] = len(self.mappe.sst) + len(self.neue_strings)
+            self.neue_strings.append(text)
+        return self.sst_index[text]
+
+    def _zelle(self, spalte, zeile, wert):
+        p = self.p
+        ref = "%s%d" % (spalten_buchstabe(spalte), zeile)
+        if wert is None or (isinstance(wert, str) and wert == ""):
+            return ""
+        if isinstance(wert, bool):
+            return '<%sc r="%s" s="%d" t="b"><%sv>%d</%sv></%sc>' % (p, ref, self.s_normal, p, 1 if wert else 0, p, p)
+        if isinstance(wert, dt.datetime):
+            if self.s_datum is None:
+                raise Abbruch("Der E-Gov-Export enthält kein Datumsformat – Datumswert kann nicht geschrieben werden.")
+            tage = (wert - EXCEL_NULLDATUM).total_seconds() / 86400.0
+            if self.mappe.date1904:
+                tage -= 1462
+            text = str(int(tage)) if float(tage).is_integer() else repr(tage)
+            return '<%sc r="%s" s="%d"><%sv>%s</%sv></%sc>' % (p, ref, self.s_datum, p, text, p, p)
+        if isinstance(wert, (int, float)):
+            text = str(int(wert)) if float(wert).is_integer() else repr(float(wert))
+            return '<%sc r="%s" s="%d" t="n"><%sv>%s</%sv></%sc>' % (p, ref, self.s_normal, p, text, p, p)
+        text = str(wert)
+        stil = self.s_stern if text == STERN else (self.s_umbruch if "\n" in text else self.s_normal)
+        return '<%sc r="%s" s="%d" t="s"><%sv>%d</%sv></%sc>' % (p, ref, stil, p, self._sst_nummer(text), p, p)
+
+    def setze(self, zeile, spalte, wert):
+        eintrag = self.zeilen[zeile]
+        neu = self._zelle(spalte, zeile, wert)
+        zellen = eintrag["zellen"]
+        for index, (vorhandene_spalte, _roh) in enumerate(zellen):
+            if vorhandene_spalte == spalte:
+                if neu:
+                    zellen[index][1] = neu
+                else:
+                    del zellen[index]
+                break
+            if vorhandene_spalte > spalte:
+                if neu:
+                    zellen.insert(index, [spalte, neu])
+                break
+        else:
+            if neu:
+                zellen.append([spalte, neu])
+        eintrag["geaendert"] = True
+
+    def neue_zeile(self, werte):
+        """werte: dict Spaltenindex -> Wert. Liefert die neue Zeilennummer."""
+        letzte = max(self.zeilen)
+        nummer = letzte + 1
+        attribute = re.sub(r'\br="\d+"', 'r="%d"' % nummer, self.zeilen[letzte]["attr"])
+        zellen = []
+        for spalte in sorted(werte):
+            roh = self._zelle(spalte, nummer, werte[spalte])
+            if roh:
+                zellen.append([spalte, roh])
+        self.zeilen[nummer] = {"attr": attribute, "zellen": zellen, "roh": None, "geaendert": True}
+        self.neue_zeilen += 1
+        return nummer
+
+    # -- Ausgabe --------------------------------------------------------------------
+    def _blatt_xml(self):
+        p = self.p
+        teile = []
+        for nummer, zeile in self.zeilen.items():
+            if not zeile["geaendert"]:
+                teile.append(zeile["roh"])
+            else:
+                teile.append("<%srow%s>%s</%srow>" % (p, zeile["attr"], "".join(roh for _s, roh in zeile["zellen"]), p))
+        kopf, fuss = self.kopf, self.fuss
+        if self.neue_zeilen:
+            letzte = str(max(self.zeilen))
+            pe = re.escape(p)
+            kopf = re.sub(r'(<%sdimension ref="[A-Z]+\d+:[A-Z]+)\d+(")' % pe, lambda m: m.group(1) + letzte + m.group(2), kopf, count=1)
+            fuss = re.sub(r'(<%sautoFilter ref="[A-Z]+\d+:[A-Z]+)\d+(")' % pe, lambda m: m.group(1) + letzte + m.group(2), fuss, count=1)
+        return kopf + "".join(teile) + fuss
+
+    def _sst_neu(self):
+        if not self.neue_strings:
+            return self.sst_xml
+        sp = self.sp
+        eintraege = []
+        for text in self.neue_strings:
+            inhalt = xml_text(text).replace("\n", "\r\n")
+            attribut = ' xml:space="preserve"' if (text != text.strip() or "  " in text) else ""
+            eintraege.append("<%ssi><%st%s>%s</%st></%ssi>" % (sp, sp, attribut, inhalt, sp, sp))
+        ende = self.sst_xml.rfind("</%ssst>" % sp)
+        if ende < 0:
+            raise self._format_fehler("Ende der Zeichenkettentabelle nicht gefunden")
+        xml = self.sst_xml[:ende] + "".join(eintraege) + self.sst_xml[ende:]
+        anzahl = len(self.neue_strings)
+        kopf_ende = xml.find(">", xml.find("<%ssst" % sp))
+        kopf = xml[:kopf_ende]
+        kopf = re.sub(r'\b(count|uniqueCount)="(\d+)"', lambda m: '%s="%d"' % (m.group(1), int(m.group(2)) + anzahl), kopf)
+        return kopf + xml[kopf_ende:]
+
+    def _workbook_neu(self):
+        xml = self.mappe.teile[self.mappe.wb_teil].decode("utf-8")
+        if not self.neue_zeilen:
+            return xml
+        letzte = str(max(self.zeilen))
+        name = re.escape(xml_text(self.blattname))
+        muster = re.compile(r"(<[^>]*name=\"_xlnm\._FilterDatabase\"[^>]*>(?:'|&apos;)?%s(?:'|&apos;)?!\$[A-Z]+\$\d+:\$[A-Z]+\$)\d+(<)" % name)
+        return muster.sub(lambda m: m.group(1) + letzte + m.group(2), xml, count=1)
+
+    def schreibe(self, pfad):
+        ersetzt = {
+            self.teil: self._blatt_xml().encode("utf-8"),
+            self.mappe.sst_teil: self._sst_neu().encode("utf-8"),
+            self.mappe.wb_teil: self._workbook_neu().encode("utf-8"),
+        }
+        with zipfile.ZipFile(str(pfad), "w") as paket:
+            for info in self.mappe.infos:
+                daten = ersetzt.get(info.filename, self.mappe.teile[info.filename])
+                neu = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                neu.compress_type = info.compress_type
+                neu.external_attr = info.external_attr
+                neu.create_system = info.create_system
+                paket.writestr(neu, daten)
+        return set(ersetzt)
+
+
+def schreibe_importdatei(abgleich, pfad):
+    """Wendet alle Änderungen des Abgleichs auf den E-Gov-Export an."""
+    egov = abgleich.egov
+    schreiber = ImportdateiSchreiber(egov)
+    for p in abgleich.pos.values():
+        if p.neu:
+            continue
+        p.zeile_neu = p.egov["_zeile"]
+        for eig, wert in p.neu_werte.items():
+            schreiber.setze(p.egov["_zeile"], egov.spalte[eig].index, wert)
+    for p in abgleich.neue:
+        p.zeile_neu = schreiber.neue_zeile(dict((egov.spalte[eig].index, wert) for eig, wert in p.neu_werte.items()))
+    geaenderte_teile = schreiber.schreibe(pfad)
+    return schreiber, geaenderte_teile
+
+
+# =============================================================================
+# 8. Selbsttests: die geschriebene Importdatei wird wieder eingelesen und geprüft
+# =============================================================================
+
+def selbsttests(abgleich, import_pfad, geaenderte_teile):
+    """Liefert Liste (Name, bestanden, Detail)."""
+    g, e = abgleich.gever, abgleich.egov
+    ergebnisse = []
+
+    def test(name, fehler):
+        fehler = list(fehler)
+        detail = "in Ordnung" if not fehler else "%d Abweichung(en): %s" % (len(fehler), "; ".join(fehler[:5]))
+        ergebnisse.append((name, not fehler, detail))
+
+    try:
+        aus = Export(import_pfad)
+    except Abbruch as fehler:
+        return [("Importdatei lässt sich wieder einlesen", False, str(fehler))]
+    ergebnisse.append(("Importdatei lässt sich wieder einlesen", True, "in Ordnung"))
+
+    # T1 Paket: alle nicht betroffenen Teile bytegenau
+    fehler = []
+    if list(aus.mappe.teile) != list(e.mappe.teile):
+        fehler.append("Liste der Paketteile weicht ab")
+    for name, daten in e.mappe.teile.items():
+        if name not in geaenderte_teile and aus.mappe.teile.get(name) != daten:
+            fehler.append("Teil %s verändert" % name)
+    test("Alle übrigen Bestandteile der Datei sind bytegenau wie im E-Gov-Export", fehler)
+
+    # T2 Kopfzeilen und übrige Blätter
+    fehler = []
+    if aus.mappe.blattnamen() != e.mappe.blattnamen():
+        fehler.append("Arbeitsblätter weichen ab")
+    else:
+        for blatt in e.mappe.blattnamen():
+            alt, neu = e.mappe.zellen(blatt), aus.mappe.zellen(blatt)
+            if blatt == e.blatt_positionen:
+                if alt.get(1) != neu.get(1):
+                    fehler.append("Kopfzeile «%s» verändert" % blatt)
+            elif alt != neu:
+                fehler.append("Blatt «%s» verändert" % blatt)
+    test("Kopfzeilen und die Blätter Inhalt/Hierarchie/Standard sind unverändert", fehler)
+
+    # T3 TransportIDs und Struktur der bestehenden Positionen
+    fehler = []
+    alt_liste, neu_liste = e.positionen, aus.positionen
+    if len(neu_liste) != len(alt_liste) + len(abgleich.neue):
+        fehler.append("Zeilenzahl %d statt %d" % (len(neu_liste), len(alt_liste) + len(abgleich.neue)))
+    for alt, neu in zip(alt_liste, neu_liste):
+        if alt["_zeile"] != neu["_zeile"]:
+            fehler.append("Zeile %d verschoben" % alt["_zeile"])
+            break
+        for eig in ("TransportID", "TopLevelSubjectArea", "ParentSubjectArea", "ShortName", "LeadingShortNameSeparator"):
+            if not gleich(alt.get(eig), neu.get(eig)):
+                fehler.append("Zeile %d: %s verändert" % (alt["_zeile"], eig))
+    test("TransportIDs und Struktur aller bestehenden E-Gov-Positionen sind erhalten (gleiche Zeile, gleiche Werte)", fehler)
+
+    # T4 Eltern vor Kindern, Nummern
+    fehler = []
+    gesehen = set()
+    for zeile in aus.positionen:
+        eltern = aus.eltern[zeile["TransportID"]]
+        if eltern is not None and eltern not in gesehen:
+            fehler.append("Zeile %d steht vor ihrer übergeordneten Position" % zeile["_zeile"])
+        gesehen.add(zeile["TransportID"])
+    for nr, p in abgleich.pos.items():
+        if aus.tid_von_nummer.get(nr) != p.egov_tid:
+            fehler.append("Position %s fehlt oder hat falsche TransportID" % nr)
+    if len(aus.tid_von_nummer) != len(abgleich.pos):
+        fehler.append("Anzahl Positionen %d statt %d" % (len(aus.tid_von_nummer), len(abgleich.pos)))
+    test("Jede Position ist genau einmal vorhanden; übergeordnete Positionen stehen vor ihren Unterpositionen", fehler)
+
+    # T5 Alle GEVER-Positionen vorhanden
+    fehler = ["%s fehlt" % nr for nr in g.tid_von_nummer if nr not in aus.tid_von_nummer and nr not in abgleich.nicht_angelegt]
+    test("Alle GEVER-Positionen sind in der Importdatei vorhanden", fehler)
+
+    # T6 Metadaten: wirksamer Wert = GEVER (bzw. unverändert, wo GEVER nichts vorgibt)
+    fehler, fehler_bleibt = [], []
+    for nr, p in abgleich.pos.items():
+        for eig in abgleich.eig_uebernehmen:
+            ist = aus.wirksam(p.egov_tid, eig)
+            gever_wert = g.wirksam(p.gever_tid, eig) if p.gever is not None else None
+            if p.gever is not None and not leer(gever_wert) and eig not in p.gesperrt:
+                if not gleich(ist, gever_wert):
+                    fehler.append("%s/%s: «%s» statt «%s»" % (nr, eig, kurz(ist), kurz(gever_wert)))
+            else:
+                bisher = e.wirksam(p.egov_tid, eig) if p.egov is not None else None
+                if not gleich(ist, bisher):
+                    fehler_bleibt.append("%s/%s: «%s» statt bisher «%s»" % (nr, eig, kurz(ist), kurz(bisher)))
+            if not gleich(ist, abgleich.ziel_wirksam.get((nr, eig))):
+                fehler.append("%s/%s: weicht vom berechneten Ziel ab" % (nr, eig))
+    test("Aktenführungs-Metadaten: wirksamer Wert in der Importdatei = wirksamer GEVER-Wert", fehler)
+    test("Wo GEVER nichts vorgibt (leer, nur in E-Gov, unbekannter Verweis), bleibt der wirksame E-Gov-Wert gleich",
+         fehler_bleibt)
+
+    # T7 Nicht zu übernehmende Spalten bestehender Positionen unverändert
+    fehler = []
+    for alt, neu in zip(alt_liste, neu_liste):
+        for spalte in e.spalten:
+            eig = spalte.eigenschaft
+            if abgleich.regel_fuer(eig) in (BELASSEN, SCHLUESSEL) and not gleich(alt.get(eig), neu.get(eig)):
+                fehler.append("Zeile %d/%s" % (alt["_zeile"], eig))
+    for nr, p in abgleich.pos.items():
+        if p.egov is None:
+            continue
+        for spalte in e.spalten:
+            eig = spalte.eigenschaft
+            if abgleich.regel_fuer(eig) == BELASSEN and not gleich(e.wirksam(p.egov_tid, eig), aus.wirksam(p.egov_tid, eig)):
+                fehler.append("%s/%s wirksam verändert" % (nr, eig))
+    test("Systemspezifische Spalten bestehender Positionen sind unverändert", fehler)
+
+    # T8 Genau die geplanten Zellen wurden geändert
+    fehler = []
+    geplant = set((a["pos"].egov["_zeile"], a["eig"]) for a in abgleich.aenderungen)
+    tatsaechlich = set()
+    for alt, neu in zip(alt_liste, neu_liste):
+        for spalte in e.spalten:
+            if not gleich(alt.get(spalte.eigenschaft), neu.get(spalte.eigenschaft)):
+                tatsaechlich.add((alt["_zeile"], spalte.eigenschaft))
+    for zeile, eig in sorted(geplant ^ tatsaechlich)[:20]:
+        fehler.append("Zeile %d/%s" % (zeile, eig))
+    for a in abgleich.aenderungen:
+        neu = aus.zeile_von_tid[a["pos"].egov_tid].get(a["eig"])
+        if not gleich(neu, a["neu"]):
+            fehler.append("%s/%s: geschrieben «%s» statt «%s»" % (a["pos"].nr, a["eig"], anzeige(neu), anzeige(a["neu"])))
+    test("Es wurden genau die im Prüfbericht aufgeführten Zellen geändert", fehler)
+
+    # T9 Aktivierungsregeln
+    fehler = []
+    for nr, p in abgleich.pos.items():
+        zeile = aus.zeile_von_tid.get(p.egov_tid)
+        if zeile is None:
+            continue
+        aktiv, auswahl = zeile.get("IsActive"), zeile.get("CanBeSelected")
+        if not isinstance(aktiv, bool) or not isinstance(auswahl, bool):
+            fehler.append("%s: Aktiv/Auswahl nicht Ja/Nein" % nr)
+            continue
+        if aktiv and p.eltern is not None:
+            eltern = abgleich.pos[p.eltern]
+            oben = aus.zeile_von_tid[eltern.egov_tid]
+            if not oben.get("IsActive") and not (eltern.fuehrung == F_NUR_EGOV and eltern.entscheid is None):
+                fehler.append("%s aktiv, aber übergeordnete Position %s inaktiv" % (nr, p.eltern))
+        if p.fuehrung == F_EGOV and not (aktiv and auswahl):
+            fehler.append("%s: E-Gov führt, ist aber nicht aktiv und wählbar" % nr)
+        if p.fuehrung in (F_GEVER, F_GESPERRT, F_INAKTIV) and aktiv and not p.konflikt and not p.kinder:
+            fehler.append("%s: GEVER führt, ist aber aktiv" % nr)
+        if p.fuehrung == F_STRUKTUR and auswahl and not p.konflikt:
+            fehler.append("%s: Strukturknoten ist wählbar" % nr)
+        if p.entscheid == E_GEVER and aktiv and not any(abgleich.pos[k].aktiv_neu for k in p.kinder):
+            fehler.append("%s: Entscheid «GEVER führt», ist aber aktiv" % nr)
+        if p.entscheid == E_EGOV and not (aktiv and auswahl):
+            fehler.append("%s: Entscheid «E-Gov führt», ist aber nicht aktiv und wählbar" % nr)
+    test("Invertierung: E-Gov-geführte Positionen aktiv und wählbar, GEVER-geführte inaktiv, Knoten folgerichtig", fehler)
+
+    # T10 Kein Hinweis auf die Fachapplikation in den E-Gov-Bemerkungen
+    fehler = []
+    for zeile in aus.positionen:
+        bemerkung = zeile.get("Remark")
+        if isinstance(bemerkung, str) and MUSTER_HINWEIS_FACHAPP.search(bemerkung):
+            fehler.append("Zeile %d" % zeile["_zeile"])
+    test("Keine Bemerkung «… in der Fachapplikation E-Gov geführt» in der Importdatei", fehler)
+
+    # T11 Datentypen je Spalte
+    fehler = []
+    for spalte in e.spalten:
+        eig = spalte.eigenschaft
+        erlaubt = set(type(z.get(eig)) for z in alt_liste) | set([type(None)])
+        if int in erlaubt or float in erlaubt:
+            erlaubt |= set([int, float])
+        for zeile in neu_liste:
+            wert = zeile.get(eig)
+            if type(wert) not in erlaubt:
+                fehler.append("Zeile %d/%s: Typ %s" % (zeile["_zeile"], eig, type(wert).__name__))
+                break
+    test("Datentypen je Spalte entsprechen dem E-Gov-Export (Ja/Nein, Zahl, Datum, Text)", fehler)
+
+    return ergebnisse
+
+
+# =============================================================================
+# 9. Prüfbericht (einfache Excel-Datei, nur Standardbibliothek)
+# =============================================================================
+
+# Zellstile des Prüfberichts
+S_NORMAL, S_KOPF, S_TITEL, S_FETT, S_GUT, S_WARNUNG, S_FEHLER, S_EINGABE, S_TEXT, S_GRAU, S_INFO = range(11)
+
+
+class Z:
+    """Zelle mit ausdrücklichem Stil."""
+
+    def __init__(self, wert, stil=S_NORMAL):
+        self.wert, self.stil = wert, stil
+
+
+class Berichtsmappe:
+    """Minimaler Excel-Schreiber für den Prüfbericht (Text als Inline-Zeichenketten)."""
+
+    def __init__(self):
+        self.blaetter = []
+
+    def blatt(self, name, zeilen, breiten, kopfzeile=True, filter=True, auswahl=None, textspalten=()):
+        """auswahl: (Spaltenindex, [Werte]) für eine Auswahlliste."""
+        self.blaetter.append({"name": name[:31], "zeilen": zeilen, "breiten": breiten, "kopfzeile": kopfzeile,
+                              "filter": filter and kopfzeile, "auswahl": auswahl, "textspalten": set(textspalten)})
+
+    @staticmethod
+    def _zelle(ref, wert, stil):
+        if isinstance(wert, Z):
+            wert, stil = wert.wert, wert.stil
+        if wert is None or wert == "":
+            return '<c r="%s" s="%d"/>' % (ref, stil) if stil != S_NORMAL else ""
+        if isinstance(wert, bool):
+            wert = "Ja" if wert else "Nein"
+        if isinstance(wert, (int, float)):
+            return '<c r="%s" s="%d"><v>%s</v></c>' % (ref, stil, repr(wert) if isinstance(wert, float) else wert)
+        text = anzeige(wert)
+        if len(text) > 32000:
+            text = text[:32000] + " …"
+        return '<c r="%s" s="%d" t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % (ref, stil, xml_text(text))
+
+    def _blatt_xml(self, blatt):
+        zeilen = blatt["zeilen"]
+        breite = max([len(z) for z in zeilen] + [len(blatt["breiten"]), 1])
+        teile = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',
+                 '<worksheet xmlns="%s">' % NS_MAIN, '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>']
+        letzte = "%s%d" % (spalten_buchstabe(breite - 1), max(len(zeilen), 1))
+        teile.append('<dimension ref="A1:%s"/>' % letzte)
+        if blatt["kopfzeile"]:
+            teile.append('<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" '
+                         'activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>')
+        else:
+            teile.append('<sheetViews><sheetView workbookViewId="0"/></sheetViews>')
+        teile.append('<sheetFormatPr defaultRowHeight="15"/>')
+        teile.append("<cols>")
+        for index in range(breite):
+            weite = blatt["breiten"][index] if index < len(blatt["breiten"]) else 20
+            teile.append('<col min="%d" max="%d" width="%s" customWidth="1"/>' % (index + 1, index + 1, weite))
+        teile.append("</cols><sheetData>")
+        for nummer, zeile in enumerate(zeilen, start=1):
+            zellen = []
+            for index, wert in enumerate(zeile):
+                standard = S_NORMAL
+                if blatt["kopfzeile"] and nummer == 1:
+                    standard = S_KOPF
+                elif index in blatt["textspalten"]:
+                    standard = S_TEXT
+                zellen.append(self._zelle("%s%d" % (spalten_buchstabe(index), nummer), wert, standard))
+            teile.append('<row r="%d">%s</row>' % (nummer, "".join(zellen)))
+        teile.append("</sheetData>")
+        if blatt["filter"] and len(zeilen) >= 1:
+            teile.append('<autoFilter ref="A1:%s"/>' % letzte)
+        if blatt["auswahl"]:
+            spalte, werte = blatt["auswahl"]
+            bereich = "%s2:%s%d" % (spalten_buchstabe(spalte), spalten_buchstabe(spalte), max(len(zeilen), 2) + 200)
+            teile.append('<dataValidations count="1"><dataValidation type="list" allowBlank="1" showInputMessage="1" '
+                         'showErrorMessage="1" errorTitle="Ungültiger Entscheid" error="Bitte einen Wert aus der Liste '
+                         'wählen." sqref="%s"><formula1>&quot;%s&quot;</formula1></dataValidation></dataValidations>'
+                         % (bereich, xml_attr(",".join(werte))))
+        teile.append('<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>')
+        teile.append('<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>')
+        teile.append("</worksheet>")
+        return "".join(teile)
+
+    @staticmethod
+    def _stile_xml():
+        def schrift(fett=False, groesse=10, farbe=None):
+            return "<font>%s<sz val=\"%d\"/>%s<name val=\"Arial\"/><family val=\"2\"/></font>" % (
+                "<b/>" if fett else "", groesse, '<color rgb="%s"/>' % farbe if farbe else "")
+
+        def fuellung(farbe):
+            return ('<fill><patternFill patternType="solid"><fgColor rgb="%s"/><bgColor indexed="64"/>'
+                    "</patternFill></fill>" % farbe)
+
+        schriften = [schrift(), schrift(True, 10, "FFFFFFFF"), schrift(True, 14), schrift(True), schrift(False, 10, "FF7F7F7F")]
+        fuellungen = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>',
+                      fuellung("FF1F4E78"), fuellung("FFE2EFDA"), fuellung("FFFFF2CC"), fuellung("FFF8CBAD"),
+                      fuellung("FFFFFF00"), fuellung("FFDDEBF7")]
+        rahmen = ('<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/>'
+                  '</right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/>'
+                  "</bottom><diagonal/></border>")
+
+        def xf(schrift_id, fuell_id, numfmt=0, rahmen_id=1, mitte=False):
+            return ('<xf numFmtId="%d" fontId="%d" fillId="%d" borderId="%d" xfId="0" applyNumberFormat="1" applyFont="1" '
+                    'applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="%s" wrapText="1"/></xf>'
+                    % (numfmt, schrift_id, fuell_id, rahmen_id, "center" if mitte else "top"))
+
+        xfs = [xf(0, 0),                 # S_NORMAL
+               xf(1, 2, mitte=True),     # S_KOPF
+               xf(2, 0, rahmen_id=0),    # S_TITEL
+               xf(3, 0),                 # S_FETT
+               xf(0, 3),                 # S_GUT
+               xf(0, 4),                 # S_WARNUNG
+               xf(0, 5),                 # S_FEHLER
+               xf(0, 6, numfmt=49),      # S_EINGABE (gelb = hier ausfüllen)
+               xf(0, 0, numfmt=49),      # S_TEXT
+               xf(4, 0),                 # S_GRAU
+               xf(0, 7)]                 # S_INFO
+        return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="%s">'
+                '<fonts count="%d">%s</fonts><fills count="%d">%s</fills>'
+                '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>%s</borders>'
+                '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+                '<cellXfs count="%d">%s</cellXfs>'
+                '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+                % (NS_MAIN, len(schriften), "".join(schriften), len(fuellungen), "".join(fuellungen), rahmen,
+                   len(xfs), "".join(xfs)))
+
+    def speichern(self, pfad):
+        inhalt = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                  '<Default Extension="xml" ContentType="application/xml"/>'
+                  '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.'
+                  'spreadsheetml.sheet.main+xml"/>'
+                  '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.'
+                  'spreadsheetml.styles+xml"/>']
+        blaetter_xml, rels, namen = [], [], []
+        for index, blatt in enumerate(self.blaetter, start=1):
+            inhalt.append('<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-'
+                          'officedocument.spreadsheetml.worksheet+xml"/>' % index)
+            blaetter_xml.append('<sheet name="%s" sheetId="%d" r:id="rId%d"/>' % (xml_attr(blatt["name"]), index, index))
+            rels.append('<Relationship Id="rId%d" Type="%s/worksheet" Target="worksheets/sheet%d.xml"/>' % (index, NS_REL, index))
+            if blatt["filter"] and blatt["zeilen"]:
+                breite = max(len(z) for z in blatt["zeilen"])
+                namen.append('<definedName name="_xlnm._FilterDatabase" localSheetId="%d" hidden="1">\'%s\'!$A$1:$%s$%d'
+                             "</definedName>" % (index - 1, xml_text(blatt["name"].replace("'", "''")),
+                                                 spalten_buchstabe(breite - 1), len(blatt["zeilen"])))
+        inhalt.append("</Types>")
+        rels.append('<Relationship Id="rId%d" Type="%s/styles" Target="styles.xml"/>' % (len(self.blaetter) + 1, NS_REL))
+        workbook = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="%s" xmlns:r="%s">'
+                    '<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="28800" windowHeight="12300"/></bookViews>'
+                    "<sheets>%s</sheets>%s</workbook>"
+                    % (NS_MAIN, NS_REL, "".join(blaetter_xml),
+                       "<definedNames>%s</definedNames>" % "".join(namen) if namen else ""))
+        with zipfile.ZipFile(str(pfad), "w", zipfile.ZIP_DEFLATED) as paket:
+            paket.writestr("[Content_Types].xml", "".join(inhalt))
+            paket.writestr("_rels/.rels",
+                           '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.'
+                           'openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="%s/officeDocument" '
+                           'Target="xl/workbook.xml"/></Relationships>' % NS_REL)
+            paket.writestr("xl/workbook.xml", workbook)
+            paket.writestr("xl/_rels/workbook.xml.rels",
+                           '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.'
+                           'openxmlformats.org/package/2006/relationships">%s</Relationships>' % "".join(rels))
+            paket.writestr("xl/styles.xml", self._stile_xml())
+            for index, blatt in enumerate(self.blaetter, start=1):
+                paket.writestr("xl/worksheets/sheet%d.xml" % index, self._blatt_xml(blatt))
+
+
+def ja_nein(wert):
+    return "" if wert is None else ("Ja" if wert else "Nein")
+
+
+def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
+    a = abgleich
+    g, e = a.gever, a.egov
+    mappe = Berichtsmappe()
+    alle_tests_ok = all(ok for _n, ok, _d in tests)
+    aktiv_vorher = sum(1 for z in e.positionen if z.get("IsActive"))
+    aktiv_nachher = sum(1 for p in a.pos.values() if p.aktiv_neu)
+    aktivieren = [s for s in a.statuswechsel if not s[0].neu and s[1] is False and s[2] is True]
+    deaktivieren = [s for s in a.statuswechsel if not s[0].neu and s[1] is True and s[2] is False]
+    egov_gefuehrt = [p for p in a.pos.values() if p.fuehrung == F_EGOV or p.entscheid == E_EGOV]
+
+    # ---- Übersicht -------------------------------------------------------------
+    u = []
+    u.append([Z("Prüfbericht OS-Abgleich Acta Nova GEVER → Acta Nova E-Gov", S_TITEL)])
+    u.append([])
+    if not alle_tests_ok:
+        u.append([Z("ACHTUNG", S_FEHLER), Z("Mindestens ein Selbsttest ist fehlgeschlagen. Es wurde KEINE Importdatei "
+                                            "erzeugt. Bitte das Ergebnis nicht verwenden und den Fehler melden.", S_FEHLER)])
+    elif a.offene_konflikte:
+        u.append([Z("Ergebnis", S_WARNUNG), Z("Importdatei erzeugt. Es gibt %d offene Entscheide (Blatt «Entscheide»). "
+                                              "Diese Positionen bleiben in E-Gov vorerst unverändert." % len(a.offene_konflikte), S_WARNUNG)])
+    else:
+        u.append([Z("Ergebnis", S_GUT), Z("Importdatei erzeugt, alle Selbsttests bestanden, keine offenen Entscheide.", S_GUT)])
+    if getattr(a, "egov_veraendert", None):
+        u.append([Z("Hinweis", S_WARNUNG), Z("Der E-Gov-Export wurde offenbar nach dem Herunterladen in einer Office-Anwendung "
+                                             "gespeichert (%s). Empfehlung: Export neu herunterladen und unverändert verwenden."
+                                             % "; ".join(a.egov_veraendert), S_WARNUNG)])
+    u.append([])
+    u.append([Z("Eingaben", S_FETT)])
+    u.append(["GEVER-Export (Quelle)", "%s – %s, exportiert %s" % (g.name, g.app_titel, g.export_zeit)])
+    u.append(["E-Gov-Export (Ziel/Gerüst)", "%s – %s, exportiert %s" % (e.name, e.app_titel, e.export_zeit)])
+    u.append(["Berücksichtigte Entscheide", "%d" % len([p for p in a.konflikte if p.entscheid])])
+    u.append(["Erzeugt am", zeitpunkt.strftime("%d.%m.%Y %H:%M")])
+    u.append(["Importdatei", import_name if alle_tests_ok else "– (nicht erzeugt)"])
+    u.append(["Werkzeug", "os_abgleich.py Version %s" % VERSION])
+    u.append([])
+    u.append([Z("Kennzahlen", S_FETT)])
+    gemeinsam = sum(1 for p in a.pos.values() if p.gever is not None and p.egov is not None)
+    u.append(["Positionen in GEVER", len(g.positionen)])
+    u.append(["Positionen in E-Gov (vorher)", len(e.positionen)])
+    u.append(["davon in beiden Systemen (Abgleich über Positionsnummer)", gemeinsam])
+    u.append(["Neue Positionen (in GEVER, noch nicht in E-Gov) → werden angelegt", len(a.neue)])
+    u.append(["Positionen nur in E-Gov → bleiben unverändert", len(a.nur_egov)])
+    u.append(["Von E-Gov geführte Positionen laut GEVER (inkl. Entscheide)", len(egov_gefuehrt)])
+    u.append(["Erkennung der Markierung «E-Gov» in GEVER über",
+              ", ".join("%s (%d)" % (q, n) for q, n in a.markierungsquellen.most_common()) or "– keine gefunden –"])
+    u.append(["Aktive Positionen in E-Gov vorher → nachher", "%d → %d" % (aktiv_vorher, aktiv_nachher)])
+    u.append(["Bestehende Positionen, die aktiviert werden", len(aktivieren)])
+    u.append(["Bestehende Positionen, die deaktiviert werden", len(deaktivieren)])
+    u.append(["Geänderte Zellen in bestehenden Positionen", len(a.aenderungen)])
+    u.append(["Bestehende Positionen mit mindestens einer Änderung", len(set(x["pos"].nr for x in a.aenderungen))])
+    u.append(["Offene Entscheide (Konflikte)", Z(len(a.offene_konflikte), S_WARNUNG if a.offene_konflikte else S_GUT)])
+    u.append(["Hinweise", len(a.hinweise)])
+    u.append([])
+    u.append([Z("Selbsttests der erzeugten Importdatei", S_FETT)])
+    for name, ok, detail in tests:
+        u.append([name, Z(("bestanden – " if ok else "FEHLER – ") + detail, S_GUT if ok else S_FEHLER)])
+    u.append([])
+    u.append([Z("So lesen Sie diesen Bericht", S_FETT)])
+    for titel, text in [
+        ("Entscheide", "Konfliktfälle, die das Werkzeug nicht selbst entscheiden darf. In der gelben Spalte «Entscheid» "
+                       "auswählen, speichern und das Werkzeug mit diesem Bericht erneut starten."),
+        ("Statusänderungen", "Alle Positionen, bei denen sich «Aktiv» oder «Auswahl möglich» in E-Gov ändert, sowie neue Positionen."),
+        ("Positionen", "Alle Positionen mit GEVER-Zustand, E-Gov-Zustand vorher/nachher und Begründung."),
+        ("Änderungsmuster", "Verdichtete Sicht: welche Wertänderung kommt wie oft vor (zum schnellen Plausibilisieren)."),
+        ("Zelländerungen", "Jede einzelne Zelle, die sich gegenüber dem E-Gov-Export ändert (vorher → nachher)."),
+        ("Neue Positionen", "Zeilen, die in E-Gov neu angelegt werden."),
+        ("Nur in E-Gov", "Positionen, die es im GEVER-OS nicht gibt. Sie bleiben unverändert."),
+        ("Hinweise", "Auffälligkeiten und Informationen, die nicht automatisch übertragen werden."),
+        ("Spaltenregeln", "Welche Spalte wie behandelt wird."),
+    ]:
+        u.append([titel, text])
+    mappe.blatt("Übersicht", u, [52, 110], kopfzeile=False, filter=False)
+
+    # ---- Entscheide -------------------------------------------------------------
+    zeilen = [["Position", "Titel", "Konflikt", "Beschreibung", "GEVER heute", "E-Gov heute",
+               "Ohne Entscheid geschieht", "Entscheid", "Bemerkung"]]
+    for p in sorted(a.konflikte, key=lambda p: nummernschluessel(p.nr)):
+        gever_heute = "–" if p.gever is None else "Aktiv: %s | Auswahl möglich: %s | Markierung E-Gov: %s" % (
+            ja_nein(p.gever.get("IsActive")), ja_nein(p.gever.get("CanBeSelected")), "Ja" if p.markierung else "Nein")
+        egov_heute = "–" if p.egov is None else "Aktiv: %s | Auswahl möglich: %s" % (
+            ja_nein(p.egov.get("IsActive")), ja_nein(p.egov.get("CanBeSelected")))
+        zeilen.append([p.nr, p.titel, p.konflikt, KONFLIKT_TEXT[p.konflikt], gever_heute, egov_heute,
+                       "Position bleibt in E-Gov unverändert", Z(p.entscheid or "", S_EINGABE),
+                       Z(p.entscheid_bemerkung or "", S_EINGABE)])
+    mappe.blatt("Entscheide", zeilen, [11, 42, 9, 52, 44, 30, 30, 18, 40], auswahl=(7, ENTSCHEID_WERTE), textspalten=(0,))
+
+    # ---- Statusänderungen -------------------------------------------------------
+    zeilen = [["Position", "Titel", "Art", "Führung laut GEVER", "Aktiv vorher", "Aktiv nachher",
+               "Auswahl möglich vorher", "Auswahl möglich nachher", "Begründung"]]
+    for p, aktiv_alt, aktiv_neu, auswahl_alt, auswahl_neu in sorted(a.statuswechsel, key=lambda s: nummernschluessel(s[0].nr)):
+        if p.neu:
+            art, stil = "neu anlegen", S_INFO
+        elif aktiv_alt is False and aktiv_neu is True:
+            art, stil = "aktivieren", S_GUT
+        elif aktiv_alt is True and aktiv_neu is False:
+            art, stil = "deaktivieren", S_WARNUNG
+        else:
+            art, stil = "Auswahl möglich ändern", S_NORMAL
+        grund = p.regel.get("IsActive") or p.regel.get("CanBeSelected") or p.grund
+        zeilen.append([p.nr, p.titel, Z(art, stil), p.fuehrung, ja_nein(aktiv_alt), ja_nein(aktiv_neu),
+                       ja_nein(auswahl_alt), ja_nein(auswahl_neu), grund if not p.neu else p.grund])
+    mappe.blatt("Statusänderungen", zeilen, [11, 44, 22, 20, 10, 10, 12, 12, 70], textspalten=(0,))
+
+    # ---- Positionen -------------------------------------------------------------
+    zeilen = [["Position", "Ebene", "Titel", "Typ", "in GEVER", "in E-Gov", "TransportID GEVER", "TransportID E-Gov",
+               "GEVER: Auswahl möglich", "GEVER: Markierung E-Gov", "Führung laut GEVER", "E-Gov: Aktiv vorher",
+               "E-Gov: Aktiv nachher", "E-Gov: Auswahl vorher", "E-Gov: Auswahl nachher", "Aktion",
+               "Geänderte Zellen", "Konflikt", "Entscheid", "Begründung"]]
+    anzahl_je_pos = Counter(x["pos"].nr for x in a.aenderungen)
+    for nr, p in a.pos.items():
+        aktiv_alt = p.egov.get("IsActive") if p.egov else None
+        auswahl_alt = p.egov.get("CanBeSelected") if p.egov else None
+        aktiv_neu = p.neu_werte.get("IsActive", aktiv_alt)
+        auswahl_neu = p.neu_werte.get("CanBeSelected", auswahl_alt)
+        aktion = a.aktion(p)
+        stil = {"aktivieren": S_GUT, "deaktivieren": S_WARNUNG, "Konflikt – Status unverändert": S_WARNUNG}.get(aktion)
+        if p.neu:
+            stil = S_INFO
+        zeilen.append([nr, p.tiefe + 1, p.titel, "Knoten" if p.kinder else "Blatt",
+                       ja_nein(p.gever is not None), ja_nein(p.egov is not None), p.gever_tid or "", p.egov_tid or "",
+                       ja_nein(p.gever.get("CanBeSelected")) if p.gever else "", ", ".join(p.markierung),
+                       p.fuehrung, ja_nein(aktiv_alt), ja_nein(aktiv_neu), ja_nein(auswahl_alt), ja_nein(auswahl_neu),
+                       Z(aktion, stil) if stil is not None else aktion,
+                       len(p.neu_werte) if p.neu else anzahl_je_pos.get(nr, 0), p.konflikt or "", p.entscheid or "", p.grund])
+    mappe.blatt("Positionen", zeilen, [11, 7, 44, 8, 9, 9, 38, 38, 11, 22, 18, 10, 10, 10, 10, 24, 10, 9, 14, 70],
+                textspalten=(0, 6, 7))
+
+    # ---- Änderungsmuster (verdichtet) --------------------------------------------
+    freitext = set(["Name:de", "Name:en", "Name:fr", "Name:it", "Remark"])
+    muster = OrderedDict()
+    for x in sorted(a.aenderungen, key=lambda x: (e.spalte[x["eig"]].index, nummernschluessel(x["pos"].nr))):
+        if x["eig"] in freitext:
+            schluessel = (x["eig"], "(Text)", "(Text aus GEVER)")
+        elif gleich(x["wirksam_alt"], x["wirksam_neu"]):
+            schluessel = (x["eig"], "%s – bisher geerbt («*»)" % (kurz(x["wirksam_alt"]) or "(leer)"),
+                          "%s – fest gesetzt (wirksamer Wert bleibt gleich)" % (kurz(x["wirksam_neu"]) or "(leer)"))
+        else:
+            schluessel = (x["eig"], kurz(x["wirksam_alt"]) or "(leer)", kurz(x["wirksam_neu"]) or "(leer)")
+        eintrag = muster.setdefault(schluessel, {"anzahl": 0, "aktiv": 0, "beispiele": []})
+        eintrag["anzahl"] += 1
+        if x["pos"].aktiv_neu:
+            eintrag["aktiv"] += 1
+            eintrag["beispiele"].insert(0, x["pos"].nr)
+        else:
+            eintrag["beispiele"].append(x["pos"].nr)
+    zeilen = [["Spalte", "Spaltenname (E-Gov)", "Wert vorher (wirksam)", "Wert nachher (wirksam)", "Anzahl Zellen",
+               "davon an in E-Gov aktiven Positionen", "Beispiele (aktive zuerst)"]]
+    for (eig, alt, neu), eintrag in muster.items():
+        zeilen.append([e.spalte[eig].buchstabe, e.spalte[eig].bezeichnung, alt, neu, eintrag["anzahl"],
+                       Z(eintrag["aktiv"], S_WARNUNG if eintrag["aktiv"] else S_NORMAL),
+                       ", ".join(eintrag["beispiele"][:12]) + (" …" if len(eintrag["beispiele"]) > 12 else "")])
+    mappe.blatt("Änderungsmuster", zeilen, [8, 34, 36, 36, 12, 16, 80])
+
+    # ---- Zelländerungen ---------------------------------------------------------
+    zeilen = [["Position", "Titel", "Zeile", "Spalte", "Spaltenname (E-Gov)", "Wert vorher (wirksam)",
+               "Wert nachher (wirksam)", "Rohwert vorher", "Rohwert nachher", "Position in E-Gov nachher aktiv", "Regel"]]
+    for x in sorted(a.aenderungen, key=lambda x: (nummernschluessel(x["pos"].nr), e.spalte[x["eig"]].index)):
+        p, spalte = x["pos"], e.spalte[x["eig"]]
+        zeilen.append([p.nr, p.titel, p.egov["_zeile"], spalte.buchstabe, spalte.bezeichnung,
+                       kurz(x["wirksam_alt"]), kurz(x["wirksam_neu"]), anzeige(x["alt"]), anzeige(x["neu"]),
+                       ja_nein(p.aktiv_neu), x["regel"]])
+    mappe.blatt("Zelländerungen", zeilen, [11, 38, 7, 7, 30, 36, 36, 44, 44, 12, 60], textspalten=(0, 7, 8))
+
+    # ---- Neue Positionen --------------------------------------------------------
+    kopf = ["Position", "Zeile in Importdatei"] + [s.bezeichnung for s in e.spalten]
+    zeilen = [kopf]
+    for p in a.neue:
+        zeilen.append([p.nr, p.zeile_neu or ""] + [anzeige(p.neu_werte.get(s.eigenschaft)) for s in e.spalten])
+    mappe.blatt("Neue Positionen", zeilen, [11, 10] + [24] * len(e.spalten), textspalten=tuple(range(0, len(kopf))))
+
+    # ---- Nur in E-Gov -----------------------------------------------------------
+    zeilen = [["Position", "Titel", "TransportID E-Gov", "Aktiv", "Auswahl möglich", "Typ", "Was geschieht"]]
+    for p in sorted(a.nur_egov, key=lambda p: nummernschluessel(p.nr)):
+        aktiv = p.neu_werte.get("IsActive", p.egov.get("IsActive"))
+        zeilen.append([p.nr, p.titel, p.egov_tid, Z(ja_nein(p.egov.get("IsActive")), S_WARNUNG if p.egov.get("IsActive") else S_NORMAL),
+                       ja_nein(p.egov.get("CanBeSelected")), "Knoten" if p.kinder else "Blatt",
+                       ("bleibt unverändert" if not p.neu_werte else "Status bleibt; %d geerbte Zelle(n) werden fest gesetzt, "
+                        "damit die wirksamen Werte gleich bleiben" % len(p.neu_werte))
+                       if gleich(aktiv, p.egov.get("IsActive")) else "wird gemäss Entscheid deaktiviert"])
+    mappe.blatt("Nur in E-Gov", zeilen, [11, 60, 40, 9, 12, 9, 40], textspalten=(0, 2))
+
+    # ---- Hinweise ---------------------------------------------------------------
+    zeilen = [["Art", "Position", "Titel", "Spalte", "Hinweis"]]
+    for art, nr, titel, spalte, text in sorted(a.hinweise, key=lambda h: (h[0], nummernschluessel(h[1]))):
+        zeilen.append([art, nr, titel, spalte, text])
+    mappe.blatt("Hinweise", zeilen, [32, 11, 40, 28, 120], textspalten=(1,))
+
+    # ---- Spaltenregeln ----------------------------------------------------------
+    erklaerung = {
+        SCHLUESSEL: "Identität/Struktur: bei bestehenden Positionen bleibt der E-Gov-Wert (TransportID erhalten); bei neuen Positionen aus GEVER abgeleitet.",
+        INVERTIEREN: "Wird berechnet (Invertierung des aktenführenden Systems).",
+        BEMERKUNG: "«Beschreibung Position» aus GEVER, ohne den Hinweis auf die Fachapplikation E-Gov.",
+        UEBERNEHMEN: "Aktenführungs-Metadatum: wirksamer GEVER-Wert wird übernommen (leerer GEVER-Wert löscht nichts).",
+        BELASSEN: "Systemspezifisch: E-Gov-Wert bleibt unverändert; neue Positionen erhalten den E-Gov-Standard.",
+    }
+    je_spalte = Counter(x["eig"] for x in a.aenderungen)
+    zeilen = [["Spalte", "Bezeichnung in E-Gov", "Bezeichnung in GEVER", "Technischer Name (E-Gov)", "Regel", "Erklärung",
+               "Geänderte Zellen"]]
+    for s in e.spalten:
+        regel = a.regel_fuer(s.eigenschaft)
+        erkl = erklaerung[regel]
+        if regel == UEBERNEHMEN and s.eigenschaft not in g.spalte:
+            regel, erkl = BELASSEN, "In GEVER nicht vorhanden – E-Gov-Wert bleibt."
+        zeilen.append([s.buchstabe, s.bezeichnung, g.spalte[s.eigenschaft].bezeichnung if s.eigenschaft in g.spalte else "–",
+                       s.technisch, regel, erkl, je_spalte.get(s.eigenschaft, 0)])
+    for s in g.spalten:
+        if s.eigenschaft not in e.spalte:
+            zeilen.append(["–", "– (in E-Gov nicht vorhanden)", s.bezeichnung, s.technisch, "Entfällt",
+                           "Diese GEVER-Spalte gibt es in E-Gov nicht; sie wird nicht übertragen.", 0])
+    mappe.blatt("Spaltenregeln", zeilen, [8, 34, 34, 70, 18, 80, 10])
+
+    mappe.speichern(pfad)
+
+
+# =============================================================================
+# 10. Programmablauf
+# =============================================================================
+
+def finde_eingaben(ordner):
+    """Sucht im Ordner je einen GEVER- und E-Gov-Export sowie optional einen Prüfbericht mit Entscheiden."""
+    gever, egov, berichte = [], [], []
+    for pfad in sorted(Path(ordner).glob("*.xlsx")):
+        if pfad.name.startswith("~$"):
+            continue
+        try:
+            mappe = Arbeitsmappe(pfad)
+        except Abbruch:
+            continue
+        if "Entscheide" in mappe.blattnamen():
+            berichte.append(pfad)
+            continue
+        try:
+            export = Export(pfad)
+        except Abbruch:
+            continue
+        (egov if export.ist_egov else gever).append(pfad)
+    if len(gever) != 1 or len(egov) != 1:
+        raise Abbruch(
+            "Im Ordner «%s» müssen genau ein GEVER-Export und genau ein E-Gov-Export liegen "
+            "(gefunden: %d GEVER, %d E-Gov). Bitte alte Dateien entfernen oder die Dateien mit --gever und --egov angeben."
+            % (ordner, len(gever), len(egov)))
+    bericht = max(berichte, key=lambda p: p.stat().st_mtime) if berichte else None
+    return gever[0], egov[0], bericht
+
+
+def lauf(gever_pfad, egov_pfad, ausgabe, entscheide_pfad=None, erlaubte_referenzen=(), zeitpunkt=None, melde=print,
+         belassen=()):
+    zeitpunkt = zeitpunkt or dt.datetime.now()
+    ausgabe = Path(ausgabe)
+    ausgabe.mkdir(parents=True, exist_ok=True)
+    melde("Lese GEVER-Export:  %s" % gever_pfad)
+    gever = Export(gever_pfad)
+    melde("Lese E-Gov-Export:  %s" % egov_pfad)
+    egov = Export(egov_pfad)
+    entscheide = {}
+    if entscheide_pfad:
+        melde("Lese Entscheide:    %s" % entscheide_pfad)
+        entscheide = lese_entscheide(entscheide_pfad)
+    melde("Gleiche ab ...")
+    abgleich = Abgleich(gever, egov, entscheide, erlaubte_referenzen, belassen)
+    stempel = zeitpunkt.strftime("%Y%m%d_%H%M%S")
+    import_pfad = ausgabe / ("AN_EGOV_IMPORT_%s.xlsx" % stempel)
+    bericht_pfad = ausgabe / ("Pruefbericht_%s.xlsx" % stempel)
+    _schreiber, geaenderte_teile = schreibe_importdatei(abgleich, import_pfad)
+    melde("Prüfe die erzeugte Importdatei ...")
+    tests = selbsttests(abgleich, import_pfad, geaenderte_teile)
+    alle_ok = all(ok for _name, ok, _detail in tests)
+    if not alle_ok:
+        import_pfad.unlink()
+    schreibe_pruefbericht(abgleich, bericht_pfad, tests, import_pfad.name, zeitpunkt)
+    return {"abgleich": abgleich, "tests": tests, "ok": alle_ok,
+            "import": import_pfad if alle_ok else None, "bericht": bericht_pfad}
+
+
+def hauptprogramm(argumente=None):
+    parser = argparse.ArgumentParser(
+        description="OS-Abgleich: erzeugt aus einem GEVER-Export und einem E-Gov-Export eine Importdatei für "
+                    "Acta Nova E-Gov sowie einen Prüfbericht.")
+    parser.add_argument("--gever", help="Excel-Export des Ordnungssystems aus Acta Nova GEVER (Quelle)")
+    parser.add_argument("--egov", help="Excel-Export des Ordnungssystems aus Acta Nova E-Gov (Ziel/Gerüst)")
+    parser.add_argument("--entscheide", help="Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide»")
+    parser.add_argument("--ausgabe", help="Ordner für Importdatei und Prüfbericht (Standard: Unterordner «ausgabe»)")
+    parser.add_argument("--referenz-erlauben", action="append", default=[], metavar="WERT",
+                        help="Technischen GEVER-Wert freigeben, der im E-Gov-Export nicht vorkommt (mehrfach möglich)")
+    parser.add_argument("--belassen", action="append", default=[], metavar="EIGENSCHAFT",
+                        help="Aktenführungs-Metadatum ausnahmsweise NICHT aus GEVER übernehmen, z. B. "
+                             "PublicDisclosureIntention (mehrfach möglich)")
+    parser.add_argument("--version", action="version", version="os_abgleich.py " + VERSION)
+    args = parser.parse_args(argumente)
+    for strom in (sys.stdout, sys.stderr):   # Umlaute/Sonderzeichen dürfen die Ausgabe nie abbrechen lassen
+        try:
+            strom.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    basis = Path(__file__).resolve().parent
+    interaktiv = argumente is None and len(sys.argv) == 1
+    try:
+        if args.gever and args.egov:
+            gever_pfad, egov_pfad, entscheide_pfad = args.gever, args.egov, args.entscheide
+        elif args.gever or args.egov:
+            raise Abbruch("Bitte entweder beide Dateien (--gever und --egov) angeben oder keine.")
+        else:
+            gever_pfad, egov_pfad, gefunden = finde_eingaben(basis / "eingang")
+            entscheide_pfad = args.entscheide or gefunden
+        ergebnis = lauf(gever_pfad, egov_pfad, args.ausgabe or (basis / "ausgabe"), entscheide_pfad,
+                        args.referenz_erlauben, belassen=args.belassen)
+    except Abbruch as fehler:
+        print("\nABBRUCH: %s" % fehler, file=sys.stderr)
+        if interaktiv:
+            input("\nEnter-Taste drücken zum Beenden ...")
+        return 1
+    a = ergebnis["abgleich"]
+    print()
+    print("Positionen GEVER / E-Gov:        %d / %d" % (len(a.gever.positionen), len(a.egov.positionen)))
+    print("Neue Positionen für E-Gov:       %d" % len(a.neue))
+    print("Geänderte Zellen:                %d" % len(a.aenderungen))
+    print("Offene Entscheide (Konflikte):   %d" % len(a.offene_konflikte))
+    print("Hinweise:                        %d" % len(a.hinweise))
+    print()
+    for name, ok, detail in ergebnis["tests"]:
+        print("  [%s] %s%s" % ("OK" if ok else "FEHLER", name, "" if ok else " – " + detail))
+    print()
+    print("Prüfbericht: %s" % ergebnis["bericht"])
+    if ergebnis["ok"]:
+        print("Importdatei: %s" % ergebnis["import"])
+        print("\nNächster Schritt: Prüfbericht öffnen und kontrollieren. Erst danach die Importdatei verwenden.")
+    else:
+        print("\nACHTUNG: Selbsttests fehlgeschlagen – es wurde KEINE Importdatei erzeugt.")
+    if interaktiv:
+        input("\nEnter-Taste drücken zum Beenden ...")
+    return 0 if ergebnis["ok"] else 2
+
+
+if __name__ == "__main__":
+    sys.exit(hauptprogramm())
