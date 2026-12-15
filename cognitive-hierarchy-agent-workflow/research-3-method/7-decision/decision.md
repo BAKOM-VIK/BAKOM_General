@@ -53,3 +53,12 @@ Budget: whole picture at most 601 words (S2 stays 10); method layer at most 160 
 
 - Decision D from the judgments: one floor reused across tasks, or a floor plus a part adapted to the task.
 - Whether the layer as a whole improves a workflow. No source shows it.
+
+## The person's decision (15 December 2026)
+
+The person took this gate after both pictures and the final account had been delivered, in these words: "so btw im going with this one cognitive-hierarchy-double-diamond-method-layer.png".
+
+- Chosen: the picture built on G1, on the cards (`deliverables/cognitive-hierarchy-double-diamond-method-layer.png`, page `diagram/workflow-v4.html#final`).
+- Not chosen: the map and table built on G2 (`deliverables/cognitive-hierarchy-double-diamond-method-layer-alternative-map-and-table.png`, `#alt`). It stays in the trail as the option not taken.
+- This confirms point 2 of the decision above and closes point 3. The person gave no reason, and none is inferred here.
+- It does not settle the points under "Left open".

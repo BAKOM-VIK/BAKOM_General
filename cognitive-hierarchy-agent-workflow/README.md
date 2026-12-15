@@ -9,7 +9,7 @@ Each loop went through the levels in order (the numbered folders) and ended in a
 |---|---|---|---|
 | 1 | Can the hierarchy and the double diamond carry an agent workflow? | `cognitive-hierarchy-double-diamond-agent-workflow.png` | `research/` |
 | 2 | How is context managed along it: what each step sees, what crosses a hand-off, where drift and chance enter? | `cognitive-hierarchy-double-diamond-context-layer.png` | `research-2-context/` |
-| 3 | Which steps need a written procedure, how is a skipped part noticed, and can the picture get simpler? | `cognitive-hierarchy-double-diamond-method-layer.png`; second arrangement of the same content: `cognitive-hierarchy-double-diamond-method-layer-alternative-map-and-table.png` | `research-3-method/` |
+| 3 | Which steps need a written procedure, how is a skipped part noticed, and can the picture get simpler? | `cognitive-hierarchy-double-diamond-method-layer.png`, chosen by the person on 15 December 2026; not chosen, the same content in a second arrangement: `cognitive-hierarchy-double-diamond-method-layer-alternative-map-and-table.png` | `research-3-method/` |
 
 The work was done on 14 December 2026 by an AI agent (Claude Code) with helper agents, directed by a
 person.
