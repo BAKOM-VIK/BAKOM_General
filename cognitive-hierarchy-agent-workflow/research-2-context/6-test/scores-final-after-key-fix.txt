@@ -1,0 +1,8 @@
+SCORES (points hit / points possible)
+sheet                         A        B        C        D        E        G     total     %   unanswered
+final-opus               30/30    28/29    22/22    15/15    28/29    47/47    170/172  98.8   -
+final-sonnet             29/30    28/29    22/22    15/15    29/29    47/47    170/172  98.8   -
+
+BY PROTOTYPE (all readers of that prototype together)
+final                    59/60    56/58    44/44    30/30    57/58    94/94    340/344  98.8
+

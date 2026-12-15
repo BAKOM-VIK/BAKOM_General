@@ -1,0 +1,18 @@
+{
+ "room-18": {
+  "model": "sonnet",
+  "prompt": "READER-TASK: room-18\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/rooms/room-18/task-first-view.md with the Read tool and follow it exactly, step by step. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/rooms/room-18/ ."
+ },
+ "room-19": {
+  "model": "opus",
+  "prompt": "READER-TASK: room-19\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/rooms/room-19/task-first-view.md with the Read tool and follow it exactly, step by step. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/rooms/room-19/ ."
+ },
+ "room-20": {
+  "model": "sonnet",
+  "prompt": "READER-TASK: room-20\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/rooms/room-20/task-first-view.md with the Read tool and follow it exactly, step by step. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/rooms/room-20/ ."
+ },
+ "room-21": {
+  "model": "opus",
+  "prompt": "READER-TASK: room-21\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/rooms/room-21/task-first-view.md with the Read tool and follow it exactly, step by step. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/rooms/room-21/ ."
+ }
+}

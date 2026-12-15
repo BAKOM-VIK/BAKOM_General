@@ -1,0 +1,386 @@
+{
+ "note": "Re-check after the fixes to the blend (column bands and larger marks in the record, loop-back arrowheads apart, header and marks wording). A subset of the final test: the questions on the record, the questions whose answers the fixes touch, and the report questions. Written before the re-check readers ran; key as in the final test after its two widenings.",
+ "groups": {
+  "A": "Pointing test: one step at a time (criterion 1)",
+  "D": "Strength of support and themes (criteria 3 and 4)",
+  "E": "Loop 1 still readable (constraint)",
+  "G": "Record tracks: stores, reads, writes, gates and loop-backs (new in the blend)",
+  "F": "Reader's own report (not scored)"
+ },
+ "questions": [
+  {
+   "id": "A2a",
+   "q": "Analyse and verify: how many context windows does this step use, and whose are they?",
+   "points": [
+    [
+     "\\btwo\\b",
+     "\\b2\\b"
+    ],
+    [
+     "analyst"
+    ],
+    [
+     "checker",
+     "verifier"
+    ]
+   ]
+  },
+  {
+   "id": "A3a",
+   "q": "Execute: what does its window hold?",
+   "points": [
+    [
+     "brief"
+    ],
+    [
+     "step"
+    ],
+    [
+     "notes"
+    ]
+   ]
+  },
+  {
+   "id": "A3b",
+   "q": "Execute: how is its window different from every other step's window?",
+   "points": [
+    [
+     "long"
+    ]
+   ]
+  },
+  {
+   "id": "D1",
+   "q": "Which guards does the picture mark as thinly supported? Give the place label of each.",
+   "points": [
+    [
+     "every agent step",
+     "fresh window"
+    ],
+    [
+     "gate"
+    ],
+    [
+     "task and loop",
+     "hand back",
+     "question"
+    ],
+    [
+     "execute",
+     "restart"
+    ]
+   ]
+  },
+  {
+   "id": "E5",
+   "q": "What do the two diamonds at the top stand for?",
+   "points": [
+    [
+     "problem"
+    ],
+    [
+     "solution"
+    ]
+   ]
+  },
+  {
+   "id": "G1",
+   "q": "The record under the grid keeps three stores. Name them.",
+   "points": [
+    [
+     "pinned brief",
+     "pinned"
+    ],
+    [
+     "checked entr"
+    ],
+    [
+     "raw log"
+    ]
+   ]
+  },
+  {
+   "id": "G2",
+   "q": "Record: which numbered steps write to the pinned brief, and who writes it?",
+   "points": [
+    [
+     "\\b1\\b",
+     "set direction"
+    ],
+    [
+     "\\b6\\b",
+     "frame the problem"
+    ],
+    [
+     "\\b11\\b",
+     "decide"
+    ],
+    [
+     "person"
+    ]
+   ]
+  },
+  {
+   "id": "G3",
+   "q": "Record: which numbered steps write to the checked entries, and which gate does each write pass?",
+   "points": [
+    [
+     "\\b4\\b",
+     "process\\b(?! results)"
+    ],
+    [
+     "\\b9\\b",
+     "process results"
+    ],
+    [
+     "\\b5\\b",
+     "analyse",
+     "analyze"
+    ],
+    [
+     "\\b10\\b",
+     "evaluate"
+    ],
+    [
+     "information gate"
+    ],
+    [
+     "knowledge gate"
+    ]
+   ]
+  },
+  {
+   "id": "G4",
+   "q": "Record: which numbered steps write to the raw log?",
+   "points": [
+    [
+     "\\b2\\b",
+     "plan"
+    ],
+    [
+     "\\b3\\b",
+     "collect"
+    ],
+    [
+     "\\b7\\b",
+     "generate"
+    ],
+    [
+     "\\b8\\b",
+     "build"
+    ],
+    [
+     "\\b12\\b",
+     "execute"
+    ],
+    [
+     "\\b13\\b",
+     "assess"
+    ]
+   ]
+  },
+  {
+   "id": "G5",
+   "q": "Record: which steps read the raw log through a gate, which gate is it, and who runs it?",
+   "points": [
+    [
+     "\\b4\\b",
+     "process\\b(?! results)"
+    ],
+    [
+     "\\b9\\b",
+     "process results"
+    ],
+    [
+     "data gate"
+    ],
+    [
+     "code"
+    ]
+   ]
+  },
+  {
+   "id": "G6",
+   "q": "Follow the line labelled 'results return as new data'. In which store does it end?",
+   "points": [
+    [
+     "raw log"
+    ]
+   ]
+  },
+  {
+   "id": "G7",
+   "q": "Record: what carries over to the next run?",
+   "points": [
+    [
+     "three stores",
+     "stores",
+     "pinned brief.*checked entr.*raw log",
+     "the record"
+    ]
+   ]
+  },
+  {
+   "id": "G8a",
+   "q": "Record, loop-backs: 'ask again' runs from which step number back to which step number?",
+   "points": [
+    [
+     "\\b5\\b",
+     "analyse",
+     "analyze"
+    ],
+    [
+     "\\b3\\b",
+     "collect"
+    ]
+   ]
+  },
+  {
+   "id": "G8b",
+   "q": "Record, loop-backs: 'test again' runs from which step number back to which step number?",
+   "points": [
+    [
+     "\\b10\\b",
+     "evaluate"
+    ],
+    [
+     "\\b8\\b",
+     "build"
+    ]
+   ]
+  },
+  {
+   "id": "G8c",
+   "q": "Record, loop-backs: two of them end at the same step. Which step is it, from which two steps do they come, and what is each one's label?",
+   "points": [
+    [
+     "\\b6\\b",
+     "frame the problem"
+    ],
+    [
+     "\\b11\\b",
+     "decide"
+    ],
+    [
+     "\\b13\\b",
+     "assess"
+    ],
+    [
+     "no option fits"
+    ],
+    [
+     "frame broken"
+    ]
+   ]
+  },
+  {
+   "id": "G9",
+   "q": "Which steps have no window, and how are their numbers drawn?",
+   "points": [
+    [
+     "\\b4\\b",
+     "process\\b(?! results)"
+    ],
+    [
+     "\\b9\\b",
+     "process results"
+    ],
+    [
+     "dashed",
+     "dotted",
+     "broken (out)?line"
+    ]
+   ]
+  },
+  {
+   "id": "G10",
+   "q": "Record: does step 4 (Process) read the pinned brief? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "no"
+  },
+  {
+   "id": "G11",
+   "q": "Record: does step 10 (Evaluate) read the raw log? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "no"
+  },
+  {
+   "id": "G12",
+   "q": "Record: does step 5 (Analyse and verify) read the raw log? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "yes"
+  },
+  {
+   "id": "G13",
+   "q": "Record: what does a ring around a triangle mean, and what does the ring's colour show?",
+   "points": [
+    [
+     "gate"
+    ],
+    [
+     "who runs",
+     "who checks",
+     "runs it",
+     "runs the (gate|check)",
+     "person, (an? )?agents? or code",
+     "owner"
+    ]
+   ]
+  },
+  {
+   "id": "G14",
+   "q": "The pinned-brief line gets thicker twice. After which steps, and what does the picture say that shows?",
+   "points": [
+    [
+     "\\b6\\b",
+     "frame the problem"
+    ],
+    [
+     "\\b11\\b",
+     "decide"
+    ],
+    [
+     "gain(s|ing)? a part",
+     "grows",
+     "added",
+     "adds",
+     "more (is )?pinned",
+     "longer",
+     "new part"
+    ]
+   ]
+  },
+  {
+   "id": "G15",
+   "q": "What does a doubled step number mean?",
+   "points": [
+    [
+     "several agents",
+     "many agents",
+     "multiple agents",
+     "more than one agent",
+     "parallel"
+    ],
+    [
+     "own window",
+     "separate window"
+    ]
+   ]
+  },
+  {
+   "id": "F4",
+   "q": "Up to five things that were hard to find, unclear, or seemed to contradict each other. Up to 120 words.",
+   "type": "report"
+  },
+  {
+   "id": "F5",
+   "q": "Any text that is cut off, overlapping, hidden or too small to read. Write 'none' if there is none.",
+   "type": "report"
+  },
+  {
+   "id": "F6",
+   "q": "Anything in the record under the grid (the three lanes, triangles, rings, loop-backs) that was hard to read or unclear? Up to 80 words, or 'none'.",
+   "type": "report"
+  }
+ ]
+}

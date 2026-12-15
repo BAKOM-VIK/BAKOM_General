@@ -1,0 +1,23 @@
+loop 1 baseline: figure 1796x1506, card 176px, grid 872px, 601 words
+
+variant   figure_h  vs_loop1   card_h  grid_h  grid_growth  words_total  layer_words: above_grid  in_grid  under_grid   words/card mean,max
+axes         2288      +52%      218    1040         +19%         1661                      100      261         611                 29, 34
+tracks       2421      +61%      176     872          +0%         1630                       32        0         916                 18, 20
+slips        2360      +57%      250    1168         +34%         1631                       32      290         611                 36, 43
+strip        2389      +59%      176     872          +0%         1571                       32       13         829                 19, 21
+final        2693      +79%      240    1128         +29%         1928                      111      385         691                 37, 46
+
+distance in px (at 1796 px figure width) from the centre of a step card to where the layer says ... (mean over 13 cards, largest); 0 = inside the card
+variant   its window      how its phase handles chance      how its output travels
+axes            0, 0                 504, 1010                   923, 1501     (cards measured: 13/13/13)   layout problems: 0
+tracks      618, 957                 800, 1068                  1053, 1402     (cards measured: 13/13/13)   layout problems: 0
+slips           0, 0                      0, 0                        0, 0     (cards measured: 13/13/13)   layout problems: 0
+strip      812, 1078                  571, 836                    664, 923     (cards measured: 13/13/13)   layout problems: 0
+final           0, 0                      0, 0                        0, 0     (cards measured: 13/13/13)   layout problems: 0
+
+how each of the three is reached from its card (number of cards): in the card / same column / same row / by number / elsewhere
+axes     window 13 / 0 / 0 / 0 / 0    chance 0 / 13 / 0 / 0 / 0    travel 0 / 0 / 13 / 0 / 0
+tracks   window 0 / 13 / 0 / 0 / 0    chance 0 / 13 / 0 / 0 / 0    travel 0 / 0 / 0 / 0 / 13
+slips    window 13 / 0 / 0 / 0 / 0    chance 13 / 0 / 0 / 0 / 0    travel 13 / 0 / 0 / 0 / 0
+strip    window 0 / 0 / 0 / 13 / 0    chance 0 / 0 / 0 / 13 / 0    travel 0 / 0 / 0 / 13 / 0
+final    window 13 / 0 / 0 / 0 / 0    chance 13 / 0 / 0 / 0 / 0    travel 13 / 0 / 0 / 0 / 0

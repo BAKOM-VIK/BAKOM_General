@@ -1,0 +1,15 @@
+Keys, questions, plan and scoring code as they stood when the try-out started: 2026-12-14T18:06:54Z
+ddae28ad27bcb88e0b57817491c47606477c45fd85b860e75ee258472057e518  research-3-method/6-test/questions-first.json
+21145f0b6acf94c2c6324f613a2ca1ba24254217e711ffac4547d5931b73061a  research-3-method/6-test/questions-full.json
+97a68d9728b2e9e6116e1f148e226e2b8c7b95ecbe4233e302ddad54b1c71281  research-3-method/6-test/test-plan.json
+b421157ead40b955501d4d35f9b8eb33625da974133f4481c7536b397a271ab1  research-3-method/6-test/criteria-C3.md
+b8ede262d41b9934424b4af5a2364928db6462d37b5c607be7eeef94c8b44e89  scripts/score3.py
+85ae6e609ed78ee821f7b88615e787df9a34c89546844fd79539da65ee298995  scripts/arrangement.js
+4015e3a262ef2f77f1566287cd1c6680c69b0a963c7fdca0e30239eb0aa8780d  scripts/make_rooms.py
+88ef7d45390ea9899d64e8913539f91064eb07f825d3902698000308804d24f4  research-3-method/5-options/prototypes/workflow-v3.frozen.html
+Second record, before any prototype was read: 2026-12-14T18:11:09Z
+ddae28ad27bcb88e0b57817491c47606477c45fd85b860e75ee258472057e518  research-3-method/6-test/questions-first.json
+f43c1b9760b71b580c2628b3dbb89fd0d31bb79bd0e3dcb4609ce69a1ebef7e4  research-3-method/6-test/questions-full.json
+a025dac1be4969ed6ede528169c01853320c4e7c370987bc2dba09cbc8240d0f  research-3-method/6-test/test-plan.json
+d570d151492627486c2cf216184bc095ff4f3796923ad5410c5b9c8beff3ccf0  scripts/score3.py
+27a0d5c5e958773a58e716e5209585f954d9d1eb7d7717f11c3ad1eea9484ff8  scripts/make_rooms.py

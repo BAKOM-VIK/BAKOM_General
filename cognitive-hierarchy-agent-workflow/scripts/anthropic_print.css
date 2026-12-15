@@ -1,0 +1,9 @@
+/* Print only the article: hide the site menu, footer, table-of-contents bar and related-articles panel. */
+body > header,
+body > footer,
+aside,
+[class*="TableOfContents"],
+article > div[class*="_Bar"],
+[class*="ConstellationPanelSlot"] {
+  display: none !important;
+}

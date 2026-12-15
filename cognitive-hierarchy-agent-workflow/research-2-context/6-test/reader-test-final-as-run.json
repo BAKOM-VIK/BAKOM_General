@@ -1,0 +1,1067 @@
+{
+ "note": "Questions and answer key for the final cold-reader check of the blended picture. The 63 questions of the prototype test are unchanged, with the key as widened after that run. Group G (17 questions on the record tracks) and report question F6 were written after the blend was built and before any reader saw it. Scoring types as before.",
+ "groups": {
+  "A": "Pointing test: one step at a time (criterion 1)",
+  "B": "Rules across steps (what the layer must carry)",
+  "C": "Trace test: follow a failure (criterion 2)",
+  "D": "Strength of support and themes (criteria 3 and 4)",
+  "E": "Loop 1 still readable (constraint)",
+  "G": "Record tracks: stores, reads, writes, gates and loop-backs (new in the blend)",
+  "F": "Reader's own report (not scored)"
+ },
+ "questions": [
+  {
+   "id": "A1a",
+   "q": "Collect: what is one collector agent given to work with (its context window)?",
+   "points": [
+    [
+     "brief"
+    ],
+    [
+     "task"
+    ]
+   ]
+  },
+  {
+   "id": "A1b",
+   "q": "Collect: what is kept out of a collector's window?",
+   "points": [
+    [
+     "other[s’' ]*[^.]{0,30}(find|result|output|work)"
+    ]
+   ]
+  },
+  {
+   "id": "A1c",
+   "q": "Collect: where is a collector's output kept?",
+   "points": [
+    [
+     "raw log"
+    ]
+   ]
+  },
+  {
+   "id": "A1d",
+   "q": "Collect: how does the design deal with chance (run-to-run variation) at this step?",
+   "points": [
+    [
+     "variet",
+     "varied",
+     "different (brief|source|model|task)",
+     "\\bvary"
+    ]
+   ]
+  },
+  {
+   "id": "A1e",
+   "q": "Collect: who runs the gate that this output passes next? Answer with one word: person, agent or code.",
+   "type": "choice",
+   "expect": "code"
+  },
+  {
+   "id": "A2a",
+   "q": "Analyse and verify: how many context windows does this step use, and whose are they?",
+   "points": [
+    [
+     "\\btwo\\b",
+     "\\b2\\b"
+    ],
+    [
+     "analyst"
+    ],
+    [
+     "checker",
+     "verifier"
+    ]
+   ]
+  },
+  {
+   "id": "A2b",
+   "q": "Analyse and verify: what does the checker see?",
+   "points": [
+    [
+     "(one|a|single|the|each) claim"
+    ],
+    [
+     "source"
+    ]
+   ]
+  },
+  {
+   "id": "A2c",
+   "q": "Analyse and verify: how does this step's output reach later steps?",
+   "points": [
+    [
+     "reference",
+     "checked entr",
+     "typed entr",
+     "the record"
+    ]
+   ]
+  },
+  {
+   "id": "A2d",
+   "q": "Analyse and verify: who runs the gate directly above this step? Answer with one word: person, agent or code.",
+   "type": "choice",
+   "expect": "agent"
+  },
+  {
+   "id": "A3a",
+   "q": "Execute: what does its window hold?",
+   "points": [
+    [
+     "brief"
+    ],
+    [
+     "step"
+    ],
+    [
+     "notes"
+    ]
+   ]
+  },
+  {
+   "id": "A3b",
+   "q": "Execute: how is its window different from every other step's window?",
+   "points": [
+    [
+     "long"
+    ]
+   ]
+  },
+  {
+   "id": "A3c",
+   "q": "Execute: what guards this step against drifting away from its brief? List all you can find.",
+   "points": [
+    [
+     "notes"
+    ],
+    [
+     "re-?read"
+    ],
+    [
+     "test"
+    ],
+    [
+     "restart"
+    ]
+   ]
+  },
+  {
+   "id": "A3d",
+   "q": "Execute: what happens to its results after this step?",
+   "points": [
+    [
+     "assess",
+     "measure"
+    ],
+    [
+     "new data",
+     "raw log",
+     "record"
+    ]
+   ]
+  },
+  {
+   "id": "A4a",
+   "q": "Decide: what is the person shown?",
+   "points": [
+    [
+     "rank"
+    ],
+    [
+     "close call"
+    ],
+    [
+     "dissent"
+    ]
+   ]
+  },
+  {
+   "id": "A4b",
+   "q": "Decide: what happens to the decision once it is made?",
+   "points": [
+    [
+     "pin"
+    ]
+   ]
+  },
+  {
+   "id": "A4c",
+   "q": "Decide: who runs the gate right after Decide? Answer with one word: person, agent or code.",
+   "type": "choice",
+   "expect": "person"
+  },
+  {
+   "id": "A5a",
+   "q": "Process: what context window does this step have?",
+   "points": [
+    [
+     "no window",
+     "\\bnone\\b",
+     "no context"
+    ]
+   ]
+  },
+  {
+   "id": "A5b",
+   "q": "Process: why does this step give the same output every time?",
+   "points": [
+    [
+     "code"
+    ]
+   ]
+  },
+  {
+   "id": "B1",
+   "q": "At which three points are a person's words pinned?",
+   "points": [
+    [
+     "direction"
+    ],
+    [
+     "frame"
+    ],
+    [
+     "decision"
+    ]
+   ]
+  },
+  {
+   "id": "B2",
+   "q": "How do pinned words reach later steps?",
+   "points": [
+    [
+     "word for word",
+     "verbatim"
+    ],
+    [
+     "(every|each|all) (later |agent |other |following )?(window|frame|step)",
+     "later steps? read"
+    ],
+    [
+     "short",
+     "never summari",
+     "not summari"
+    ]
+   ]
+  },
+  {
+   "id": "B3",
+   "q": "Who may change a pinned text?",
+   "points": [
+    [
+     "person"
+    ]
+   ]
+  },
+  {
+   "id": "B4",
+   "q": "Name the three stores of the record.",
+   "points": [
+    [
+     "pinned brief"
+    ],
+    [
+     "checked entr"
+    ],
+    [
+     "raw log"
+    ]
+   ]
+  },
+  {
+   "id": "B5",
+   "q": "How does anything get into the checked entries?",
+   "points": [
+    [
+     "gate"
+    ]
+   ]
+  },
+  {
+   "id": "B6",
+   "q": "Can the raw log be edited? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "no"
+  },
+  {
+   "id": "B7",
+   "q": "How does the output of each level travel onward? Answer for understanding, knowledge, information and data.",
+   "points": [
+    [
+     "pin"
+    ],
+    [
+     "reference"
+    ],
+    [
+     "raw log",
+     "stays"
+    ]
+   ]
+  },
+  {
+   "id": "B8",
+   "q": "Who runs the gates? Answer for the data gate, the information gate, the knowledge gate, and the gates after Frame the problem and after Decide.",
+   "points": [
+    [
+     "code"
+    ],
+    [
+     "agent"
+    ],
+    [
+     "person"
+    ]
+   ]
+  },
+  {
+   "id": "B9",
+   "q": "How is chance handled in the diverging phases (Discover, Develop)?",
+   "points": [
+    [
+     "variet",
+     "varied",
+     "\\bvary",
+     "different (brief|source|model)"
+    ],
+    [
+     "apart",
+     "separate",
+     "(do not|don.t|cannot|can.t) see",
+     "independent"
+    ]
+   ]
+  },
+  {
+   "id": "B10",
+   "q": "How is chance handled in the converging phases (Define, Deliver)?",
+   "points": [
+    [
+     "code"
+    ],
+    [
+     "repeat"
+    ]
+   ]
+  },
+  {
+   "id": "B11",
+   "q": "What does the picture say agreement between repeated judgments is worth?",
+   "points": [
+    [
+     "warning light",
+     "not proof",
+     "no proof"
+    ]
+   ]
+  },
+  {
+   "id": "B12",
+   "q": "What is a loop back, in terms of the agent's window?",
+   "points": [
+    [
+     "fresh"
+    ],
+    [
+     "gap"
+    ]
+   ]
+  },
+  {
+   "id": "B13",
+   "q": "What may any task do instead of giving an answer?",
+   "points": [
+    [
+     "question",
+     "\\bask"
+    ]
+   ]
+  },
+  {
+   "id": "B14",
+   "q": "Plan the search writes tasks and Generate options writes options. Neither passes a gate. Where are they kept?",
+   "points": [
+    [
+     "raw log"
+    ]
+   ]
+  },
+  {
+   "id": "B15",
+   "q": "After the loop 'ask again', which step starts again, and what is put in its window besides the brief?",
+   "points": [
+    [
+     "collect"
+    ],
+    [
+     "gap"
+    ]
+   ]
+  },
+  {
+   "id": "C1a",
+   "q": "A collector records a wrong figure from a source. List in order the steps and gates it passes before a person sees anything built on it.",
+   "points": [
+    [
+     "process"
+    ],
+    [
+     "analys"
+    ],
+    [
+     "gate"
+    ]
+   ]
+  },
+  {
+   "id": "C1b",
+   "q": "Case 1: the collector copied the figure wrongly, so it differs from the stored source. Which gate is meant to catch that, and who runs it?",
+   "points": [
+    [
+     "first gate",
+     "data gate",
+     "processed",
+     "after collect",
+     "above collect",
+     "collect and process",
+     "collect to process",
+     "against (its |the )?(stored )?source"
+    ],
+    [
+     "code"
+    ]
+   ]
+  },
+  {
+   "id": "C1c",
+   "q": "Case 2: the collector copied correctly, but the source itself is wrong. Would the gates run by code catch that? Start with yes, no or not shown, then the reason in a few words.",
+   "type": "yesno",
+   "expect": "no"
+  },
+  {
+   "id": "C1d",
+   "q": "In case 2, what in the design could still catch it?",
+   "points": [
+    [
+     "second (independent )?(source|finding)",
+     "two or more",
+     "independent (source|finding)",
+     "another source",
+     "other source"
+    ],
+    [
+     "checker",
+     "verif",
+     "separate agent",
+     "analys",
+     "knowledge"
+    ]
+   ]
+  },
+  {
+   "id": "C1e",
+   "q": "Can a wrong figure still reach the person? Start with yes, no or not shown, then say when.",
+   "type": "yesno",
+   "expect": "yes"
+  },
+  {
+   "id": "C1f",
+   "q": "What does the design do if a wrong entry is discovered later?",
+   "points": [
+    [
+     "withdraw"
+    ],
+    [
+     "re-?check"
+    ]
+   ]
+  },
+  {
+   "id": "C2a",
+   "q": "During Execute the agent drifts away from its task brief. What in the step is meant to catch that?",
+   "points": [
+    [
+     "re-?read",
+     "test",
+     "notes"
+    ]
+   ]
+  },
+  {
+   "id": "C2b",
+   "q": "What happens once the drift is noticed, and from where?",
+   "points": [
+    [
+     "restart"
+    ],
+    [
+     "brief",
+     "last tested"
+    ]
+   ]
+  },
+  {
+   "id": "C2c",
+   "q": "Which later step would still catch work that went off course?",
+   "points": [
+    [
+     "assess"
+    ]
+   ]
+  },
+  {
+   "id": "C3a",
+   "q": "Between two runs of the workflow the model behind the agents is updated. What is meant to detect a change in behaviour?",
+   "points": [
+    [
+     "check set"
+    ]
+   ]
+  },
+  {
+   "id": "C3b",
+   "q": "What do entries in the record carry that helps with this?",
+   "points": [
+    [
+     "date"
+    ],
+    [
+     "model"
+    ]
+   ]
+  },
+  {
+   "id": "C3c",
+   "q": "Does the picture claim that this guard is proven to work? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "no"
+  },
+  {
+   "id": "C3d",
+   "q": "What does the check set contain, and when is it re-run?",
+   "points": [
+    [
+     "confirmed",
+     "answers"
+    ],
+    [
+     "schedule"
+    ],
+    [
+     "change"
+    ]
+   ]
+  },
+  {
+   "id": "D1",
+   "q": "Which guards does the picture mark as thinly supported? Give the place label of each.",
+   "points": [
+    [
+     "every agent step",
+     "fresh window"
+    ],
+    [
+     "gate"
+    ],
+    [
+     "task and loop",
+     "hand back",
+     "question"
+    ],
+    [
+     "execute",
+     "restart"
+    ]
+   ]
+  },
+  {
+   "id": "D2",
+   "q": "What does 'thin support' mean, according to the picture?",
+   "points": [
+    [
+     "one study"
+    ],
+    [
+     "inference"
+    ]
+   ]
+  },
+  {
+   "id": "D3",
+   "q": "What does the picture say about how well tested the guards are in general?",
+   "points": [
+    [
+     "less tested",
+     "none is proven",
+     "not proven",
+     "none proven",
+     "unproven"
+    ]
+   ]
+  },
+  {
+   "id": "D4",
+   "q": "Under which three themes are the problems grouped?",
+   "points": [
+    [
+     "context"
+    ],
+    [
+     "drift"
+    ],
+    [
+     "chance"
+    ]
+   ]
+  },
+  {
+   "id": "D5",
+   "q": "Has the workflow as a whole been tested? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "no"
+  },
+  {
+   "id": "D6",
+   "q": "The guard at every hand-off (pinned words, typed entries): when does a failure still get through, according to the picture?",
+   "points": [
+    [
+     "grows long",
+     "too long",
+     "long"
+    ],
+    [
+     "poses as",
+     "pose",
+     "imperson",
+     "pretend",
+     "fake"
+    ]
+   ]
+  },
+  {
+   "id": "D7",
+   "q": "The guard for the long run in Execute: when does a failure still get through, and what is the backstop?",
+   "points": [
+    [
+     "each step passes",
+     "every step passes",
+     "pass(es)? (its|their) test",
+     "whole (run )?(slides|drifts)"
+    ],
+    [
+     "assess"
+    ]
+   ]
+  },
+  {
+   "id": "E1",
+   "q": "List all thirteen steps in the order of the main flow (the solid line), separated by commas.",
+   "type": "order",
+   "steps": [
+    "set direction",
+    "plan the search",
+    "collect",
+    "process",
+    "analyse and verify",
+    "frame the problem",
+    "generate options",
+    "build and test",
+    "process results",
+    "evaluate",
+    "decide",
+    "execute",
+    "assess"
+   ]
+  },
+  {
+   "id": "E2",
+   "q": "Name the three dashed loops. For each: from which step back to which step, and what triggers it.",
+   "points": [
+    [
+     "ask again",
+     "gap or contradiction"
+    ],
+    [
+     "test again",
+     "open question"
+    ],
+    [
+     "reframe",
+     "no option fits"
+    ],
+    [
+     "collect"
+    ],
+    [
+     "build"
+    ],
+    [
+     "frame"
+    ]
+   ]
+  },
+  {
+   "id": "E3",
+   "q": "What is the fast path, and when is it used?",
+   "points": [
+    [
+     "decide"
+    ],
+    [
+     "familiar",
+     "urgent",
+     "low.stakes"
+    ]
+   ]
+  },
+  {
+   "id": "E4",
+   "q": "Which steps does a person do, and which steps does code do?",
+   "points": [
+    [
+     "set direction"
+    ],
+    [
+     "frame"
+    ],
+    [
+     "decide"
+    ],
+    [
+     "assess"
+    ],
+    [
+     "process results"
+    ]
+   ]
+  },
+  {
+   "id": "E5",
+   "q": "What do the two diamonds at the top stand for?",
+   "points": [
+    [
+     "problem"
+    ],
+    [
+     "solution"
+    ]
+   ]
+  },
+  {
+   "id": "G1",
+   "q": "The record under the grid keeps three stores. Name them.",
+   "points": [
+    [
+     "pinned brief",
+     "pinned"
+    ],
+    [
+     "checked entr"
+    ],
+    [
+     "raw log"
+    ]
+   ]
+  },
+  {
+   "id": "G2",
+   "q": "Record: which numbered steps write to the pinned brief, and who writes it?",
+   "points": [
+    [
+     "\\b1\\b",
+     "set direction"
+    ],
+    [
+     "\\b6\\b",
+     "frame the problem"
+    ],
+    [
+     "\\b11\\b",
+     "decide"
+    ],
+    [
+     "person"
+    ]
+   ]
+  },
+  {
+   "id": "G3",
+   "q": "Record: which numbered steps write to the checked entries, and which gate does each write pass?",
+   "points": [
+    [
+     "\\b4\\b",
+     "process\\b(?! results)"
+    ],
+    [
+     "\\b9\\b",
+     "process results"
+    ],
+    [
+     "\\b5\\b",
+     "analyse",
+     "analyze"
+    ],
+    [
+     "\\b10\\b",
+     "evaluate"
+    ],
+    [
+     "information gate"
+    ],
+    [
+     "knowledge gate"
+    ]
+   ]
+  },
+  {
+   "id": "G4",
+   "q": "Record: which numbered steps write to the raw log?",
+   "points": [
+    [
+     "\\b2\\b",
+     "plan"
+    ],
+    [
+     "\\b3\\b",
+     "collect"
+    ],
+    [
+     "\\b7\\b",
+     "generate"
+    ],
+    [
+     "\\b8\\b",
+     "build"
+    ],
+    [
+     "\\b12\\b",
+     "execute"
+    ],
+    [
+     "\\b13\\b",
+     "assess"
+    ]
+   ]
+  },
+  {
+   "id": "G5",
+   "q": "Record: which steps read the raw log through a gate, which gate is it, and who runs it?",
+   "points": [
+    [
+     "\\b4\\b",
+     "process\\b(?! results)"
+    ],
+    [
+     "\\b9\\b",
+     "process results"
+    ],
+    [
+     "data gate"
+    ],
+    [
+     "code"
+    ]
+   ]
+  },
+  {
+   "id": "G6",
+   "q": "Follow the line labelled 'results return as new data'. In which store does it end?",
+   "points": [
+    [
+     "raw log"
+    ]
+   ]
+  },
+  {
+   "id": "G7",
+   "q": "Record: what carries over to the next run?",
+   "points": [
+    [
+     "three stores",
+     "stores",
+     "pinned brief.*checked entr.*raw log",
+     "the record"
+    ]
+   ]
+  },
+  {
+   "id": "G8a",
+   "q": "Record, loop-backs: 'ask again' runs from which step number back to which step number?",
+   "points": [
+    [
+     "\\b5\\b",
+     "analyse",
+     "analyze"
+    ],
+    [
+     "\\b3\\b",
+     "collect"
+    ]
+   ]
+  },
+  {
+   "id": "G8b",
+   "q": "Record, loop-backs: 'test again' runs from which step number back to which step number?",
+   "points": [
+    [
+     "\\b10\\b",
+     "evaluate"
+    ],
+    [
+     "\\b8\\b",
+     "build"
+    ]
+   ]
+  },
+  {
+   "id": "G8c",
+   "q": "Record, loop-backs: two of them end at the same step. Which step is it, from which two steps do they come, and what is each one's label?",
+   "points": [
+    [
+     "\\b6\\b",
+     "frame the problem"
+    ],
+    [
+     "\\b11\\b",
+     "decide"
+    ],
+    [
+     "\\b13\\b",
+     "assess"
+    ],
+    [
+     "no option fits"
+    ],
+    [
+     "frame broken"
+    ]
+   ]
+  },
+  {
+   "id": "G9",
+   "q": "Which steps have no window, and how are their numbers drawn?",
+   "points": [
+    [
+     "\\b4\\b",
+     "process\\b(?! results)"
+    ],
+    [
+     "\\b9\\b",
+     "process results"
+    ],
+    [
+     "dashed",
+     "dotted",
+     "broken (out)?line"
+    ]
+   ]
+  },
+  {
+   "id": "G10",
+   "q": "Record: does step 4 (Process) read the pinned brief? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "no"
+  },
+  {
+   "id": "G11",
+   "q": "Record: does step 10 (Evaluate) read the raw log? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "no"
+  },
+  {
+   "id": "G12",
+   "q": "Record: does step 5 (Analyse and verify) read the raw log? Start with yes, no or not shown.",
+   "type": "yesno",
+   "expect": "yes"
+  },
+  {
+   "id": "G13",
+   "q": "Record: what does a ring around a triangle mean, and what does the ring's colour show?",
+   "points": [
+    [
+     "gate"
+    ],
+    [
+     "who runs",
+     "who checks",
+     "runs it",
+     "runs the (gate|check)",
+     "person, (an? )?agents? or code",
+     "owner"
+    ]
+   ]
+  },
+  {
+   "id": "G14",
+   "q": "The pinned-brief line gets thicker twice. After which steps, and what does the picture say that shows?",
+   "points": [
+    [
+     "\\b6\\b",
+     "frame the problem"
+    ],
+    [
+     "\\b11\\b",
+     "decide"
+    ],
+    [
+     "gains? a part",
+     "grows",
+     "added",
+     "adds",
+     "more (is )?pinned",
+     "longer",
+     "new part"
+    ]
+   ]
+  },
+  {
+   "id": "G15",
+   "q": "What does a doubled step number mean?",
+   "points": [
+    [
+     "several agents",
+     "many agents",
+     "multiple agents",
+     "more than one agent",
+     "parallel"
+    ],
+    [
+     "own window",
+     "separate window"
+    ]
+   ]
+  },
+  {
+   "id": "F1",
+   "q": "For A1a to A1e (Collect): in how many separate places in the picture did you find the answers? Give the number first, then name the places.",
+   "type": "report"
+  },
+  {
+   "id": "F2",
+   "q": "The same for A2a to A2d (Analyse and verify): number first, then the places.",
+   "type": "report"
+  },
+  {
+   "id": "F3",
+   "q": "The same for A3a to A3d (Execute): number first, then the places.",
+   "type": "report"
+  },
+  {
+   "id": "F4",
+   "q": "Up to five things that were hard to find, unclear, or seemed to contradict each other. Up to 120 words.",
+   "type": "report"
+  },
+  {
+   "id": "F5",
+   "q": "Any text that is cut off, overlapping, hidden or too small to read. Write 'none' if there is none.",
+   "type": "report"
+  },
+  {
+   "id": "F6",
+   "q": "Anything in the record under the grid (the three lanes, triangles, rings, loop-backs) that was hard to read or unclear? Up to 80 words, or 'none'.",
+   "type": "report"
+  }
+ ]
+}

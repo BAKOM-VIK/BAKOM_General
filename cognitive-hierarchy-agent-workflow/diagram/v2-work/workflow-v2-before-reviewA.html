@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cognitive hierarchy through a Double Diamond, with a context layer</title>
+<style>
+  :root {
+    --ink: #191919; --ink2: #5c5c5c;
+    --person: #f47230; --agents: #257de0; --code: #00b894;
+    --person-t: #fff4ec; --agents-t: #f1f7fe; --code-t: #ecfaf6;
+    --layer: #b0399a; --layer-t: #faeef6; --layer-line: rgba(176,57,154,0.42);
+  }
+  html, body { margin: 0; background: #ffffff; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  #fig { position: relative; width: 1796px; height: 1506px; background: #ffffff; overflow: hidden; }
+  #fig > svg { position: absolute; left: 0; top: 0; }
+  .abs { position: absolute; box-sizing: border-box; }
+
+  .title { font-size: 31px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+  .subtitle { font-size: 16px; color: #333333; line-height: 1.35; }
+  .layerline { font-size: 16px; color: #262626; line-height: 1.35; padding-left: 12px; border-left: 4px solid var(--layer); }
+  .layerline b { font-weight: 700; color: var(--ink); }
+
+  .dtitle { text-align: center; }
+  .dtitle b { display: block; font-size: 13px; letter-spacing: 0.09em; font-weight: 700; }
+  .dtitle span { display: block; font-size: 13.5px; color: var(--ink2); margin-top: 2px; }
+
+  .note { font-size: 14.5px; line-height: 1.42; color: #262626; text-wrap: pretty; }
+  .read { font-size: 13.5px; line-height: 1.42; color: #474747; text-wrap: pretty; }
+  .read b { display: block; color: #191919; font-size: 13.5px; margin-bottom: 3px; }
+  .note .dots { margin-top: 10px; font-size: 13px; color: var(--ink2); display: flex; gap: 18px; align-items: center; }
+  .note .dots i { display: inline-block; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+
+  .axis { font-size: 12px; line-height: 1.5; color: var(--ink2); letter-spacing: 0.01em; }
+  .colhead b { display: block; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+  .colhead span { display: block; font-size: 13px; color: var(--ink2); margin-top: 2px; }
+
+  .rowhead > b { display: block; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+  .rowhead .def { font-size: 14px; color: #262626; margin-top: 5px; line-height: 1.35; text-wrap: balance; }
+  .rowhead .rule { font-size: 13px; color: var(--ink2); margin-top: 6px; line-height: 1.4; text-wrap: pretty; }
+
+  .bnd { font-size: 11px; letter-spacing: 0.09em; font-weight: 600; color: var(--ink2); background: #ffffff; padding-right: 9px; line-height: 16px; white-space: nowrap; }
+
+  .card { border: 1px solid rgba(11,11,11,0.14); border-radius: 9px; padding: 12px 12px 10px 18px; overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+  .card.person { --c: var(--person); background: var(--person-t); }
+  .card.agents { --c: var(--agents); background: var(--agents-t); }
+  .card.code   { --c: var(--code);   background: var(--code-t); }
+  .tag { font-size: 11px; letter-spacing: 0.07em; font-weight: 600; color: #474747; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; flex: none; }
+  .ttl { font-size: 18px; font-weight: 700; margin: 6px 0 5px; line-height: 1.15; }
+  .bd { font-size: 14.5px; line-height: 1.36; color: #262626; text-wrap: pretty; }
+  .out { font-size: 14px; line-height: 1.3; font-weight: 600; margin-top: 7px; color: #191919; }
+  .out::before { content: "\2192\00a0"; font-weight: 500; color: var(--ink2); }
+
+  .lbl { font-size: 13px; line-height: 1.3; color: #474747; }
+  .lbl.r { text-align: right; }
+  .lbl.c { text-align: center; }
+
+  .legend { display: flex; align-items: center; gap: 28px; font-size: 13px; color: #333333; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .legend b { font-weight: 700; color: var(--ink); letter-spacing: 0.02em; }
+  .foot { font-size: 12.5px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+
+  /* ---------- the context layer ---------- */
+  .win { position: absolute; left: 6px; right: 0; bottom: 0; background: var(--layer-t); border-top: 1px solid var(--layer-line); padding: 6px 9px 0 12px; font-size: 12.5px; line-height: 1.3; color: #262626; text-wrap: pretty; overflow: hidden; }
+  .win b { font-weight: 700; color: var(--ink); }
+  .win.slip i { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; color: #7c2470; margin-right: 3px; }
+  .ln { font-size: 12.5px; line-height: 1.3; color: #333333; padding-left: 8px; border-left: 3px solid var(--layer); text-wrap: pretty; }
+  .ln b { font-weight: 700; color: var(--ink); }
+  .ln.one { white-space: nowrap; background: #ffffff; padding-right: 8px; line-height: 16px; }
+  .readl { font-size: 13.5px; line-height: 1.42; color: #474747; text-wrap: pretty; padding-left: 10px; border-left: 3px solid var(--layer); }
+  .readl b { display: block; color: #191919; margin-bottom: 3px; }
+
+  .blocklabel b { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.06em; }
+  .blocklabel span { display: block; font-size: 13px; color: var(--ink2); margin-top: 4px; line-height: 1.4; text-wrap: pretty; }
+  .store { background: #f3f3f3; border-radius: 9px; padding: 11px 16px 0 16px; font-size: 13.5px; line-height: 1.4; color: #262626; text-wrap: pretty; overflow: hidden; }
+  .store b { display: block; font-size: 12.5px; letter-spacing: 0.09em; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+  .store b small { font-size: 12px; letter-spacing: 0.01em; font-weight: 500; color: var(--ink2); margin-left: 8px; }
+
+  .rg { border: 1px solid rgba(11,11,11,0.14); border-radius: 9px; padding: 10px 14px 0 16px; font-size: 13.5px; line-height: 1.4; color: #262626; overflow: hidden; background: #ffffff; }
+  .rg .th { font-size: 11px; letter-spacing: 0.08em; font-weight: 700; color: #474747; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; white-space: nowrap; }
+  .rg .th i { width: 8px; height: 8px; border-radius: 2px; background: var(--layer); display: inline-block; flex: none; }
+  .rg .th u { text-decoration: none; font-weight: 500; letter-spacing: 0.01em; color: var(--ink2); font-size: 12px; }
+  .rg .th em { font-style: normal; font-weight: 500; letter-spacing: 0.01em; color: var(--ink2); margin-left: auto; font-size: 12px; }
+  .rg .pb { color: #474747; text-wrap: pretty; }
+  .rg .gd { margin-top: 4px; font-weight: 600; color: var(--ink); text-wrap: pretty; padding-left: 9px; border-left: 3px solid var(--layer); }
+  .rgtitle { font-size: 13px; letter-spacing: 0.09em; font-weight: 700; }
+  .rgnote { font-size: 13px; color: #474747; text-align: right; }
+
+  .track { font-size: 13px; line-height: 1.38; color: #262626; text-wrap: pretty; }
+  .track p { margin: 0 0 7px 0; }
+  .track p b { font-weight: 700; color: var(--ink); }
+  .trackbg { background: var(--layer-t); border-radius: 9px; }
+</style>
+</head>
+<body>
+<div id="fig" role="img" aria-label="Proposed agent workflow with a context-management layer. The four phases of the Double Diamond run left to right and the four levels of the cognitive hierarchy run bottom to top. The layer, in purple, shows what each step's context window holds, how each level's output travels, how each phase handles chance variation, the three stores of the record, and what guards against context problems, drift and chance.">
+  <svg id="draw" width="1796" height="1506" viewBox="0 0 1796 1506" aria-hidden="true">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9.2" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#2b2b2b"/></marker>
+      <marker id="ah2" viewBox="0 0 10 10" refX="9.2" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#6a6a6a"/></marker>
+    </defs>
+  </svg>
+</div>
+<script>
+(function () {
+  const fig = document.getElementById('fig');
+  const draw = document.getElementById('draw');
+  const NS = 'http://www.w3.org/2000/svg';
+  function S(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    draw.appendChild(e);
+    return e;
+  }
+  function H(cls, x, y, w, h, html) {
+    const d = document.createElement('div');
+    d.className = 'abs ' + cls;
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    if (w != null) d.style.width = w + 'px';
+    if (h != null) d.style.height = h + 'px';
+    d.innerHTML = html;
+    fig.appendChild(d);
+    return d;
+  }
+
+  // ---------- which arrangement of the layer ----------
+  // axes   = the layer is written on the grid itself (card footers, column heads, row heads, gates)
+  // tracks = the grid stays as in loop 1; the layer sits in tracks under it, aligned to the columns
+  // slips  = every card carries a slip that says what it is given (IN), where its output goes (OUT) and what guards it (GUARD)
+  const V = (location.hash || '#axes').slice(1);
+  const AXES = V === 'axes', SLIPS = V === 'slips', TRACKS = V === 'tracks';
+  const LAYER = '#b0399a';
+
+  // ---------- layout ----------
+  const RIGHT = 1766;                                   // right edge of the content
+  const colX = [262, 506, 750, 994, 1238, 1482];        // left edges of the six columns
+  const cc = i => colX[i] + 122;                        // centre line of a 244px column
+  const DY = 30;                                        // room for the layer line under the subtitle
+  const CNOTE = AXES ? 56 : 0;                          // room for the chance note under each column head
+  const STRIP = AXES ? 60 : SLIPS ? 92 : 0;             // height of the window footer on a card
+  const rowH = 176 + (AXES ? 42 : SLIPS ? 74 : 0), gap = 56, top0 = 444 + DY + CNOTE;
+  const rowY = { U: top0, K: top0 + (rowH + gap), I: top0 + 2 * (rowH + gap), D: top0 + 3 * (rowH + gap) };
+  const bnd = { UK: rowY.K - gap / 2, KI: rowY.I - gap / 2, ID: rowY.D - gap / 2 };
+  const gridBottom = rowY.D + rowH;
+  const lastX = 1536, lastW = 216, lastC = lastX + lastW / 2;   // the column after the diamonds
+  const INK = '#2b2b2b', INK2 = '#6a6a6a';
+  const FONT = 'Inter, system-ui, sans-serif';
+
+  // ---------- layer content (one source for both arrangements) ----------
+  const WIN = {
+    A:  ['Pinned from here:', 'the brief, word for word, at the top of every later window.'],
+    B:  ['Window:', 'brief + open questions. After a loop back, also the written gap.'],
+    C:  ['One window per task:', 'brief + that task. Not the other collectors’ finds.'],
+    D:  ['No window.', 'Fixed code: same input, same output.'],
+    E:  ['Two windows.', 'Analyst: brief + table. Checker: one claim + its sources only.'],
+    F:  ['Shown:', 'claims, open gaps, rival readings. <b>Pinned:</b> frame + criteria.'],
+    G:  ['One window each:', 'brief + frame + criteria. Not the others’ options.'],
+    Hc: ['One window per option,', 'start to finish. Results go to the raw log.'],
+    I:  ['No window.', 'Fixed code: same input, same output.'],
+    J:  ['Window:', 'table + criteria. Not the builders’ logs. Close calls flagged.'],
+    K:  ['Shown:', 'ranking, close calls, dissent. <b>Pinned:</b> decision + task brief.'],
+    L:  ['One long window:', 'task brief, step in hand, notes on file.'],
+    M:  ['Shown:', 'results against the end state.']
+  };
+  const CHANCE = [
+    'A person’s words, written once.',
+    'Variety is designed in: different briefs, sources and models. Agents work apart.',
+    'Fixed code repeats exactly. Close judgments are repeated and cross-checked.',
+    'Variety is designed in: different briefs and models. Agents work apart.',
+    'Fixed code repeats exactly. Close calls are repeated and shown to the person.',
+    'One run is one draw. A restart is a new draw.'
+  ];
+  const SLIP = {
+    A:  ['nothing from agents yet.', 'the brief, pinned: word for word at the top of every later window.', 'an agent challenges it first.'],
+    B:  ['brief + open questions; after a loop back, the written gap.', 'tasks, by reference.', 'may hand back a question.'],
+    C:  ['brief + one task each; not the others\u2019 finds.', 'raw log, as found.', 'varied tasks and sources; gate run by code.'],
+    D:  ['no window: fixed code.', 'table, by reference.', 'same input, same output; gate run by code.'],
+    E:  ['analyst: brief + table; checker: one claim + its sources.', 'checked entries, open gaps.', 'checker on another model if possible.'],
+    F:  ['shown claims, open gaps, rival readings.', 'frame + criteria, pinned.', 'an agent challenges it first.'],
+    G:  ['brief + frame + criteria each; not the others\u2019 options.', 'options, by reference.', 'varied briefs and models.'],
+    Hc: ['one option each, start to finish.', 'raw log, as found.', 'one owner per option; gate run by code.'],
+    I:  ['no window: fixed code.', 'table, by reference.', 'same input, same output; gate run by code.'],
+    J:  ['table + criteria; not the builders\u2019 logs.', 'ranking with close calls and dissent.', 'close calls repeated; agreement is not proof.'],
+    K:  ['shown ranking, close calls, dissent.', 'decision + task brief, pinned.', 'an agent challenges it first.'],
+    L:  ['task brief, step in hand, notes on file.', 'work and its path, to the raw log.', 'brief reread, each step tested, restart if off course.'],
+    M:  ['shown results against the end state.', 'raw log, as new data.', 'check set re-run after any change of model, prompt or harness.']
+  };
+  const TRAVEL = {
+    U: '<b>Travels pinned:</b> word for word, at the top of every later window.',
+    K: '<b>Travels by reference:</b> a typed entry in the record, with its sources.',
+    I: '<b>Travels by reference:</b> tables built by fixed code.',
+    D: '<b>Stays put:</b> kept in the raw log, untouched. Checks go back to it.'
+  };
+  const GATEBY = { UK: 'gate run by a separate agent', KI: 'gate run by fixed code', ID: 'gate run by fixed code' };
+  const STORES = [
+    ['PINNED BRIEF', 'a person’s words', 'Direction, then frame and criteria, then decision. Word for word, current version only. Only the person changes it.'],
+    ['CHECKED ENTRIES', 'information and knowledge', 'Typed: level, statement, sources, date, model, checked by, status. Entered only through a gate. Can be marked replaced or withdrawn.'],
+    ['RAW LOG', 'data', 'Findings, test results and every agent’s path, as found. Added to, never edited. What every gate checks against.']
+  ];
+  const THIN = '○ thin support';
+  const RISKS = [
+    ['CONTEXT', 'every agent step', 'A window that fills with rival or outdated material gives worse output, long before it is full.', 'Every step starts in a fresh window: the pinned brief plus what its task needs from the record.', THIN],
+    ['CONTEXT', 'every hand-off', 'Summaries and hand-offs lose standing rules and what only a minority found.', 'A person’s words travel pinned. Everything else travels as typed entries, by reference.', ''],
+    ['CONTEXT', 'every gate', 'An early error travels, and every rewrite makes it harder to spot.', 'A gate checks against the source before entry and can send work back. A wrong entry is withdrawn and what was built on it rechecked.', THIN],
+    ['CONTEXT', 'every task and loop', 'Agents guess or act when they should ask.', 'Any task may hand back a question. A loop back is a fresh start with the gap written down, within the budget.', THIN],
+    ['DRIFT', 'Execute', 'In a long run an agent slides away from its brief by copying its own recent steps.', 'Execute keeps notes on file, rereads the brief, tests each small step and restarts when off course.', ''],
+    ['DRIFT', 'between runs', 'Models, prompts and notes change between runs although nobody changed the process.', 'Every entry carries its date and model. After any change, a check set with confirmed answers is re-run.', ''],
+    ['CHANCE', 'every agent step', 'The same agent on the same input takes a different path each time. One run is one draw.', 'Fixed code where the same answer is needed. Close judgments are repeated. Agreement is a warning light, not proof.', ''],
+    ['CHANCE', 'diverging and converging phases', 'The same model with the same context gives the same ideas and the same mistakes.', 'Variety designed in when diverging. When converging, a checker with a different window, model or evidence.', '']
+  ];
+
+  // small purple marks
+  const PIN_SVG = '<svg width="11" height="15" viewBox="0 0 11 15" style="vertical-align:-2px;margin-right:4px"><circle cx="5.5" cy="4.6" r="4" fill="' + LAYER + '"/><rect x="4.6" y="8" width="1.8" height="6.6" rx="0.9" fill="' + LAYER + '"/></svg>';
+  const WIN_SVG = '<svg width="13" height="11" viewBox="0 0 13 11" style="vertical-align:-1px;margin-right:5px"><rect x="0.8" y="0.8" width="11.4" height="9.4" rx="1.8" fill="#ffffff" stroke="' + LAYER + '" stroke-width="1.6"/><rect x="0.8" y="0.8" width="11.4" height="3.2" fill="' + LAYER + '"/></svg>';
+
+  // ---------- title ----------
+  H('title', 30, 26, 1736, null, 'Each diamond is one trip down and back up the cognitive hierarchy');
+  H('subtitle', 30, 73, 1736, null, 'A proposed agent workflow that runs the US Army’s cognitive hierarchy through the Design Council’s Double Diamond. A person directs and judges. Agents and code collect, process, analyse and challenge.');
+  H('layerline', 30, 103, 1736, null, '<b>Context layer, in purple.</b> In this design nothing is carried in an agent’s memory: a person’s words are pinned, every step starts in a fresh window, and the record holds the rest.');
+
+  // ---------- diamond band ----------
+  const cy = 240 + DY, hh = 72;
+  function diamond(xL, xM, xR, labels) {
+    S('polygon', { points: `${xL},${cy} ${xM},${cy - hh} ${xR},${cy} ${xM},${cy + hh}`, fill: '#f8f8f8', stroke: '#bdbdbd', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+    const stages = [
+      { x: xL, n: 1, span: 0 },
+      { x: xL + 0.46 * (xM - xL), n: 3, span: 22 },
+      { x: xM, n: 9, span: 57 },
+      { x: xM + 0.36 * (xR - xM), n: 5, span: 35 },
+      { x: xM + 0.70 * (xR - xM), n: 3, span: 13 },
+      { x: xR, n: 1, span: 0 }
+    ];
+    const pts = stages.map(s => Array.from({ length: s.n }, (_, i) => ({ x: s.x, y: s.n === 1 ? cy : cy - s.span + i * (2 * s.span / (s.n - 1)) })));
+    const links = [
+      [[0, 0], [0, 1], [0, 2]],
+      [[0, 0], [0, 1], [0, 2], [1, 3], [1, 4], [1, 5], [2, 6], [2, 7], [2, 8]],
+      [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1], [3, 2], [4, 2], [5, 2], [5, 3], [6, 3], [6, 4], [7, 4], [8, 4]],
+      [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 2], [4, 2]],
+      [[0, 0], [1, 0], [2, 0]]
+    ];
+    links.forEach((ls, si) => ls.forEach(([a, b]) => {
+      const p = pts[si][a], q = pts[si + 1][b];
+      S('line', { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: '#b3b3b3', 'stroke-width': 1 });
+    }));
+    pts.forEach((arr, si) => {
+      if (si === 0 || si === 5) return;
+      arr.forEach(p => S('circle', { cx: p.x, cy: p.y, r: si === 2 ? 3.4 : 4.4, fill: '#757575', stroke: '#ffffff', 'stroke-width': 1.2 }));
+    });
+    labels.forEach((t, i) => {
+      S('text', { x: stages[i + 1].x, y: cy + hh + 21, 'text-anchor': 'middle', 'font-size': 13, fill: '#5c5c5c', 'font-family': FONT }, t);
+    });
+  }
+  diamond(colX[1], colX[2], colX[3], ['questions', 'data', 'information', 'knowledge']);
+  diamond(colX[3], colX[4], colX[5], ['options', 'test data', 'information', 'knowledge']);
+  // the three points where a person judges; in the layer they are also the three pins
+  [[colX[1], 'direction', 'end', -16, 5], [colX[3], 'problem frame', 'middle', 0, -27], [colX[5], 'decision', 'start', 16, 5]].forEach(([x, t, anchor, dx, dy]) => {
+    S('circle', { cx: x, cy: cy, r: 8.5, fill: '#f47230', stroke: '#ffffff', 'stroke-width': 2.5 });
+    S('text', { x: x + dx, y: cy + dy, 'text-anchor': anchor, 'font-size': 14, 'font-weight': 600, fill: '#191919', 'font-family': FONT }, t);
+  });
+  const pinLabel = (x, y, w, align) => H('lbl', x, y, w, null, `<div style="text-align:${align}">${PIN_SVG}pinned</div>`);
+  pinLabel(colX[1] - 16 - 90, cy + 12, 90, 'right');
+  pinLabel(colX[3] - 45, cy + 15, 90, 'center');
+  pinLabel(colX[5] + 16, cy + 12, 90, 'left');
+  H('dtitle', colX[1], 110 + DY, 488, null, '<b>FIRST DIAMOND: THE PROBLEM</b><span>designing the right thing</span>');
+  H('dtitle', colX[3], 110 + DY, 488, null, '<b>SECOND DIAMOND: THE SOLUTION</b><span>designing the thing right</span>');
+  H('note', 30, 192 + DY, 380, null,
+    'Width shows how many pieces are in play. A question opens the field. Processing, analysis and judgment close it again.' +
+    '<div class="dots"><span><i style="width:11px;height:11px;background:#f47230"></i>a person’s judgment</span><span><i style="width:8px;height:8px;background:#757575"></i>items at lower levels</span></div>');
+
+  // ---------- column headers ----------
+  H('axis', 30, 355 + DY, 226, null, 'Phases of the Double Diamond →<br>Levels of the cognitive hierarchy ↓');
+  const heads = [
+    ['DIRECT', 'before the diamonds'],
+    ['1 DISCOVER', 'diverge: down the hierarchy'],
+    ['2 DEFINE', 'converge: back up'],
+    ['3 DEVELOP', 'diverge: down again'],
+    ['4 DELIVER', 'converge: back up'],
+    ['ACT AND ASSESS', 'after the diamonds']
+  ];
+  const lnEls = [];
+  heads.forEach(([a, b], i) => {
+    const x = i === 5 ? lastX : colX[i] + 10;
+    H('colhead', x, 352 + DY, 224, null, `<b>${a}</b><span>${b}</span>`);
+    if (AXES) { const n = H('ln', x, 352 + DY + 45, i === 5 ? lastW + 14 : 226, 49, '<b>Chance:</b> ' + CHANCE[i]); n.dataset.chancecol = i; lnEls.push(['chance note ' + a, n, 49]); }
+  });
+  const ruleY = 402 + DY + CNOTE;
+  S('line', { x1: 30, y1: ruleY, x2: RIGHT, y2: ruleY, stroke: '#c2c2c2', 'stroke-width': 1 });
+
+  // ---------- rows ----------
+  const rows = [
+    ['U', 'UNDERSTANDING', 'Knowledge with judgment applied.', 'Accepted when a person has stated it and answered an agent’s challenge.'],
+    ['K', 'KNOWLEDGE', 'Information, analysed and evaluated.', 'Accepted when each claim rests on two or more independent findings and a separate agent has checked it.'],
+    ['I', 'INFORMATION', 'Data, organised and processed.', 'Accepted when every row traces back to raw data.'],
+    ['D', 'DATA', 'Unprocessed observations.', 'Accepted when every item carries its source and date.']
+  ];
+  rows.forEach(([k, name, def, rule]) => {
+    const d = H('rowhead', 30, rowY[k] + 6, 228, null, `<b>${name}</b><div class="def">${def}</div><div class="rule">${rule}</div>` +
+      (AXES ? `<div class="ln" data-travelrow="${k}" style="margin-top:9px">${TRAVEL[k]}</div>` : ''));
+  });
+  [['UK', '↑ JUDGMENT APPLIED'], ['KI', '↑ ANALYSED'], ['ID', '↑ PROCESSED']].forEach(([k, t]) => {
+    S('line', { x1: 30, y1: bnd[k], x2: colX[5], y2: bnd[k], stroke: '#dcdcdc', 'stroke-width': 1 });
+    const b = H('bnd', 30, bnd[k] - 8, null, null, t);
+    if (AXES) H('ln one', 30 + b.offsetWidth + 2, bnd[k] - 8, null, null, GATEBY[k]).dataset.gateby = k;
+  });
+
+  // panel for the last column, which sits outside the hierarchy grid
+  S('rect', { x: lastX - 14, y: top0 - 12, width: lastW + 28, height: gridBottom - top0 + 24, rx: 12, fill: '#f6f6f6' });
+
+  // ---------- cards ----------
+  const cards = [
+    { id: 'A', col: 0, row: 'U', cls: 'person', tag: 'PERSON', ttl: 'Set direction', bd: 'Purpose, end state, limits. A few questions, each tied to a decision.', out: 'direction brief, budget' },
+    { id: 'B', col: 1, row: 'K', cls: 'agents', tag: 'LEAD AGENT', ttl: 'Plan the search', bd: 'Turn each question into tasks: objective, output format, sources, limits.', out: 'tasks for collectors' },
+    { id: 'C', col: 1, row: 'D', cls: 'agents', tag: 'COLLECTOR AGENTS', ttl: 'Collect', bd: 'Many agents in parallel, wide first, then narrow. Stored as found.', out: 'raw findings with sources' },
+    { id: 'D', col: 2, row: 'I', cls: 'code', tag: 'CODE AND TOOLS', ttl: 'Process', bd: 'Filter, de-duplicate, structure, and tag every finding to a question.', out: 'evidence table' },
+    { id: 'E', col: 2, row: 'K', cls: 'agents', tag: 'ANALYST + VERIFIER', ttl: 'Analyse and verify', bd: 'Fuse findings into claims. A separate agent checks every claim.', out: 'graded claims, open gaps' },
+    { id: 'F', col: 2, row: 'U', cls: 'person', tag: 'PERSON', ttl: 'Frame the problem', bd: 'Agents set out rival readings. The person writes the frame.', out: 'problem frame + criteria' },
+    { id: 'G', col: 3, row: 'K', cls: 'agents', tag: 'GENERATOR AGENTS', ttl: 'Generate options', bd: 'Several distinct approaches, from agents given different briefs.', out: 'options to test' },
+    { id: 'Hc', col: 3, row: 'D', cls: 'agents', tag: 'BUILDER AGENTS', ttl: 'Build and test', bd: 'Prototype, simulate or trial every option. The results are new data.', out: 'sourced test results' },
+    { id: 'I', col: 4, row: 'I', cls: 'code', tag: 'CODE AND TOOLS', ttl: 'Process results', bd: 'Put the results for every option into one comparable form.', out: 'comparison table' },
+    { id: 'J', col: 4, row: 'K', cls: 'agents', tag: 'EVALUATOR AGENTS', ttl: 'Evaluate', bd: 'Compare options against the criteria. Evaluators did not write them.', out: 'ranked options + risks' },
+    { id: 'K', col: 4, row: 'U', cls: 'person', tag: 'PERSON', ttl: 'Decide', bd: 'Choose or blend, accept the risk, and own the result.', out: 'decision and task brief' },
+    { id: 'L', col: 5, row: 'U', cls: 'agents', tag: 'AGENTS', ttl: 'Execute', bd: 'Deliver in small steps. Test each one end to end before calling it done.', out: 'delivered work' },
+    { id: 'M', col: 5, row: 'K', cls: 'person', tag: 'PERSON, WITH AGENTS', ttl: 'Assess', bd: 'Measure results against the end state. Reframe if they break the frame.', out: 'measured results' }
+  ];
+  const els = [];
+  cards.forEach(c => {
+    const x = c.col === 5 ? lastX : colX[c.col] + 10;
+    const w = c.col === 5 ? lastW : 224;
+    const d = H('card ' + c.cls, x, rowY[c.row], w, rowH,
+      `<div class="tag"><i></i>${c.tag}</div><div class="ttl">${c.ttl}</div><div class="bd">${c.bd}</div>` + (c.out ? `<div class="out">${c.out}</div>` : '') +
+      (AXES ? `<div class="win" style="height:${STRIP}px">${WIN_SVG}<b>${WIN[c.id][0]}</b> ${WIN[c.id][1]}</div>` : '') +
+      (SLIPS ? `<div class="win slip" style="height:${STRIP}px"><i>IN</i>${SLIP[c.id][0]} <i>OUT</i>${SLIP[c.id][1]} <i>GUARD</i>${SLIP[c.id][2]}</div>` : ''));
+    if (STRIP) d.style.paddingBottom = (STRIP + 6) + 'px';
+    d.dataset.card = c.id; d.dataset.col = c.col; d.dataset.row = c.row;
+    els.push([c.id, d]);
+  });
+
+  H('read', colX[0] + 12, rowY.K + 8, 212, null, '<b>How to read it</b>Follow the solid line. It starts with a person, drops to data and climbs back to a person. Then it does the same for the solution.');
+  if (SLIPS) H('readl', colX[0] + 12, rowY.I + 8, 214, null, '<b>How to read the purple layer</b>The slip on a card says what that step is given: its context window (IN), where its output goes (OUT) and what guards it against drift and chance (GUARD). The blocks under the grid give the record and the reasons.');
+  if (AXES) H('readl', colX[0] + 12, rowY.I + 8, 214, null, '<b>How to read the purple layer</b>The footer on a card says what that step is given: its context window. Column heads say how each phase handles chance. Row heads say how each level’s output travels. The blocks under the grid give the record and the reasons.');
+
+  // ---------- main flow ----------
+  const solid = d => S('path', { d, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'marker-end': 'url(#ah)' });
+  const yU = rowY.U + Math.round(0.5 * 176), yK = rowY.K + Math.round(0.5 * 176);
+  const yOutD = rowY.D + Math.round(0.7 * 176);         // where the data cards hand on, on their right edge
+  const yOutU = rowY.U + Math.round(0.68 * 176);        // where the frame card hands on
+  const right = i => colX[i] + 234;                     // right edge of a card in column i
+  solid(`M${right(0)},${yU} H${cc(1)} V${rowY.K}`);                         // Set direction -> Plan
+  solid(`M${cc(1)},${rowY.K + rowH} V${rowY.D}`);                           // Plan -> Collect
+  solid(`M${right(1)},${yOutD} H${cc(2)} V${rowY.I + rowH}`);               // Collect -> Process
+  solid(`M${cc(2)},${rowY.I} V${rowY.K + rowH}`);                           // Process -> Analyse
+  solid(`M${cc(2)},${rowY.K} V${rowY.U + rowH}`);                           // Analyse -> Frame
+  solid(`M${right(2)},${yOutU} H${cc(3)} V${rowY.K}`);                      // Frame -> Generate
+  solid(`M${cc(3)},${rowY.K + rowH} V${rowY.D}`);                           // Generate -> Build
+  solid(`M${right(3)},${yOutD} H${cc(4)} V${rowY.I + rowH}`);               // Build -> Process results
+  solid(`M${cc(4)},${rowY.I} V${rowY.K + rowH}`);                           // Process results -> Evaluate
+  solid(`M${cc(4)},${rowY.K} V${rowY.U + rowH}`);                           // Evaluate -> Decide
+  solid(`M${right(4)},${yU} H${lastX}`);                                    // Decide -> Execute
+  solid(`M${lastC},${rowY.U + rowH} V${rowY.K}`);                           // Execute -> Assess
+  solid(`M${lastC},${rowY.K + rowH} V${gridBottom + 28}`);                  // Assess -> record
+
+  // ---------- checks on the way up ----------
+  const WHO = { code: '#00b894', agent: '#257de0', person: '#f47230' };
+  const gate = (x, y, who) => {
+    S('circle', { cx: x, cy: y, r: 11.5, fill: '#ffffff', stroke: WHO[who], 'stroke-width': 2.6 });
+    S('polygon', { points: `${x},${y - 6.5} ${x + 6.5},${y} ${x},${y + 6.5} ${x - 6.5},${y}`, fill: '#191919' });
+  };
+  [cc(2), cc(4)].forEach(x => [[bnd.ID, 'code'], [bnd.KI, 'code'], [bnd.UK, 'agent']].forEach(([y, who]) => gate(x, y, who)));
+  gate(right(2) + 26, yOutU, 'person');
+  gate(right(4) + 24, yU, 'person');
+
+  // ---------- loops ----------
+  const dash = d => S('path', { d, fill: 'none', stroke: INK2, 'stroke-width': 1.6, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round', 'marker-end': 'url(#ah2)' });
+  const jogY = rowY.I + Math.round(0.66 * rowH);
+  const yRe = rowY.U + Math.round(0.27 * 176);
+  dash(`M${colX[2] + 10},${yK} H${colX[2]} V${jogY} H${colX[2] - 50} V${rowY.D}`);     // ask again
+  dash(`M${colX[4] + 10},${yK} H${colX[4]} V${jogY} H${colX[4] - 50} V${rowY.D}`);     // test again
+  dash(`M${colX[4] + 10},${yRe} H${right(2)}`);                                        // reframe
+  H('lbl r', colX[2] - 112, rowY.I + 34, 104, null, 'gap or<br>contradiction:<br><b>ask again</b>');
+  H('lbl r', colX[4] - 112, rowY.I + 42, 104, null, 'open question:<br><b>test again</b>');
+  H('lbl c', colX[3] + 10, yRe - 25, 224, null, 'no option fits: <b>reframe</b>');
+  H('lbl', lastC + 12, rowY.I + 60, 100, null, 'results return<br>as <b>new data</b>');
+
+  // ---------- fast path ----------
+  S('path', { d: `M${colX[0] + 190},${rowY.U} V${rowY.U - 17} H${cc(4)} V${rowY.U}`, fill: 'none', stroke: INK2, 'stroke-width': 1.6, 'stroke-dasharray': '1.5 5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'marker-end': 'url(#ah2)' });
+  H('lbl', colX[1] + 14, rowY.U - 39, 720, null, '<b>Fast path</b> for familiar, urgent or low-stakes work: decide now, agents validate afterwards');
+
+  // ---------- under the grid ----------
+  let y = gridBottom + 28;
+  const boxEls = [];
+
+  // tracks arrangement: what each window holds and how each phase handles chance, aligned to the columns
+  if (TRACKS) {
+    const byCol = [['A'], ['B', 'C'], ['D', 'E', 'F'], ['G', 'Hc'], ['I', 'J', 'K'], ['L', 'M']];
+    const name = Object.fromEntries(cards.map(c => [c.id, c.ttl]));
+    const hW = 196, hC = 72;
+    S('rect', { x: 30, y: y, width: RIGHT - 30, height: hW + hC + 30, rx: 12, fill: '#faeef6' });
+    H('blocklabel', 46, y + 14, 200, null, '<b>WINDOW</b><span>What each step is given. Every window starts fresh.</span>');
+    byCol.forEach((ids, i) => {
+      const x = i === 5 ? lastX : colX[i] + 10;
+      boxEls.push(['window track ' + heads[i][0], H('track', x, y + 14, i === 5 ? lastW + 10 : 226, hW, ids.map(id => `<p data-wincard="${id}"><b>${name[id]}.</b> ${WIN[id][0]} ${WIN[id][1]}</p>`).join('')), hW]);
+    });
+    S('line', { x1: 46, y1: y + hW + 14, x2: RIGHT - 16, y2: y + hW + 14, stroke: 'rgba(176,57,154,0.3)', 'stroke-width': 1 });
+    H('blocklabel', 46, y + hW + 24, 200, null, '<b>CHANCE</b><span>How each phase handles run-to-run variation.</span>');
+    heads.forEach((h, i) => {
+      const x = i === 5 ? lastX : colX[i] + 10;
+      { const n = H('track', x, y + hW + 24, i === 5 ? lastW + 10 : 226, hC, CHANCE[i]); n.dataset.chancecol = i; boxEls.push(['chance track ' + h[0], n, hC]); }
+    });
+    y += hW + hC + 30 + 14;
+  }
+
+  // the record: three stores outside every window
+  const sH = 96;
+  H('blocklabel', 30, y + 8, 222, null, '<b>THE RECORD</b><span>Three stores outside every window. Agents hand on references to it, not retellings.</span>');
+  const sW = [493, 493, 494];
+  let sx = colX[0];
+  STORES.forEach(([t, sub, txt], i) => {
+    boxEls.push(['store ' + t, H('store', sx, y, sW[i], sH, `<b>${t}<small>${sub}</small></b>${txt}`), sH]);
+    sx += sW[i] + 12;
+  });
+  y += sH + 12;
+  if (TRACKS) {
+    const tr = H('ln', colX[0], y, RIGHT - colX[0], null, '<b>How each level’s output travels.</b> Understanding travels pinned. Knowledge and information travel by reference, as typed entries. Data stays in the raw log, and checks go back to it. <b>Gates</b> are run by fixed code (data, information), a separate agent (knowledge) and the person (understanding).');
+    tr.dataset.travelall = '1';
+    y += tr.offsetHeight + 12;
+  }
+  y += 14;
+
+  // what goes wrong, and what the layer does about it
+  H('rgtitle', 30, y, 700, null, 'WHAT GOES WRONG, AND WHAT THE LAYER DOES ABOUT IT');
+  H('rgnote', 760, y - 1, RIGHT - 760, null, 'The problems are well documented in 2025 and 2026 studies. The guards are less tested, and none is proven.');
+  y += 28;
+  const gW = 425, gH = 132;
+  RISKS.forEach(([theme, where, pb, gd, thin], i) => {
+    const gx = 30 + (i % 4) * (gW + 12), gy = y + Math.floor(i / 4) * (gH + 12);
+    boxEls.push(['guard ' + (i + 1), H('rg', gx, gy, gW, gH, `<div class="th"><i></i>${theme}<u>${where}</u>${thin ? `<em>${thin}</em>` : ''}</div><div class="pb">${pb}</div><div class="gd">${gd}</div>`), gH]);
+  });
+  y += 2 * gH + 12 + 22;
+
+  // ---------- legend, footer ----------
+  H('legend', 30, y, 1736, null,
+    '<span><i style="background:#f47230"></i>Person</span>' +
+    '<span><i style="background:#257de0"></i>Reasoning agents</span>' +
+    '<span><i style="background:#00b894"></i>Code and tools</span>' +
+    '<span><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="#8a8a8a" stroke-width="2.6"/><polygon points="13,6.5 19.5,13 13,19.5 6.5,13" fill="#191919"/></svg>gate: output checked against its level’s rule; ring colour shows who runs the check</span>' +
+    '<span><svg width="34" height="10" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="#6a6a6a" stroke-width="1.6" stroke-dasharray="6 5"/></svg>loop back</span>' +
+    '<span><svg width="34" height="10" viewBox="0 0 34 10"><line x1="1" y1="5" x2="34" y2="5" stroke="#6a6a6a" stroke-width="1.6" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg>fast path</span>');
+  y += 28;
+  H('legend', 30, y, 1736, null,
+    '<span><b>Context layer</b></span>' +
+    (AXES ? `<span>${WIN_SVG.replace('margin-right:5px', 'margin-right:0')}card footer: what that step’s window holds</span>` : '') +
+    (SLIPS ? '<span>slip on a card: what the step is given, where its output goes, what guards it</span>' : '') +
+    `<span>${PIN_SVG.replace('margin-right:4px', 'margin-right:0')}a person’s words, pinned word for word</span>` +
+    `<span><svg width="4" height="15" viewBox="0 0 4 15"><rect width="3" height="15" fill="${LAYER}"/></svg>layer note</span>` +
+    '<span>○ thin support: one study in another setting, or this proposal’s own inference</span>');
+  y += 34;
+  const foot = H('foot', 30, y, 1736, null,
+    'A proposal synthesised from US Army ADP 6-0 (2026), USMC MCDP 6 (1996), the Design Council’s Double Diamond, Frické (2019), Klein, Moon and Hoffman (2006), Pirolli and Card (2005), ' +
+    'Anthropic engineering articles, Luo et al. (2026) and Eduardo (2026). The context layer draws on 2025 and 2026 work on context length, compaction, drift and run-to-run variation, among others ' +
+    'Modarressi et al. (2025), Laban et al. (2025), Arike et al. (2025), Chen (2026), Singh and Pawar (2026), Bjarnason et al. (2026), Xia et al. (2026), Terwiesch et al. (2026) and Hossain et al. (2026), ' +
+    'and on reports by Anthropic, Cognition, Manus, LangChain and Chroma. Pairing the two models and mapping the layer onto them are this proposal’s own steps, and the workflow has not been tested as a whole.');
+
+  // ---------- size the figure, then self-check: nothing may spill out of its box ----------
+  document.fonts.ready.then(() => {
+    const figH = Math.ceil(foot.offsetTop + foot.offsetHeight + 22);
+    fig.style.height = figH + 'px';
+    draw.setAttribute('height', figH);
+    draw.setAttribute('viewBox', '0 0 1796 ' + figH);
+
+    const problems = [], slack = [], notes = [];
+    els.forEach(([id, d]) => {
+      const box = d.offsetHeight;
+      d.style.height = 'auto';
+      const natural = d.offsetHeight;
+      d.style.height = box + 'px';
+      slack.push(`${id}:${box - natural}`);
+      if (natural > box) problems.push(`card ${id}: needs ${natural}px, has ${box}px`);
+      const tag = d.querySelector('.tag');
+      if (tag.scrollWidth > tag.clientWidth + 1) problems.push(`card ${id}: tag too wide`);
+      const w = d.querySelector('.win');
+      if (w && w.scrollHeight > w.clientHeight + 1) problems.push(`card ${id}: window footer needs ${w.scrollHeight}px, has ${w.clientHeight}px`);
+    });
+    lnEls.concat(boxEls).forEach(([name, d, h]) => {
+      if (d.scrollHeight > d.clientHeight + 1) problems.push(`${name}: needs ${d.scrollHeight}px, has ${d.clientHeight}px`);
+      else notes.push(`${name}: ${d.clientHeight - (function () { const s = d.style.height; d.style.height = 'auto'; const n = d.offsetHeight; d.style.height = s; return n; })()} spare`);
+    });
+    fig.querySelectorAll('.rowhead').forEach((d, i) => { if (d.offsetHeight > rowH - 6) problems.push(`row header ${i}: ${d.offsetHeight}px of ${rowH - 6}`); else notes.push(`row header ${i}: ${rowH - 6 - d.offsetHeight} spare`); });
+    fig.querySelectorAll('.lbl, .legend, .subtitle, .title, .layerline, .ln.one, .rgnote, .rgtitle').forEach(d => { if (d.scrollWidth > d.clientWidth + 1) problems.push(`text wider than its box: ${d.textContent.slice(0, 40)}`); });
+    fig.querySelectorAll('.legend').forEach(d => { const last = d.lastElementChild; if (last && last.offsetLeft + last.offsetWidth > d.clientWidth + 1) problems.push(`legend row too long: ${d.textContent.slice(0, 30)}`); });
+    window.__layout = { variant: V, problems, slack, notes, figHeight: figH, rowH, gridTop: top0, gridBottom };
+  });
+})();
+</script>
+</body>
+</html>

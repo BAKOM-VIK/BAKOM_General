@@ -1,0 +1,94 @@
+{
+ "step": "Evaluate (first impression, S4)",
+ "criteria_file": "/tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/criteria-C3.md",
+ "criteria_version": "C-3",
+ "first_option_existed_at": "2026-12-14T17:14:58+00:00",
+ "authors": [],
+ "names_that_must_not_appear": [
+  "G1",
+  "G2",
+  "G3",
+  "loop1",
+  "loop2",
+  "prototype",
+  "baseline",
+  "method layer",
+  "worse"
+ ],
+ "packet_dir": "/tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets",
+ "evaluators": [
+  {
+   "id": "E-opus-1",
+   "model": "opus",
+   "picture": "P1"
+  },
+  {
+   "id": "E-opus-2",
+   "model": "opus",
+   "picture": "P2"
+  },
+  {
+   "id": "E-opus-3",
+   "model": "opus",
+   "picture": "P3"
+  },
+  {
+   "id": "E-opus-4",
+   "model": "opus",
+   "picture": "P4"
+  },
+  {
+   "id": "E-opus-5",
+   "model": "opus",
+   "picture": "P5"
+  },
+  {
+   "id": "E-opus-6",
+   "model": "opus",
+   "picture": "P6"
+  },
+  {
+   "id": "E-sonnet-1",
+   "model": "sonnet",
+   "picture": "P1"
+  },
+  {
+   "id": "E-sonnet-2",
+   "model": "sonnet",
+   "picture": "P2"
+  },
+  {
+   "id": "E-sonnet-3",
+   "model": "sonnet",
+   "picture": "P3"
+  },
+  {
+   "id": "E-sonnet-4",
+   "model": "sonnet",
+   "picture": "P4"
+  },
+  {
+   "id": "E-sonnet-5",
+   "model": "sonnet",
+   "picture": "P5"
+  },
+  {
+   "id": "E-sonnet-6",
+   "model": "sonnet",
+   "picture": "P6"
+  }
+ ],
+ "options": [
+  "P1",
+  "P2",
+  "P3",
+  "P4",
+  "P5",
+  "P6"
+ ],
+ "judged_criteria": [
+  "order",
+  "crowding"
+ ],
+ "one_picture_per_session": true
+}

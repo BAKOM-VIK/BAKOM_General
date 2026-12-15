@@ -1,0 +1,49 @@
+2608.18158	a few-shot prompt revision that looked effective on a small validation sample reduced full-scale performance
+2608.18158	majority voting across these runs only improved F1 by 0.005, at 5 times the inference cost
+2606.26185	a borderline item set carries across model generations only in part and not predictably, so a harness cannot inherit its calibration set
+2608.17719	edges with aggregate losses contain up to 10.7% reliably improved items
+2507.05573	structured prompt migration can fully recover the application reliability that was lost due to model drift
+2608.13607	no signal is universally best across model updates
+2606.15474	the anchors must out-run the main process they guard
+2608.21867	-
+2611.35443	-
+2611.35443	covering only about half of structural descendants
+page:components-of-agent-memory	because agents had overwritten one another
+reads	Pinning and the system-channel policy both hold at
+2609.25337	in many conversations the model does not forget, it commits too early
+2510.00615	ensuring critical state information is preserved
+2604.08782	improved or preserved accuracy
+2611.00244	comes within 6.4 points of GLM-5.3 full context
+2611.00244	full book context (56.7%)
+2602.14188	problem has been largely resolved in newer models
+PMC12478432	smaller gold contexts consistently degrade model performance and amplify positional sensitivity
+2609.22101	the same-format condition produces the largest observed accuracy drop
+2609.26121	For the other models results are more mixed
+reads	are inherently test-time scaling strategies that redirect models from inconclusive search failures toward further exploration by decreasing the peak context length
+page:cognition	hard to get right
+page:cognition	single-threaded linear agent
+page:cognition	running multiple agents in collaboration only results in fragile systems
+page:langchain	by reviewing various popular agent products and papers
+page:thinkingmachines	concurrency + floating point
+2601.15322	repeated its recorded decision across all trials on 84% of cases, while its ordered tool-name sequence repeated on 26%
+2601.06118	are much smaller when the probabilities are close to 0 or 1
+2609.33044	the aggregate ranking is stable
+2607.06799	all fall between about 0.61 and 0.68 AUROC
+2607.06799	a two-provider ensemble reaches 0.82 AUROC
+2606.13685	semantically equivalent prompt templates change majority outcomes in 25% of tested cases
+2510.07593	often fail to consistently outperform strong single-agent baselines due to error propagation at inter-agent message handoffs
+2510.07593	by up to 4.69%
+page:multiagent-systems	the median agent maintained very high ownership of each of its files
+2610.32060	many emerging after agents first observe peer responses
+2610.32060	minority-signal preservation
+2609.17320	conformity despite private disagreement
+2603.04474	consensus inertia
+2602.13370	improves task completion accuracy by 34% over free-text baselines
+2607.23929	Each record carries evidence, permissions, provenance, and validity
+2606.06090	-
+2603.25764	most models still edit the correct code
+2510.18731	premature answering
+2601.15330	-
+2609.25337	ask before executing when high-impact ambiguity persists
+2608.10502	leaves higher recurrence than LLM-judge repair
+2606.07941	-

@@ -1,0 +1,190 @@
+{
+ "note": "First-view questions. The reader sees the whole picture fitted onto a screen of 1600 by 1000 and nothing else. Group V is the same for every picture and gives S1. Group W is asked for the prototypes only, is recorded and is not part of any score. Written before any prototype was built. Unchanged by the plan check, except that points a no-picture guesser can earn are removed from every score.",
+ "groups": {
+  "V": "Structure and main line at first view (S1)",
+  "W": "The method layer at first view (prototypes only, recorded, not scored)",
+  "F": "Reader's own report (not scored)"
+ },
+ "questions": [
+  {
+   "id": "V1",
+   "q": "How many diamonds does the picture show, and what does each one stand for?",
+   "points": [
+    [
+     "\\btwo\\b|\\b2\\b"
+    ],
+    [
+     "problem"
+    ],
+    [
+     "solution"
+    ]
+   ]
+  },
+  {
+   "id": "V2",
+   "q": "Name the four levels (the rows), from the bottom to the top.",
+   "points": [
+    [
+     "data"
+    ],
+    [
+     "information"
+    ],
+    [
+     "knowledge"
+    ],
+    [
+     "understanding"
+    ]
+   ]
+  },
+  {
+   "id": "V3",
+   "q": "Name the four phases of the two diamonds, from left to right.",
+   "points": [
+    [
+     "discover"
+    ],
+    [
+     "define"
+    ],
+    [
+     "develop"
+    ],
+    [
+     "deliver"
+    ]
+   ]
+  },
+  {
+   "id": "V4",
+   "q": "List all thirteen steps in the order of the main flow, separated by commas.",
+   "type": "order",
+   "steps": [
+    "set direction",
+    "plan the search",
+    "collect",
+    "process",
+    "analyse and verify",
+    "frame the problem",
+    "generate options",
+    "build and test",
+    "process results",
+    "evaluate",
+    "decide",
+    "execute",
+    "assess"
+   ]
+  },
+  {
+   "id": "V5",
+   "q": "Which steps does a person do alone?",
+   "points": [
+    [
+     "set direction"
+    ],
+    [
+     "frame"
+    ],
+    [
+     "decide"
+    ]
+   ]
+  },
+  {
+   "id": "V6",
+   "q": "Which steps are done by code and tools?",
+   "points": [
+    [
+     "process results"
+    ],
+    [
+     "process(?! results)"
+    ]
+   ]
+  },
+  {
+   "id": "V7",
+   "q": "At which level (row) does the step Collect sit? One word.",
+   "points": [
+    [
+     "data"
+    ]
+   ]
+  },
+  {
+   "id": "V8",
+   "q": "At which level (row) does the step Evaluate sit? One word.",
+   "points": [
+    [
+     "knowledge"
+    ]
+   ]
+  },
+  {
+   "id": "V9",
+   "q": "Name the loops back by the labels the picture gives them.",
+   "points": [
+    [
+     "ask again"
+    ],
+    [
+     "test again"
+    ],
+    [
+     "reframe"
+    ]
+   ]
+  },
+  {
+   "id": "V10",
+   "q": "The fast path: from which step does it run to which step?",
+   "points": [
+    [
+     "direction"
+    ],
+    [
+     "decide"
+    ]
+   ]
+  },
+  {
+   "id": "V11",
+   "q": "On the way up from Collect to Frame the problem, how many gates (checks) does the work pass? Give the number.",
+   "points": [
+    [
+     "\\bthree\\b|\\b3\\b"
+    ]
+   ]
+  },
+  {
+   "id": "W1",
+   "q": "Some steps carry an extra layer in purple. Which steps?",
+   "points": [
+    [
+     "plan the search|\\b2\\b"
+    ],
+    [
+     "generate options|\\b7\\b"
+    ],
+    [
+     "build and test|\\b8\\b"
+    ],
+    [
+     "evaluate|\\b10\\b"
+    ]
+   ]
+  },
+  {
+   "id": "W2",
+   "q": "In one sentence: what does the purple layer add to those steps?",
+   "type": "report"
+  },
+  {
+   "id": "F0",
+   "q": "What could you not make out at this size? Up to 40 words, or 'nothing'.",
+   "type": "report"
+  }
+ ]
+}

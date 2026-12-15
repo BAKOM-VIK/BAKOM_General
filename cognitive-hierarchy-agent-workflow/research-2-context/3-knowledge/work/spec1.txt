@@ -1,0 +1,30 @@
+2602.11619	-
+2603.25764	-
+2606.22936	-
+2510.07777	-
+2605.12922	-
+reads	detection but no correction possible
+reads	annotate refuted values and instruct downstream agents to use corrected figures
+reads	performs internal consistency checking only, with no access to source documents
+reads	do not evaluate structured-handoff baselines
+reads	would prevent the transformation step itself
+reads	a 22.9 pp gap between actionable detection
+2607.27553	scaling the number of ideas steadily improves coverage of the idea space, approaching human-level coverage
+2609.35875	mixed-model teams lose to majority votes over their own rosters
+2609.22512	including judges from different providers
+2602.20408	combining both strategies produces the highest idea diversity, outperforming humans
+2604.07650	statistically significant behavioral entanglement
+2610.04699	err together
+2411.02989	can substantially increase output diversity
+page:multiagent-systems	will act in higher variance ways than we see here
+2606.21724	mitigates self-confirmation bias
+2510.07777	noise-limited equilibria rather than runaway degradation
+2605.26788	telling the model which past turns matter is sufficient to substantially recover the performance lost in conversation
+2605.24432	of single-turn performance
+2602.07338	intent alignment gap rather than intrinsic capability deficits
+2602.19008	a simple monitor that restarts the bottom tercile of runs
+2602.19008	statistically indistinguishable from zero through the first 50% of the trajectory
+reads	the simulations we obtain are not representative of natural human-AI conversation
+reads	Both Recap and Snowball demonstrate some level of success
+reads	by consistently pattern-matching their initial responses
+reads	Goal drift occurs primarily in situations where the agent needs to display behavioral flexibility

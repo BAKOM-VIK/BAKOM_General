@@ -1,0 +1,110 @@
+{
+ "G1": {
+  "per_model": {
+   "opus": {
+    "order": 8.0,
+    "crowding": 6.0
+   },
+   "sonnet": {
+    "order": 7.0,
+    "crowding": 6.0
+   }
+  },
+  "model_means": {
+   "opus": 7.0,
+   "sonnet": 6.5
+  },
+  "S4": 6.75,
+  "models_disagree": false
+ },
+ "G2": {
+  "per_model": {
+   "opus": {
+    "order": 8.0,
+    "crowding": 6.0
+   },
+   "sonnet": {
+    "order": 7.0,
+    "crowding": 6.0
+   }
+  },
+  "model_means": {
+   "opus": 7.0,
+   "sonnet": 6.5
+  },
+  "S4": 6.75,
+  "models_disagree": false
+ },
+ "G3": {
+  "per_model": {
+   "opus": {
+    "order": 7.0,
+    "crowding": 5.0
+   },
+   "sonnet": {
+    "order": 6.0,
+    "crowding": 5.0
+   }
+  },
+  "model_means": {
+   "opus": 6.0,
+   "sonnet": 5.5
+  },
+  "S4": 5.75,
+  "models_disagree": false
+ },
+ "loop1": {
+  "per_model": {
+   "opus": {
+    "order": 8.0,
+    "crowding": 7.0
+   },
+   "sonnet": {
+    "order": 7.0,
+    "crowding": 6.0
+   }
+  },
+  "model_means": {
+   "opus": 7.5,
+   "sonnet": 6.5
+  },
+  "S4": 7.0,
+  "models_disagree": false
+ },
+ "loop1worse": {
+  "per_model": {
+   "opus": {
+    "order": 7.0,
+    "crowding": 5.0
+   },
+   "sonnet": {
+    "order": 6.0,
+    "crowding": 5.0
+   }
+  },
+  "model_means": {
+   "opus": 6.0,
+   "sonnet": 5.5
+  },
+  "S4": 5.75,
+  "models_disagree": false
+ },
+ "loop2": {
+  "per_model": {
+   "opus": {
+    "order": 6.0,
+    "crowding": 2.0
+   },
+   "sonnet": {
+    "order": 6.0,
+    "crowding": 4.0
+   }
+  },
+  "model_means": {
+   "opus": 4.0,
+   "sonnet": 5.0
+  },
+  "S4": 4.5,
+  "models_disagree": false
+ }
+}

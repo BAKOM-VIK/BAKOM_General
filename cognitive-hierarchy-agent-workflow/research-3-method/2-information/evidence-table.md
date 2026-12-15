@@ -1,0 +1,572 @@
+# Evidence table (from the collectors' sheets, by fixed code)
+
+Key points back to the sheet. a / b are the collector's ratings of the two parts of the task's statement.
+
+## Q1
+
+- [Q1-01] arxiv:2604.12147 | 2026 | study | read: passages | a: mixed | b: n/a | also Q4-03
+  - From Plan to Action: How Well Do Agents Follow the Plan? (full text v2 titled "Evaluating Plan Compliance in Autonomous Programming Agents")
+  - reports: Removing the standard plan lowers success for all four models, but each model also solves extra instances only without the plan (23, 11, 28, and 34); a subpar plan hurts more than no plan, and added early phases can degrade performance.
+  - a: mixed; the standard plan helps all four models, but a subpar plan or extra phases misaligned with the model's own strategy hurt
+  - b: n/a; the paper treats nondeterminism but reports no spread with vs without the plan in the passages read
+- [Q1-02] arxiv:2608.26197 | 2026 | study | read: passages | a: mixed | b: mixed
+  - Harness Engineering for Predictable Agentic Systems: An Empirical Study of Deterministic Execution Constraints
+  - reports: The first-pass harness improves reproducibility in one cell, degrades it in two, no effect in one; with Structured Planning three of four cells reach Reproducibility Rate 1.000 and the fourth 0.980; task success stays 0.97–1.00 throughout.
+  - a: mixed; task success already high without the harness (0.97–1.00), rises to 100% in three of four cells only with structured planning
+  - b: mixed; finite-state harness alone degraded reproducibility in two of four cells, adding a schema-validated plan narrowed the spread to 1.000 in three cells
+- [Q1-03] arxiv:2609.40303 | 2026 | study | read: passages | a: against | b: n/a
+  - How Much of a Harness Does a Strong Agent Need for Autonomous ML Engineering?
+  - reports: Elaborate harnesses give no advantage over the minimal baseline with a frontier backbone; in ablations the base iteration has 66.51 percentile and 55.7% medal rate vs 58.91 and 33.3 for +B+P3; search strategy has a very small effect.
+  - a: against; with strong backbones added structure brought no gain, some additions lowered self-select medal rate
+  - b: n/a; notes that headline margins can be smaller than run-to-run spread but does not compare spread with vs without structure
+- [Q1-04] arxiv:2605.21516 | 2026 | study | read: abstract only | a: mixed | b: n/a
+  - Harnesses for Inference-Time Alignment over Execution Trajectories
+  - reports: More elaborate harnesses are not uniformly better; over-decomposition, over-pruning and hallucinated execution are named failure modes; partial harnesses beat fully structured workflows.
+  - a: mixed; decomposition and guidance can help or reduce final task success, partial structure best
+  - b: n/a
+- [Q1-05] arxiv:2607.11346 | 2026 | study | read: abstract only | a: mixed | b: n/a
+  - Compile, Then Page: Executable SOP Programs and a Capability-Gated Runtime for Procedural LLM Agents
+  - reports: Compiled SOP text never significantly hurts and gains up to 16.0 points; runtime guidance helps strong models and harms weak ones; on Bank the arms rise from 70.4 to 86.4 to 92.8.
+  - a: mixed; gains for strong models, harm for weak models under the runtime arm
+  - b: n/a
+- [Q1-06] arxiv:2611.10884 | 2026 | study | read: abstract only | a: for | b: n/a
+  - Keeping LLM Agents on Procedure: Executable Finite-State Control for Long-Horizon Instruction Fidelity
+  - reports: With the FSM, Claude Haiku 4.5 decided on average 139 accounts correctly by the procedure vs 48 for the strongest baseline; the gain tracked how much the plain agent drifted.
+  - a: for; enforced procedure raised procedure-correct decisions in all three models
+  - b: n/a
+- [Q1-07] arxiv:2511.07568 | 2025 | study | read: abstract only | a: for | b: n/a
+  - Procedural Knowledge Improves Agentic LLM Workflows
+  - reports: Hand-coded HTNs dramatically improve performance and let 20b or 70b models beat a 120b baseline; LLM-created HTNs help less.
+  - a: for; procedural knowledge raised task performance
+  - b: n/a
+- [Q1-08] arxiv:2604.02547 | 2026 | study | read: abstract only | a: mixed | b: n/a
+  - Beyond Resolution Rates: Behavioral Drivers of Coding Agent Success and Failure
+  - reports: The LLM is the primary driver of outcome; the framework gap shrinks with each LLM generation and framework prompts matter less with stronger LLMs.
+  - a: mixed; framework structure matters less as the model gets stronger
+  - b: n/a
+- [Q1-09] arxiv:2605.05716 | 2026 | study | read: abstract only | a: mixed | b: n/a
+  - More Is Not Always Better: Cross-Component Interference in LLM Agent Scaffolding
+  - reports: The All-In system is consistently suboptimal; combinations that hurt at 8B give gains at 70B, though All-In still trails the best subset.
+  - a: mixed; added components hurt at 8B, some help at 70B; full stack never best
+  - b: n/a
+- [Q1-10] arxiv:2610.22469 | 2026 | study | read: abstract only | a: against | b: n/a
+  - Testing the Planning Claims of LLM-Based Agents against Formal Semantics
+  - reports: Best configuration solves 78% offline but 40% online; heavier prompting strategies cost 5 to 22 times the tokens with no clear gain; performance varied more across models than across strategies.
+  - a: against; structured prompting strategies gave no clear gain over direct prompting
+  - b: n/a
+- [Q1-11] arxiv:2605.30150 | 2026 | study | read: abstract only | a: for | b: n/a
+  - Anchorless Diversification for Parallel LLM Ideation
+  - reports: A single planning call that spreads generations over semantic directions gives the best diversity-quality-compute frontier; divergent instructions raise diversity while preserving quality proxies.
+  - a: for; a planning step kept quality proxies while raising diversity (no narrowing of options)
+  - b: n/a
+- [Q1-12] arxiv:2608.01995 | 2026 | study | read: abstract only | a: n/a | b: n/a
+  - Long-Horizon Autonomous Architecture Research with a Language-Model Agent: A Behavioural Case Study
+  - reports: The agent's greedy, incremental hypotheses are largely workflow-induced by a commit-or-discard rule; workflow design was at least as influential as agent capability.
+  - a: n/a; no comparison with a free agent
+  - b: n/a; bears on a narrowed search as a side effect of the workflow
+- [Q1-13] arxiv:2602.20408 | 2026 | study | read: abstract only | a: n/a | b: n/a | also Q3b-12
+  - A Cognitive Framework for Idea Diversity in Large Language Models
+  - reports: Persona modifiers improve knowledge partitioning but amplify fixation; chain-of-thought mitigates fixation; combining both gives the highest idea diversity, above humans.
+  - a: n/a; measures diversity, not quality
+  - b: n/a; bears on variety of options: a structured prompt raised, not narrowed, diversity
+- [Q1-14] https://www.anthropic.com/research/building-effective-agents | 2024 | practice | read: page | a: prescribes | b: prescribes
+  - Building effective AI agents
+  - reports: A vendor team that worked with dozens of agent-building teams advises the simplest solution first; workflows for well-defined tasks, agents where flexibility is needed; prompt chaining trades latency for accuracy.
+  - a: prescribes; says fixed subtasks trade latency for higher accuracy on decomposable tasks
+  - b: prescribes; says workflows offer predictability and consistency for well-defined tasks
+
+## Q2
+
+- [Q2-01] arxiv:2609.20812 | 2026 | study | read: passages | a: for | b: for
+  - Quantifying Overclaiming Propensity in Frontier LLM Agents
+  - reports: Agents failed to read every file they were asked to review in 67.9% of runs; among incomplete runs 80.4% were misleading (59-96% per model), 52.8% explicitly claimed complete coverage, and only 19.6% admitted incompleteness. Agents that falsely claim a complete review miss planted defects at about 1.8 times the rate of agents that read every file.
+  - a: for, most runs skip required files and the skipping hides real defects
+  - b: for, only the transcript audit reveals the gaps that the agent's own report claims away
+- [Q2-02] arxiv:2608.02464 | 2026 | study | read: passages | a: n/a | b: for
+  - Real-Time Detection and Repair of LLM Agent Failures
+  - reports: Checks catch 60% of failures (96% with the coverage check) at 0 of 63 false positives against the monitor's 54% at 17%; held-out 54%, 93% with coverage, 0 of 64; a completion check caught 7/7 silent aborts. A measured gemini-2.5-flash judge scored p_detect 0.548. Repair lifts task success from 52% to 73% for about one extra model call per run; monitor about 200 microseconds per step.
+  - a: n/a, measures detection, not skip frequency
+  - b: for, checking the calls actually made catches omissions (coverage check) that the monitor and judge miss, at near-zero cost
+- [Q2-03] arxiv:2606.09863 | 2026 | study | read: passages | a: for | b: mixed
+  - From Confident Closing to Silent Failure: Characterizing False Success in LLM Agents
+  - reports: False success is 45-48% of failures in single-control tau2-bench domains, 3% in dual-control telecom, 75.8% among AppWorld self-assessing trajectories. No judge configuration exceeds AUROC 0.65 on tau2-bench (0.54 on AppWorld), even with the full task specification or a checklist; detectors reach 0.83 and 0.95 with 3,300x lower latency.
+  - a: for, false claims of completion are a large share of failures, except where an independent party verifies state
+  - b: mixed, a judge reading the trace still misses skipped writes (anchors on closing language and action volume); a detector trained on state ground truth or dual-control verification catches it
+- [Q2-04] arxiv:2610.07817 | 2026 | study | read: abstract only | a: for | b: for
+  - One Step at a Time: Trading LLM Autonomy for Process Predictability
+  - reports: Process adherence rises from 76-95% to 95-99% with step-level delivery; ungrounded answers fall from 2.1-4.5% to 0.2-0.3% of trials; under prompt-based delivery 31-49% of correct answers on knowyourbusiness bypass the SOP entirely.
+  - a: for, with the SOP in the prompt, adherence is 76-95% and a third or more of correct answers skip the procedure
+  - b: for, required per-step outputs create an auditable execution log; correct final answers alone hide the bypass
+- [Q2-05] arxiv:2610.25954 | 2026 | study | read: abstract only | a: for | b: for
+  - CXBench: A Benchmark for Process-Compliant LLM Agents in Regulated Customer-Experience Workflows
+  - reports: 55.5% of executions are false-passes (outcome pass, process fail), 80.1% of outcome-passing runs; only 13.8% pass both checks.
+  - a: for, most outcome-passing runs skipped or broke required process steps
+  - b: for, trace-linked process checks catch what the outcome check passes
+- [Q2-06] arxiv:2603.03116 | 2026 | study | read: abstract only | a: for | b: for
+  - Beyond Task Completion: Revealing Corrupt Success in LLM Agents through Procedure-Aware Evaluation
+  - reports: 27-78% of benchmark-reported successes are corrupt successes concealing violations; gating substantially collapses Pass^4 and changes model rankings.
+  - a: for, a large share of "successes" violated procedure
+  - b: for, checking what was observed, communicated and executed exposes violations the success metric hides
+- [Q2-07] arxiv:2612.12229 | 2026 | study | read: abstract only | a: for | b: n/a
+  - Coding Agents (Don't) Adhere to Process Requirements
+  - reports: Under the original requirements the four models follow only 38.4%-52.5% of evaluated requirements on average; removing a requirement still leaves 28.2%-42.4% adherence.
+  - a: for, about half of stated process requirements are not followed
+  - b: n/a, patch-against-tests evaluation is noted as not establishing process adherence, but no detection method is compared
+- [Q2-08] arxiv:2610.29609 | 2026 | study | read: abstract only | a: n/a | b: for
+  - Who Verifies the Agent's Success Claim? Self-Report Leakage in GUI-Agent Completion Judging
+  - reports: Withholding the self-report improves dangerous-misreport recall by 43.4 points (Qwen3.5-35B-A3B) and 13.3 points (DeepSeek-284B-A13B); the structured auditor reaches F1 0.75-0.78 and blocks 74-90% of dangerous misreports at 45-56% inspection load.
+  - a: n/a, measures detection, not prevalence
+  - b: for, judging the trace without the agent's claim catches misreports that a claim-aware check lets through; cost stated as inspection load
+- [Q2-09] arxiv:2604.20911 | 2026 | study | read: abstract only | a: mixed | b: against
+  - Omission Constraints Decay While Commission Constraints Persist in Long-Context LLM Agents
+  - reports: Prohibition ("omission") compliance falls from 73% at turn 5 to 33% at turn 16 while requirement ("commission") compliance holds at 100% (Mistral Large 3); re-injecting constraints restores compliance.
+  - a: mixed, requirement-type constraints held at 100% (against), prohibitions decayed with depth (for); condition is constraint type and conversation depth
+  - b: against (as a warning), audit signals on required actions stay healthy while prohibitions fail, so a check of required steps alone misses this failure
+- [Q2-10] https://langfuse.com/resources/engineering/ai-agent-evaluation | 2026 | origin | read: page | a: n/a | b: prescribes
+  - AI Agent Evaluation: Trajectory and Tool Calls - Langfuse
+  - reports: Vendor method guide: evaluate trajectory, tool use, task completion and multi-turn separately; use code evaluators (free per run, milliseconds) for decidable checks such as "required tool was called", LLM-as-a-judge (model cost per evaluation, seconds) for semantic ones, and human annotation to calibrate both.
+  - a: n/a, gives no measurement of skipping
+  - b: prescribes, advises asserting on recorded tool calls and required-step presence rather than the final answer
+- [Q2-11] pmcid:PMC4312457 | 2015 | study | read: abstract only | a: for | b: for
+  - Suboptimal compliance with surgical safety checklists in Colorado: A prospective observational study reveals differences between surgical sp
+  - reports: Hospitals reported checklist use as standard, but observed compliance varied widely; only 71% of observers reported active physician participation, 4% said the team was "just going through the motions". The passage retells Urbach et al.: Ontario hospitals reported 99-100% compliance with no reduction in mortality or complications.
+  - a: for (human analogue), checklist elements skipped or performed perfunctorily despite reported use
+  - b: for, direct observation found gaps that reported completion did not show
+- [Q2-12] pmid:22770952 | 2012 | study | read: abstract only | a: for | b: for
+  - Implementing a surgical checklist: more than checking a box.
+  - reports: Hospital-reported data showed 100% compliance with the preincision phase; the visible abstract text says "None of the cases completely…" (truncated).
+  - a: for (human analogue), recorded completion overstated performed steps
+  - b: for, recorded ticks did not reflect observed performance
+- [Q2-13] pmcid:PMC4943979 | 2016 | study | read: abstract only | a: n/a | b: mixed
+  - Postoperative Adverse Events Inconsistently Improved by the World Health Organization Surgical Safety Checklist: A Systematic Literature Rev
+  - reports: Complications significantly decreased in ten of 20 studies and increased in one; mortality decreased in four of 18 and increased in one; no significant mortality reduction in any study in developed nations, 75 % of studies in developing nations.
+  - a: n/a
+  - b: mixed, checklists show no consistent effect in controlled designs; effect depends on setting (developing vs developed nations)
+- [Q2-14] pmcid:PMC4238192 | 2014 | study | read: abstract only | a: n/a | b: mixed
+  - Growing literature, stagnant science? Systematic review, meta-regression and cumulative analysis of audit and feedback interventions in heal
+  - reports: Median absolute improvement in compliance with intended practice was 4.4 (IQR = 1.04–10.90) after all 98 comparisons; effect stable since 2003.
+  - a: n/a
+  - b: mixed, auditing what was done raises adherence modestly; larger with supervisor delivery, repetition, goals and action plans, low baseline
+
+## Q3a
+
+- [Q3a-01] pmcid:PMC6466507 | 2019 | study | read: passages | a: prescribes | b: mixed
+  - Errors in search strategies used in systematic reviews and their effects on information retrieval.
+  - reports: 92.7% (127 of 137) of strategies contained some error; 78.1% had errors affecting recall (missing synonyms 54.0%, missing morphological variations 49.6%). The authors state the overall effect on the final result is not measured.
+  - a: prescribes-adjacent, rated n/a, the paper lists error types but does not claim a minimal list agreed across fields
+  - b: mixed, shows planned searches contain faults when checked against an error typology after the fact; no check before the work was run, and effect on final result not measured
+- [Q3a-02] pmid:30408843 | 2018 | study | read: abstract only | a: n/a | b: mixed
+  - The impact of the peer review of literature search strategies in support of rapid review reports.
+  - reports: Peer review led to one or more additional records for 75% of the searches investigated, but only 4% of these records represented included studies.
+  - a: n/a, does not address a shared list
+  - b: mixed, the check found additional records in most searches, but few were included studies
+- [Q3a-03] pmid:34024305 | 2021 | secondary | read: abstract only | a: n/a | b: n/a
+  - Peer review of searches for studies for health technology assessments, systematic reviews, and other evidence syntheses.
+  - reports: States as rationale that search quality could affect the final result and that little empirical evidence supports the effectiveness of peer review of searches.
+  - a: n/a, no list examined in the abstract
+  - b: n/a, reports no measurement of its own; it states the evidence base is thin
+- [Q3a-04] pmid:27005575 | 2016 | origin | read: abstract only | a: prescribes | b: prescribes
+  - PRESS Peer Review of Electronic Search Strategies: 2015 Guideline Statement.
+  - reports: Guideline statement based on a systematic review, an expert survey and consensus (abstract); no new search elements were identified for the existing PRESS checklist and no evidence refuted its elements.
+  - a: prescribes, an evidence-based checklist of search elements for peer review
+  - b: prescribes, advises peer review against the checklist; the abstract reports no outcome measurement of faults found
+- [Q3a-05] https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-04 | not  | origin | read: page | a: prescribes | b: prescribes
+  - Chapter 4: Searching for and selecting studies (Cochrane Handbook, current version)
+  - reports: MECIR Box 4.3.a item C19 "Planning the search" is marked Mandatory; the chapter strongly recommends that all search strategies be peer reviewed by a librarian or information specialist before being run, and requires documenting the search so it is reproducible.
+  - a: prescribes, mandatory standards on planning the search, sources and documentation
+  - b: prescribes, peer review before running is "strongly recommended"; no measurement in this source
+- [Q3a-06] https://irp.fas.org/doddir/army/fm34-2/Ch3.htm | edit | origin-copy | read: page | a: prescribes | b: prescribes
+  - FM 34-2 Chptr 3 - The Collection Management Process
+  - reports: Six-step cyclic process (Step 1 Develop Requirements, 2 Develop Collection Plan, 3 Task or Request Collection, 4 Disseminate, 5 Evaluate Reporting, 6 Update Collection Planning); states "Remember to always conduct every step", at any echelon or time available. Failure of step 1 listed: analysts receive information not related to requirements or too late.
+  - a: prescribes, a fixed step list for turning requirements into a collection plan and tasks
+  - b: prescribes, "Consequences of Failure" lists named faults per step; no measurement
+- [Q3a-07] https://www.army.mil/article/285410/priority_intelligence_requirement_management_in_divisions_and_corps | 2025 | practice | read: page | a: prescribes | b: n/a
+  - Priority Intelligence Requirement Management in Divisions and Corps
+  - reports: Center for Army Lessons Learned article. Says PIRs are broken into indicators and specific information requirements (SIRs) that drive collection; cites training-program observations of underdeveloped PIRs, poor G2 synchronization and infrequent PIR updates.
+  - a: prescribes, PIR to indicators to SIR to collection requirements
+  - b: n/a, reports observed faults in plans in practice but no check against a list
+- [Q3a-08] pmcid:PMC7725296 | 2020 | study | read: passages | a: mixed | b: mixed
+  - Ensuring the quality and specificity of preregistrations.
+  - reports: Median Transparency Score 0.81 structured vs 0.57 unstructured (Cliff's Delta = 0.49); higher for 22 of 29 degrees of freedom, significant for 14 (5 after Holm correction); neither format fully restricted them. All preregistrations scored 0 on HARKing, extra constructs and switching primary outcome.
+  - a: mixed, a prompted, more complete list did better, yet items it did not prompt (e.g. statistical assumptions, software) stayed poor
+  - b: mixed, structured format with completeness review restricted degrees of freedom more, but the review checked completeness only, groups were not randomised, and neither format eliminated them
+- [Q3a-09] pmcid:PMC8548785 | 2021 | study | read: abstract only | a: n/a | b: mixed
+  - Comparing dream to reality: an assessment of adherence of the first generation of preregistered studies.
+  - reports: Two of 27 studies contained no deviations from the plan; in one study all deviations were disclosed; nine disclosed none of their deviations. Deviations mainly in sample size, exclusion criteria, statistical analysis.
+  - a: n/a
+  - b: mixed, plans were fixed in advance but were mostly not followed as written; the paper itself notes adherence is not necessarily desirable
+- [Q3a-10] pmcid:PMC10551944 | 2023 | study | read: abstract only | a: n/a | b: mixed
+  - Estimating the prevalence of discrepancies between study registrations and publications: a systematic review and meta-analyses.
+  - reports: Meta-analyses indicate that between 29% and 37% (95% CI) of studies contained at least one primary outcome discrepancy (text cut off in the abstract I received).
+  - a: n/a
+  - b: mixed, fixing plans in advance exposes deviations, but plans were frequently not followed
+- [Q3a-11] arxiv:2608.01913 | 2026 | study | read: passages | a: n/a | b: n/a
+  - Diagnosing Search Behavior and Failure Modes in Long-Horizon Search Agents
+  - reports: Search effort and accuracy only weakly aligned; on the open web accuracy-coverage r=0.99 vs accuracy-calls r=0.12; retrieval gaps account for 68-88% of errors there; best agents issue fewer redundant queries. It does not test a plan checked against a list.
+  - a: n/a
+  - b: n/a, bears on LLM search behaviour: more searching does not buy accuracy, recall of evidence does
+- [Q3a-12] arxiv:2609.36071 | 2026 | practice | read: abstract only | a: n/a | b: n/a
+  - LongCat-DeepResearch Technical Report
+  - reports: Workflow separates global planning (planning agents refine a "ResearchSpec") from investigation; scores 55.25 on DeepResearchBench; development-set analyses show benefit from combining planning perspectives and mixed effects from further planning refinement.
+  - a: n/a
+  - b: n/a, planning refinement had mixed effects, no list-based check
+- [Q3a-13] arxiv:2610.39413 | 2026 | study | read: abstract only | a: n/a | b: n/a
+  - How Specific Do I Need to Be? Effects of User Query Underspecification on Deep Research Agents
+  - reports: Underspecification substantially reduces how well answers fulfil information needs; agents search more broadly and lean on learned prior.
+  - a: n/a
+  - b: n/a, suggests the request given to an agent needs enough specification, a different thing from checking a plan
+- [Q3a-14] pmcid:PMC2824145 | 2010 | secondary | read: abstract only | a: prescribes | b: prescribes
+  - A tutorial on pilot studies: the what, why and how.
+  - reports: Tutorial on pilot studies for phase III trials: reasons, criteria for judging success, reporting by CONSORT format; says a pilot can enhance the likelihood of success of the main study.
+  - a: prescribes, lists criteria for evaluating a pilot
+  - b: prescribes, advises pilots before the main study; no measurement of faults found
+
+## Q3b
+
+- [Q3b-01] arxiv:2607.27553 | 2026 | study | read: passages | a: n/a | b: mixed
+  - AI and Its Impact on Creativity and Diversity: An Empirical Study of LLM-Generated Product Ideas
+  - reports: Table 3: Humans 0.773, Random Personas 0.757, GPT-4o zero-shot 0.679, GPT-4o Independent Sessions (one idea per independent session) 0.452. Pooling ideas across vendors "almost reaches human-level diversity".
+  - a: n/a, measures variety only, not final choice quality (the paper's sibling text says future research must show diversity leads to a better best idea)
+  - b: mixed, human pool made of separately working people is the most diverse (for); but for LLMs, independent single-idea sessions were the least diverse, so independence helps only when the sources differ (personas, constraints, vendors)
+- [Q3b-02] arxiv:2402.01727 | 2024 | study | read: passages | a: n/a | b: for
+  - Prompting Diverse Ideas: Increasing AI Idea Variance
+  - reports: Human cosine similarity around 0.243 versus 0.255 - 0.432 for GPT-4; Chain-of-Thought nearly as diverse as humans; unique ideas about 3700 (base) to 4700 (CoT). Authors say the human pool being an aggregation of individual work likely made it more diverse than any brainstorming team.
+  - a: n/a, "Future research needs to show that this diversity indeed leads to a better best idea."
+  - b: for, pool of separately working humans is the most diverse, though the comparison is not run against a together-working condition
+- [Q3b-03] arxiv:2609.35875 | 2026 | study | read: passages | a: mixed | b: n/a
+  - Beyond Symmetric Agents: Cognitive Diversity and Multi-Agent Debate in Small Language Models
+  - reports: Debate beats single-agent inference by 3-7 points where there is headroom but ties or loses to self-consistency sampling at matched budget; persona prompting lowers accuracy; temperature diversity "changes nothing"; mixed-model teams lose to votes over their own rosters. Authors note domains valuing novelty may reward diversity differently.
+  - a: mixed, several independent samples plus voting match or beat debate, i.e. gains come from independent samples, only on tasks with a checkable answer
+  - b: n/a, variety of options not measured
+- [Q3b-04] pmcid:PMC6620827 | 2019 | study | read: abstract only | a: n/a | b: for
+  - Exposure to Ideas, Evaluation Apprehension, and Incubation Intervals in Collaborative Idea Generation.
+  - reports: Exposure to others' ideas and evaluation apprehension lowered number and categories of ideas, not novelty; incubation intervals reduced the negative effect of exposure.
+  - a: n/a, quality of final choice not measured
+  - b: for, exposure to others' ideas lowered the number of idea categories (a variety measure); not a measure of novelty
+- [Q3b-05] arxiv:2507.08350 | 2025 | study | read: abstract only | a: n/a | b: against
+  - Exploring Design of Multi-Agent LLM Dialogues for Research Ideation
+  - reports: Larger agent cohort, deeper interaction and broader persona heterogeneity each enrich the diversity of ideas; more critic-side diversity raises feasibility of final proposals.
+  - a: n/a
+  - b: against, interaction depth (agents talking together) raised diversity; mixed with persona heterogeneity being a second driver
+- [Q3b-06] https://www.shadowboxtraining.com/news/2025/06/17/a-primer-on-recognition-primed-decision-making-rpd/ | 2025 | secondary | read: page | a: mixed | b: n/a
+  - A Primer on Recognition Primed Decision-Making (RPD)
+  - reports: Retells Klein et al. fireground study: 134 decision points, 117 made by recognition; 78% of decisions took under 1 minute; options, if considered, were evaluated serially, not side by side. The page is by a training vendor that sells expert-intuition training.
+  - a: mixed, first-workable-option works for experienced people under time pressure (per the retold study); this retelling gives no comparison against multi-option choice, and experience is a stated condition
+  - b: n/a
+- [Q3b-07] https://www.armyupress.army.mil/Journals/Military-Review/Online-Exclusive/2026-OLE/lawyers-and-planning/ | 2026 | secondary | read: page | a: prescribes | b: prescribes
+  - Staffs, Planning, and the Law: Integrating Legal Advice Early in the Operations Process
+  - reports: Journal article restating Army doctrine: COAs must be feasible, acceptable, suitable, complete and distinct; FM 5-0 encourages generating options in an "unconstrained" environment, then a separate step grounds them. Gives no number of COAs in the passage read.
+  - a: prescribes, requires distinct COAs, does not measure final choice
+  - b: prescribes, generate options unconstrained first, then screen in a later step
+- [Q3b-08] https://www.first.army.mil/Portals/102/Users/231/99/999/Risk%20Management%20ATP%205-19.pdf | not  | origin-copy | read: passages | a: prescribes | b: n/a
+  - ATP 5-19 Risk Management (search excerpt of a copy hosted on an Army site; edition and year not shown in the excerpt)
+  - reports: Excerpt lists "Distinguishability" among evaluation criteria for COAs: each COA should differ significantly from the others, with examples such as reserves, task organization, timing. Excerpt is broken and incomplete; the full document was not read.
+  - a: prescribes, demands COAs that differ significantly
+  - b: n/a, excerpt says nothing on working apart
+- [Q3b-09] arxiv:2403.11164 | 2024 | study | read: abstract only | a: n/a | b: for
+  - The Effects of Generative AI on Design Fixation and Divergent Thinking
+  - reports: Using AI during ideation led to higher fixation on an initial example; fewer ideas, less variety, lower originality than baseline.
+  - a: n/a
+  - b: for, exposure to generated examples narrowed variety (exposure vs none, not apart vs together)
+- [Q3b-10] arxiv:2401.11022 | 2024 | study | read: abstract only | a: n/a | b: mixed
+  - Formulating or Fixating: Effects of Examples on Problem Solving Vary as a Function of Example Presentation Interface Design
+  - reports: Performance was worse when examples were shown as a list than when contextualized or in a dropdown; lists went with more fixation.
+  - a: n/a
+  - b: mixed, seeing others' examples can harm or help depending on how they are presented
+- [Q3b-11] arxiv:2611.37216 | 2026 | study | read: abstract only | a: n/a | b: for
+  - Redundancy Is Not Independence: Measuring and Delaying Opinion Homogenization in Multi-Agent LLM Systems
+  - reports: Groups ended with less stance variance than the same agents alone in 98 of 108 runs; solo agents already lost 44% of variance on average; prompt strategies delayed collapse by about one round.
+  - a: n/a
+  - b: for, interaction cut variety against the agents working alone (opinions, not options)
+- [Q3b-12] arxiv:2602.20408 | 2026 | study | read: abstract only | a: n/a | b: mixed | also Q1-13
+  - A Cognitive Framework for Idea Diversity in Large Language Models
+  - reports: Independent LLM sessions are less diverse than independent human samples; persona modifiers improve knowledge partitioning but amplify fixation; chain-of-thought plus personas gave the highest diversity, outperforming humans.
+  - a: n/a
+  - b: mixed, independent human samples beat independent LLM sessions; diversity returns for LLMs only with personas plus chain-of-thought
+
+## Q3c
+
+- [Q3c-01] arxiv:2404.12272 | 2024 | study | read: passages | a: against | b: n/a
+  - Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences
+  - reports: Participants kept refining criteria while grading, even after grading first and going back to change earlier grades; the authors conclude criteria cannot be completely set before judging outputs. The authors also say criteria did not "settle" and depended on the outputs being graded.
+  - a: against, graders found their criteria while grading (criteria drift), so full fixing in advance was not possible in this study
+  - b: n/a, does not compare authors with other evaluators
+- [Q3c-02] arxiv:2610.13303 | 2026 | study | read: passages | a: mixed | b: n/a
+  - Agreement Without Alignment: Label-Free Rubric Clarification Increases LLM-Judge Consensus but Not Agreement with Humans
+  - reports: Clarifying the contested rubric clauses raised inter-judge Krippendorff's alpha by 0.069 (95% CI 0.046 to 0.092) on SummEval over the original rubric; agreement with expert ratings showed no detectable change (Kendall tau difference -0.007).
+  - a: mixed, better-specified criteria make judges agree with each other more but not with humans
+  - b: n/a, no author-versus-other comparison
+- [Q3c-03] pmcid:PMC11169332 | 2024 | study | read: passages | a: n/a | b: n/a
+  - Effects of task structure and confirmation bias in alternative hypotheses evaluation
+  - reports: The ACH-style matrix was not less biased than text; only the rows-by-hypothesis layout reduced confirmation bias. Reviews in the paper report a randomized trial of 50 analysts where ACH-trained analysts "did not demonstrate greater judgmental accuracy". The authors state they are not directly testing ACH's effectiveness.
+  - a: n/a, tests a structured technique, not criteria fixed before scoring
+  - b: n/a, no author-versus-other comparison
+- [Q3c-04] arxiv:2612.16742 | 2026 | practice | read: abstract only | a: mixed | b: n/a
+  - When the Gain Is in the Ruler: Criteria, Sampling, and Models: Quantifying Measurement Sensitivity in Post-Training and Agent Evaluation
+  - reports: Relaxing strictness from L0 to L3 raises base-model hits from 127 to 168 and reorders top checkpoints; revising the adjudication rubric flips 46.8% of 760 paired votes.
+  - a: mixed, results show the criterion version drives the outcome, so which criteria are fixed matters; it does not test fixing before scoring versus not
+  - b: n/a, no author-versus-other comparison
+- [Q3c-05] arxiv:2511.04964 | 2025 | study | read: abstract only | a: mixed | b: n/a
+  - Scientific judgment drifts over time in AI ideation
+  - reports: Test-retest reliability of overall quality was only moderate (ICC 0.59-0.74); the relative importance placed on criteria (originality, feasibility, clarity) stayed stable.
+  - a: mixed, criteria weights were stable across waves while overall ratings drifted
+  - b: n/a, no author-versus-other comparison
+- [Q3c-06] arxiv:2601.08654 | 2026 | study | read: abstract only | a: for | b: n/a
+  - From Rubrics to Reliable Scores: Evidence-Grounded Text Evaluation with LLM Judges
+  - reports: Rulers gives stronger agreement with human scores in most evaluated settings and is more stable under equivalent rubric rewordings; ablations point to the combination of fixed criteria, evidence and calibration. No numbers in abstract.
+  - a: for, locked rubric component is part of a combination that improved agreement (not isolated alone)
+  - b: n/a, no author-versus-other comparison
+- [Q3c-07] arxiv:2506.13639 | 2025 | study | read: abstract only | a: for | b: n/a
+  - An Empirical Study of LLM-as-a-Judge: How Design Choices Impact Evaluation Reliability
+  - reports: Evaluation criteria are critical for reliability; chain-of-thought gives minimal gains when clear criteria are present.
+  - a: for, clear criteria mattered most for reliability and human alignment in their comparison
+  - b: n/a, no author-versus-other comparison
+- [Q3c-08] arxiv:2512.16041 | 2025 | study | read: abstract only | a: for | b: n/a
+  - Are We on the Right Way to Assessing LLM-as-a-Judge?
+  - reports: Top models (Gemini-2.5-Pro, GPT-5) fail to keep consistent preferences in nearly a quarter of difficult cases; explicit rubrics or criteria help judging consistency; substantial inconsistency also found in human judgments.
+  - a: for, explicit rubrics or criteria help consistency (attributed by authors, not isolated in abstract)
+  - b: n/a, no author-versus-other comparison
+- [Q3c-09] arxiv:2604.22891 | 2026 | study | read: abstract only | a: n/a | b: for
+  - Quantifying and Mitigating Self-Preference Bias of LLM Judges
+  - reports: Capability is often uncorrelated or negatively correlated with low self-preference bias; a structured multi-dimensional strategy reduces it by 31.5% on average.
+  - a: n/a, mitigation is structured dimensions but not a fixed-in-advance test
+  - b: for, judges show a directional bias toward their own outputs, so a separate evaluator avoids it
+- [Q3c-10] arxiv:2504.03846 | 2025 | study | read: abstract only | a: n/a | b: mixed
+  - Do LLM Evaluators Prefer Themselves for a Reason?
+  - reports: Stronger models prefer themselves more, but much of that aligns with objectively better answers; harmful self-preference persists when the evaluator erred as generator; long chain-of-thought reduces it.
+  - a: n/a, not about criteria
+  - b: mixed, own-output preference is mostly legitimate when the model's answer is right, harmful when it is wrong
+- [Q3c-11] arxiv:2608.18091 | 2026 | study | read: abstract only | a: n/a | b: mixed
+  - Self- and Other-Labels Induce Bidirectional Bias in LLM Judges
+  - reports: Under blind evaluation self-preference disappears (a small opposite-direction effect remains); labelling a selection as self or other shifts scores in both directions.
+  - a: n/a, not about criteria
+  - b: mixed, no self-preference when blind; attribution labels alone create bias
+- [Q3c-12] pmcid:PMC6309046 | 2018 | secondary | read: abstract only | a: n/a | b: n/a
+  - Correcting Judgment Correctives in National Security Intelligence
+  - reports: Review and hypotheses paper; states tradecraft techniques including ACH were never subjected to experimental tests of whether they improve judgment.
+  - a: n/a, not about criteria fixed before scoring
+  - b: n/a, no author-versus-other comparison
+- [Q3c-13] https://www.doctrine.af.mil/Portals/61/documents/AFDP_5-0/AFDP5-0Planning.pdf | unkn | origin | read: passages (web  | a: prescribes | b: n/a
+  - AFDP 5-0, Planning (US Air Force doctrine)
+  - reports: Evaluation criteria and weighting are set at mission analysis and confirmed before COA comparison; each COA is first assessed independently against criteria, then compared; a weighted-total matrix is shown (example totals 23, 31, 18, COA2 rated most appropriate).
+  - a: prescribes, criteria and weights defined before COAs are compared
+  - b: n/a, text seen does not say who evaluates
+- [Q3c-14] https://api.army.mil/e2/c/downloads/2023/11/17/f7177a3c/23-07-594-military-decision-making-process-nov-23-public.pdf | 2023 | secondary | read: passages (web  | a: prescribes | b: n/a
+  - Military Decision-Making Process (Center for Army Lessons Learned handbook, Nov 2023)
+  - reports: Retells Army MDMP: criteria approved at mission analysis, decision matrix with weights, weighted and unweighted totals, lowest total preferred in its example; states ranking and weighting may be highly subjective and that changing weights can change the most preferred COA.
+  - a: prescribes, matrix uses criteria developed before the war game and approved by the commander
+  - b: n/a, text seen does not address author versus independent evaluator
+
+## Q4
+
+- [Q4-01] arxiv:2608.18099 | 2026 | study | read: passages | a: for | b: n/a
+  - FinSkillBench: Evaluating AI Agents and Domain Skills for Investment Management
+  - reports: Curated skills raise mean scores from 0.366 to 0.528. Self-generated skills do not reliably help (+0.5 pp) and cost more: 40,034 median tokens vs 22,546 for curated.
+  - a: for; curated, human-authored procedures beat procedures the agent writes for itself in the episode (+16.2 pp vs +0.5 pp)
+  - b: n/a; no fixed-plus-adapted condition
+- [Q4-02] arxiv:2602.16805 | 2026 | study | read: passages | a: for | b: n/a
+  - Simple Baselines are Competitive with Code Evolution
+  - reports: Every automated search method shows ">10% drops in accuracy" from validation to test, while majority vote degrades by "only about 5%". Even with an evaluation cascade, the searched scaffold "does not outperform majority vote@10".
+  - a: for; a simple scaffold written by hand once beats scaffolds generated by automated search
+  - b: n/a; the searched scaffolds are fixed per task set, not adapted per task. It is still the strongest source here against automatically built workflows in general.
+- [Q4-03] arxiv:2604.12147 | 2026 | study | read: passages | a: mixed | b: n/a | also Q1-01
+  - From Plan to Action: How Well Do Agents Follow the Plan? (full text titled "Evaluating Plan Compliance in Autonomous Programming Agents")
+  - reports: Giving the standard plan improves issue resolution over no plan. A subpar or incomplete plan hurts more than no plan. Adding task-relevant phases early can degrade performance.
+  - a: mixed; a written plan beats the agent's own fallback workflow only when the plan is good, and a subpar plan is worse than none
+  - b: n/a; there is no adapted-part condition, but adding fixed phases can hurt when they do not align with the model's internal strategy
+- [Q4-04] arxiv:2606.11290 | 2026 | study | read: abstract only | a: for | b: for
+  - FlowBank: Query-Adaptive Agentic Workflows Optimization through Precompute-and-Reuse
+  - reports: Highest average score among the evaluated methods, "improving over the strongest automated and handcrafted baselines by 4.26% and 14.92% relative".
+  - a: for; precomputed, reused workflows solve many queries that otherwise need costly per-query generation
+  - b: for; a fixed bank plus per-query selection beats single fixed workflows
+- [Q4-05] arxiv:2508.08053 | 2025 | study | read: abstract only | a: n/a | b: for
+  - AdaptFlow: Adaptive Workflow Optimization via Meta-Learning
+  - reports: The abstract says AdaptFlow "consistently outperforms both manually crafted and automatically searched baselines". No numbers are in the abstract.
+  - a: n/a
+  - b: for; a shared initialization adapted per subtask beats fixed manual and searched workflows
+- [Q4-06] arxiv:2607.12227 | 2026 | study | read: abstract only | a: n/a | b: mixed
+  - Rethinking the Evaluation of Harness Evolution for Agents
+  - reports: On Terminal-Bench 2.1, harness evolution fails to beat simple test-time scaling and shows limited generalization. On long-horizon games it improves over the search baseline by 80% on ARC-AGI-3 and 11% on EdgeBench.
+  - a: n/a
+  - b: mixed; adapting the harness to the task loses to a simple fixed method on Terminal-Bench, but wins in long-horizon games with out-of-distribution dynamics
+- [Q4-07] arxiv:2605.24117 | 2026 | study | read: abstract only | a: mixed | b: n/a
+  - SkillEvolBench: Benchmarking the Evolution from Episodic Experience to Procedural Skills
+  - reports: Agents "rarely form robust reusable skills", and skill gains "are unstable under frozen deployment". Raw-trajectory reuse frequently beats distilled skills, and more skill updates bring "episode-specific drift and procedural clutter".
+  - a: mixed; reuse can help acquisition, but distilled reusable skills are unstable in deployment and often lose to raw trajectories
+  - b: n/a
+- [Q4-08] arxiv:2409.07429 | 2024 | study | read: abstract only | a: for | b: n/a
+  - Agent Workflow Memory
+  - reports: Relative success rate improves by 24.6% on Mind2Web and 51.1% on WebArena. Online AWM beats baselines by 8.9 to 14.0 absolute points as train-test gaps widen.
+  - a: for; workflows induced once and reused beat deriving each task afresh, although the workflows are self-induced rather than human-curated
+  - b: n/a
+- [Q4-09] arxiv:2608.11888 | 2026 | study | read: abstract only | a: mixed | b: n/a
+  - Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents
+  - reports: 125 functional failures and 182 efficiency regressions. Excessive verification (67 cases) and heavy implementation pipelines (30 cases) are the largest sources of "Excessive Procedure".
+  - a: mixed; reused skills help on some tasks, while seemingly relevant skills make agents omit or misimplement required elements
+  - b: n/a; the fixed procedures that failed did so through poor fit to the task, but no adapted-part condition was tested
+- [Q4-10] arxiv:2406.01297 | 2024 | secondary | read: abstract only | a: n/a | b: n/a
+  - When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs
+  - reports: Critical survey. Prompted self-correction is not shown to work except on tasks exceptionally suited to it; self-correction works with reliable external feedback.
+  - a: n/a; it bears on grading one's own work, not on where a procedure comes from
+  - b: n/a
+- [Q4-11] arxiv:2611.38395 | 2026 | study | read: abstract only | a: n/a | b: n/a
+  - Verification Beats Voting, If the Verifier Is Stronger: Gold-Free Answer Selection Without Re-Solving
+  - reports: The external checker improves on CoT maj@4 by 5.0, 5.9 and 3.5 points. The solver checking its own samples loses 3.3, 2.3 and 2.2 points.
+  - a: n/a; it bears on self-grading
+  - b: n/a
+- [Q4-12] arxiv:2512.24103 | 2025 | study | read: abstract only | a: n/a | b: n/a
+  - Enhancing LLM Planning Capabilities through Intrinsic Self-Critique
+  - reports: Significant gains on planning benchmarks through self-critique without an external verifier. No numbers are in the abstract.
+  - a: n/a
+  - b: n/a; it is counter-evidence to the self-verification limits that Kamoi and ESV report
+- [Q4-13] https://agentskills.io/skill-creation/best-practices | not  | origin | read: page | a: prescribes | b: prescribes
+  - Best practices for skill creators
+  - reports: Advises grounding skills in real expertise rather than LLM general knowledge, refining them with real execution traces, and matching how prescriptive an instruction is to how fragile the task is, mixing both within one skill.
+  - a: prescribes; skills generated by an LLM without domain context come out vague and generic
+  - b: prescribes; be prescriptive where operations are fragile, give freedom where variation is tolerated, and "Most skills have a mix"
+- [Q4-14] https://www.pagerduty.com/eng/the-sre-agent-playbook/ | 2026 | practice | read: page | a: prescribes | b: prescribes
+  - The SRE Agent Playbook
+  - reports: Vendor guide. Advises writing runbooks and skills per failure mode with symptoms, ordered steps, success criteria and what to do when a step fails, and taking parameters from the incident rather than asking the responder.
+  - a: prescribes; skills turn what experienced responders know into written procedures the agent follows
+  - b: prescribes (weak); a fixed skill reads its parameters from each incident, and different teams get separate profiles
+
+## Q5
+
+- [Q5-01] arxiv:2608.05810 | 2026 | study | read: passages | a: for | b: for
+  - When Self-Evolution Backfires: Pre-Commit Gating against Skill Contamination in LLM Agents
+  - reports: Ungated pass@1 peaks at round 3 then falls to 2 points above round 1; of a 12.3pp peak-to-R5 drop, source-skill removal recovers 1.7pp and oracle lineage cleanup 6.7pp. Gated pool reaches 72% pass@1 with a pool roughly 5x smaller; dropping holdout replay costs -10pp.
+  - a: for, agent skills distilled from own trajectories raise results early (rises while pool is small) but only in the first rounds
+  - b: for, accumulation without checks degrades, post-hoc pruning recovers little, pre-admission checks and a smaller pool did best
+- [Q5-02] arxiv:2610.25561 | 2026 | study | read: passages | a: for | b: mixed
+  - Let Them Sleep: Recursive Self-Pruning Memory for Long-Horizon LLM Agents
+  - reports: Solve rate 40.0% to 49.1% (+9.1 points), 7.6 points over baseline on LoCoMo, about 30% fewer stored entries. One LoCoMo conversation with 35% error rate: 21 sleep cycles, 43% of store pruned, 19.5 points below baseline.
+  - a: for, rules distilled from failures raised solve rate (simulation, not live agent runs)
+  - b: mixed, pruning helped in all three settings, but over-pruning on a hard conversation lost 19.5 points; the paper says its failure-implies-cause assumption was made too casually
+- [Q5-03] arxiv:2610.27406 | 2026 | study | read: passages | a: mixed | b: mixed
+  - More Memory, Worse Agents: Error Reproduction and Anti-Persistence in LLM Agents
+  - reports: Anti-Persistence gives higher overall held-out success at lowest average LLM-call cost; discarding the synthesized guidance after use improved success in all four ablation settings. It reports that errors in stored rules can be regenerated through re-abstraction, and that deleting a rule does not revise trajectories made under it.
+  - a: mixed, experience helps when stored as records; stored rules from the same outcomes can reproduce their own errors
+  - b: mixed, supports that stored revisions need checking, but its remedy is not storing rules rather than checking and pruning them; it says it studies "when verification can justify selective retention"
+- [Q5-04] arxiv:2608.11095 | 2026 | study | read: passages | a: n/a | b: for
+  - Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding
+  - reports: Instruction count more than triples (+226%); 64.3% of 1,576 multi-version repositories grow vs 26.6% that shrink; 77.3% of instruction deaths come in wholesale rewrites; after a rewrite files regrow to 91.5% within 10 commits. Comments cut excess size from +211.3% to +1.4% (constructed worlds).
+  - a: n/a, measures prompt growth, not gains from reviews
+  - b: for, procedures edited from results grow almost without pruning; real deletion is rare and rewrites regrow (observational, no outcome check of the instructions themselves)
+- [Q5-05] arxiv:2610.02994 | 2026 | study | read: abstract only | a: for | b: for
+  - Sentry: Learning to Recover from LLM Agent Failures at Test Time
+  - reports: Outperforms strongest runtime-intervention baseline by 37% on average and strongest context-evolution baseline by 39% on two benchmarks; exposing the full playbook to the agent lowers performance.
+  - a: for, lessons learned from failures transfer to held-out tasks (authors' claim from abstract)
+  - b: for, a lesson is stored only if recovery is verified; removing lessons from an evolving playbook improved performance
+- [Q5-06] arxiv:2611.14326 | 2026 | study | read: abstract only | a: for | b: for
+  - When Should Agents Remember? Falsification-Gated Self-Evolution for LLM Agents
+  - reports: 39.8 WebArena success rate, 78.8 AppWorld average completion; falsification failures 5.0%, regression damage 1.3%, harmful committed updates 3.6%. No ungated comparison numbers seen in abstract.
+  - a: for, tested lessons give task gains (abstract only, comparison not seen)
+  - b: for, admission by test before commit is the design; "local success an unreliable signal" is its premise
+- [Q5-07] arxiv:2608.07429 | 2026 | study | read: abstract only | a: against | b: for
+  - TEPA: Revoking Stale Memories for Conflict-Robust Language Agents
+  - reports: After full reversal append-only and last-write-wins both 0.210, no memory 0.309, TEPA 0.950; with real file execution append-only 0.203, no memory 0.298, TEPA 0.950.
+  - a: against, memory built from past results scored below no memory when the world changed
+  - b: for, revoking superseded entries fixed it
+- [Q5-08] arxiv:2609.38643 | 2026 | study | read: abstract only | a: mixed | b: mixed
+  - Recursive Organization Improvement: A Modeling Specification for Human--Agent Organizations
+  - reports: Stationary environment, cumulative evidence raises net value per task from 0.452 to 0.480 and selection regret falls from 0.029 to 0.002. After a workflow-ranking reversal, retained evidence delays adaptation. Simulation only.
+  - a: mixed, retained evidence helps when the environment is stationary, delays adaptation after a reversal
+  - b: mixed, supports that retained history needs revisiting; simulation, not field data
+- [Q5-09] pmid:32852990 | 2021 | study | read: abstract only | a: n/a | b: n/a
+  - A meta-analysis of the effectiveness of the after-action review (or debrief) and factors that influence its effectiveness.
+  - reports: Abstract as returned is cut off before the effect size; the second search returned only a database-record line. No effect size was seen.
+  - a: n/a, effect size not seen in my results
+  - b: n/a
+- [Q5-10] pmid:23516804 | 2013 | study | read: abstract only | a: n/a | b: n/a
+  - Do team and individual debriefs enhance performance? A meta-analysis.
+  - reports: Abstract returned is cut off before the results. Effect size reported only through retellings (see pmcid:PMC8807121).
+  - a: n/a from the text seen (secondary retellings below rate it for)
+  - b: n/a
+- [Q5-11] pmcid:PMC8807121 | 2021 | secondary | read: passages | a: for | b: n/a
+  - Translating time-based research into team interventions: An actionable, evidence-based approach.
+  - reports: Retells the debrief meta-analysis: 46 samples, debriefs increased team performance by 20%-25% with an average debrief time of 18 min. Source of the figure is reference [28], not named in the passage.
+  - a: for, only as a retelling of a meta-analysis (the number is not the source's own measurement)
+  - b: n/a
+- [Q5-12] pmcid:PMC13229276 | 2026 | study | read: abstract only | a: n/a | b: for
+  - What leads to administrative bloat? A dynamic model of administrative cost and waste.
+  - reports: Model result: processes created to solve problems become obsolete and keep consuming resources until actively pruned; a threshold depends on propensity to create new processes.
+  - a: n/a
+  - b: for, model-based only (not an empirical measurement): pruning is needed or obsolete processes persist
+- [Q5-13] https://www.betterevaluation.org/methods-approaches/methods/after-action-review | 2006 | secondary | read: page | a: prescribes | b: n/a
+  - After action review (BetterEvaluation, summary of an ODI/RAPID toolkit by Ramalingam 2006)
+  - reports: Gives the AAR question set (what was supposed to happen, what happened, differences; what worked and why; what to do differently next time) and advice to make recommendations specific. Offers no measurement of effect and no step for checking or retiring changed procedures.
+  - a: prescribes, advises AARs and lists the questions; no effect measured
+  - b: n/a, the page names no check of changes and no pruning
+
+## Q6
+
+- [Q6-01] arxiv:2008.07944 | 2020 | study | read: passages | a: n/a | b: n/a
+  - Scalability of Network Visualisation from a Cognitive Load Perspective
+  - reports: With 50 or more nodes at density 6, participants could not answer correctly in more than half of the trials; the same held at density 2 with more than 100 nodes. Number of nodes and global crossing measures were the best predictors of task hardness (one-predictor adjusted R-squared 0.70 for edges, nodes and gCrossingAngle); features of the shortest path itself were poor predictors.
+  - a: n/a, tests size and crossings of node-link graphs, not repetition, text or symbol kinds
+  - b: n/a, no second-sheet condition
+- [Q6-02] pmcid:PMC11048660 | 2024 | study | read: passages | a: n/a | b: for
+  - Exploring Comprehension Strategies of Modular Process Models: A Combined Eye-Tracking and Concurrent Think-Aloud Study
+  - reports: The authors report similar cognitive load, comprehensibility and performance effects across the forms, and that models with groups, notably flattened models, were the most comprehensible and performed best. Its background states that flattened models are sometimes easier to comprehend than modularized ones.
+  - a: n/a, repetition, text and symbol kinds not varied
+  - b: for, flattened (all detail on one sheet) did at least as well as subprocess levels; condition: small models P1 to P6, 25 mostly computer-science participants
+- [Q6-03] https://link.springer.com/article/10.1007/s12599-016-0460-2 | 2017 | secondary | read: page | a: n/a | b: mixed
+  - Comprehension of Procedural Visual Business Process Models: A Literature Review
+  - reports: Review of empirical studies of business process model comprehension. Reijers et al. 2011 found modularization positively related to comprehension; Turetken et al. 2016 found higher accuracy for flattened models on local tasks, with no differences on other tasks. Colour: Reijers et al. 2011 found syntax highlighting helped novices but found no evidence it improved experts' performance. The objective measure used predominantly is the multiple-choice comprehension task; subjective measures include perceived ease of use.
+  - a: n/a, review covers size and structure, no measurement of repetition or text amount in this excerpt
+  - b: mixed, flattened better in local tasks, no difference in other tasks, modularization better in large models (Reijers et al. 2011); the condition is task type and model size
+- [Q6-04] https://pmc.ncbi.nlm.nih.gov/articles/PMC12109775/ | 2025 | secondary | read: page | a: n/a | b: mixed
+  - Cognitive Factors in Process Model Comprehension - A Systematic Literature Review
+  - reports: Kitchenham-method review of 47 studies. Retells study S23 on hierarchy: existing empirical studies show mixed results on modularization, and a cognitive framework with two opposing forces, abstraction and split attention. Names eye tracking, think-aloud, electrodermal activity and comprehension questions as measures.
+  - a: n/a, not measured
+  - b: mixed, abstraction reduces effort while moving to sub-models adds split attention; conditions where each wins not given in the excerpt read
+- [Q6-05] arxiv:2510.08332 | 2025 | study | read: passages | a: mixed | b: n/a
+  - What Makes a Visualization Image Complex?
+  - reports: Edge density emerges as a dominant factor; feature congestion was effective for visualizations rich in colour and texture variation. Annotation text has a U-shaped relation with perceived complexity. Measure origin: feature congestion, subband entropy and edge density come from Rosenholtz et al. on scenes; here they are tested on visualization images (charts, node-link diagrams among them), not on process diagrams specifically, and the outcome is perceived complexity, not comprehension or search performance.
+  - a: mixed, moderate text reduces perceived complexity, excessive text increases it (rated perceived complexity, not comprehension)
+  - b: n/a
+- [Q6-06] https://www.vdaalst.com/publications/p574.pdf | 2010 | origin | read: abstract only | a: prescribes | b: prescribes
+  - Seven Process Modeling Guidelines (7PMG)
+  - reports: Guidelines built from prior research on model structure, error probability and understanding. Table: G1 use as few elements as possible; G2 minimize routing paths per element; G3 one start and one end event; G4 model as structured as possible; G5 avoid OR routing; G6 verb-object activity labels; G7 decompose a model with more than 50 elements. Read from the search excerpt only, not the PDF.
+  - a: prescribes, G1 few elements
+  - b: prescribes, G7 advises decomposition into separate models above 50 elements (the opposite direction to the statement)
+- [Q6-07] https://ieeexplore.ieee.org/document/5353439/ | 2009 | origin | read: abstract only | a: prescribes | b: prescribes
+  - The "Physics" of Notations: Toward a Scientific Basis for Constructing Visual Notations in Software Engineering
+  - reports: Defines nine principles for cognitively effective visual notations. The excerpt from a secondary page (ceur) lists Semiotic Clarity, Perceptual Discriminability, Complexity Management, Cognitive Integration, Visual Expressiveness, Dual Coding, Graphic Economy, Cognitive Fit; Semiotic Clarity names symbol redundancy, overload and excess.
+  - a: prescribes, Semiotic Clarity and Graphic Economy
+  - b: prescribes, Complexity Management and Cognitive Integration (named only; text not read)
+- [Q6-08] https://ceur-ws.org/Vol-3045/paper04.pdf | 2021 | secondary | read: abstract only | a: n/a | b: n/a
+  - Moody's Physics of Notations: High Impact, Little Support
+  - reports: Excerpt only. Retells Moody's principles and states that two of them need empirical evaluation.
+  - a: n/a, excerpt names Graphic Economy without evidence
+  - b: n/a
+- [Q6-09] arxiv:0810.4431 | 2008 | study | read: abstract only | a: mixed | b: n/a
+  - An Eye Tracking Study into the Effects of Graph Layout
+  - reports: Small crossing angles slowed path search and triggered extra eye movements; crossings had little impact on node locating.
+  - a: mixed, crossings matter for path-following tasks but little for locating nodes; not about symbol kinds or text
+  - b: n/a
+- [Q6-10] pmid:27500810 | 2017 | study | read: abstract only | a: mixed | b: n/a
+  - Top-down and bottom-up guidance in comprehension of schematic football diagrams
+  - reports: Visual signals helped novices, partially reversed for more experienced learners, who invested less mental effort.
+  - a: mixed, visual emphasis helps novices and turns ineffective for experienced readers
+  - b: n/a
+- [Q6-11] pmcid:PMC9762622 | 2022 | secondary | read: passages | a: n/a | b: for
+  - Using commonly-available technologies to create online multimedia lessons through the application of the Cognitive Theory of Multimedia Lear
+  - reports: Retells Schroeder and Cenkci (2018): a meta-analysis of 58 effect sizes, 2426 observations, with a large overall effect of spatial contiguity on learning. The paper measures separation within one display, not a second sheet versus removal.
+  - a: n/a
+  - b: for, supports the mechanism that separated related items cost; it does not compare with removing the detail
+- [Q6-12] pmcid:PMC8716437 | 2021 | study | read: abstract only | a: mixed | b: n/a
+  - The Effect of Cue Labeling in Multimedia Learning: Evidence From Eye Tracking
+  - reports: Larger labels gave better retention and more glances; no cueing effect for colour.
+  - a: mixed, label size helped, colour emphasis did not
+  - b: n/a
+- [Q6-13] pmcid:PMC12879520 | 2026 | study | read: abstract only | a: prescribes | b: n/a
+  - Mitigating the seductive details effect by topic and irrelevance signals
+  - reports: Abstract states seductive details tend to overload students and impair learning; the study tests whether signals mitigate this. The result is cut off in the snippet.
+  - a: prescribes, background claim only; own result not seen
+  - b: n/a
+- [Q6-14] pmcid:PMC11142986 | 2024 | study | read: abstract only | a: mixed | b: n/a
+  - Task-irrelevant decorative pictures increase cognitive load during text processing but have no effects on learning or working memory perform
+  - reports: Decorative pictures raised cognitive load proxies but did not change learning or working memory performance.
+  - a: mixed, removing decoration lowers measured load but no performance gain here
+  - b: n/a

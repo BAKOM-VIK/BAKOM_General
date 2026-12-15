@@ -1,0 +1,41 @@
+SCORES (points hit / points possible)
+sheet                         A        B        C        D        E        G     total     %   unanswered
+final-opus               30/30    28/29    22/22    15/15    28/29    47/47    170/172  98.8   -
+final-sonnet             29/30    27/29    22/22    15/15    29/29    46/47    168/172  97.7   -
+
+BY PROTOTYPE (all readers of that prototype together)
+final                    59/60    55/58    44/44    30/30    57/58    93/94    338/344  98.3
+
+ANSWER LENGTH (scored answers): total words, longest answer, answers over 45 words
+final-opus                869    34    0
+final-sonnet             1001    51    1
+
+PLACES NEEDED (reader's own count, questions F1 to F3)
+final-opus            Collect=4  Analyse=4  Execute=4
+final-sonnet          Collect=3  Analyse=4  Execute=4
+
+MISSED POINTS (answer text shown so that a paraphrase can be recognised)
+- final-opus B7: missing: reference
+    answer: Understanding: pinned brief. Knowledge: checked entries. Information: checked entries. Data: stays in the raw log, as found.
+- final-opus E5: missing: solution
+    answer: A person's judgment: direction, problem frame, decision (orange dots, pinned).
+- final-sonnet A2a: missing: \btwo\b | \b2\b
+    answer: Several (doubled number 5): each agent in its own window, the analyst and a separate checker agent.
+- final-sonnet B1: missing: decision
+    answer: Set direction (1), Frame the problem (6), and Decide (11).
+- final-sonnet B7: missing: reference
+    answer: Understanding: kept in the pinned brief. Knowledge: kept in the checked entries. Information: kept in the checked entries. Data: stays in the raw log, as found.
+- final-sonnet G14: missing: gains? a part | grows | added | adds | more (is )?pinned | longer | new part
+    answer: After step 6 (Frame the problem) and step 11 (Decide); it shows the pinned brief gaining a part at each point where a person judges.
+
+READER REPORTS
+- final-opus F1: 4: the Collect card and its slip, the DATA row/data gate note, the Discover column head, the record lanes and Marks legend.
+- final-opus F2: 4: the Analyse and verify card slip, the knowledge gate line, the record lanes, the Marks legend.
+- final-opus F3: 4: the Execute card slip, the Drift·Chance Execute problem card, the record lanes, the Act and Assess column head.
+- final-opus F4: Thin-support circles appear in many places (cards, column heads, gate notes), so D1 is ambiguous. Execute's "one long window" contradicts "every step starts in a fresh window". The "results return as new data" line is a long thin line easy to lose. Close-spaced triangle pairs (read then write) in the raw log are hard to assign to a step. Assess is "person, with agents", so who-does-what is mixed.
+- final-opus F5: none
+- final-sonnet F1: 3 places: Collect card, the record under the grid, and the guard cards (plus the gate labels on the layer bands).
+- final-sonnet F2: 4 places: Analyse and verify card, gate label for the knowledge gate, the record grid, and guard cards.
+- final-sonnet F3: 4 places: Execute card, Assess card, the record under the grid, and the guard cards (Drift/Chance Execute).
+- final-sonnet F4: Which gate sits above a step depends on position; rings and gate colours need the legend. Who runs gate after Execute step is unclear. Step 5 is drawn with a window but also a checker. Fast path appears only as a thin dotted line. Step 13 reads the raw log but its input is "shown results".
+- final-sonnet F5: none

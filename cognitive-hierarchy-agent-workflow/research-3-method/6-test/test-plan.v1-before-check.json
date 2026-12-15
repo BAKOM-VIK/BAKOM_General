@@ -1,0 +1,258 @@
+{
+ "step": "8 Build and test: the test plan, on a fixed form",
+ "written_by": "lead agent",
+ "criteria_version_in_force": "C-2 (criteria and weights of C-1; counting rules made precise; one validation rule added for S4). See criteria-C2.md.",
+ "written_when": "after the three option specs existed, before any prototype was built, measured or shown to a reader",
+ "measures": {
+  "S1 first view (weight 3)": "The picture reduced to fit a screen of 1600 by 1000 (scripts/first_view.py). Two readers answer group V of questions-first.json (38 points). Score: ten times the share of points hit, both readers together.",
+  "S2 size (weight 2)": "Words on the picture by scripts/measure_picture.js. 10 at 601 words or fewer, 0 at 1,960 or more, straight line between.",
+  "S3 arrangement (weight 2)": "scripts/arrangement.js. 10, minus 1 per crossing of two arrowed lines (at most 4 off), minus 1 per fact from the fixed list that sits in two or more text blocks (at most 3 off; a fact counts once however often it repeats; legend blocks count), minus 1.5 per place beyond the first that holds a step's method answers (name, three parts, who checks, against what, when; a place is one container: a card with its panel, a table row, a table header, a lane cell, a lane title, a strip or a note; the largest number over the four steps; at most 3 off). The picture without a method layer gets no place term.",
+  "S4 first impression (weight 2)": "Two evaluators on two models, who built nothing, see each picture alone at first-view size, under a code name, in a shuffled order, and score two things from 0 to 10: how clear the order of reading is, and whether anything looks crowded. An evaluator's S4 is the mean of its two scores; S4 is the mean of the two evaluators. A gap of more than 3 points between them is reported as a disagreement.",
+  "M1 method answers (must pass)": "Two readers at full size answer group M of questions-full.json: for steps 2, 7, 8 and 10, which procedure applies, what it requires at the least, how a skipped part is noticed (28 points a reader).",
+  "M2 keep-list (must pass)": "Two readers at full size answer group K of questions-full.json: diamonds, judgment points, gates and who runs them, stores, loops, fast path (28 points a reader).",
+  "recorded, not scored": "Group W (the method layer at first view), group N (scope and source of the layer), the readers' reports (F), the layer's words and the picture's kinds of mark against the budget, the height against 1,714 px."
+ },
+ "analysis": {
+  "scoring": "scripts/score3.py, fixed code, on the answer sheets as written. Points per group, per sheet and per picture.",
+  "total": "3*S1 + 2*S2 + 2*S3 + 2*S4, at most 90. An option that fails M1 or M2 is out whatever its total.",
+  "baseline": "The loop 2 picture, measured with the same instrument on S1 to S4 and M2. Its readers are the try-out's readers of loop 2.",
+  "order": "Try-out first. Its results are read before any reader sees a prototype. Then the three prototypes. Then the evaluators.",
+  "key changes": "A key is widened only when a correct answer was scored as a miss. Each widening is logged with the answer text and applied to every sheet.",
+  "sensitivity": "S3 is also reported with legend blocks left out of the count of facts shown twice. Where a ranking depends on that choice, the report says so.",
+  "what the scores cannot show": "The readers are language models. S1 shows whether the structure can be made out at that size, not a person's effort. S4 is two models' impression."
+ },
+ "thresholds": {
+  "M1": "90% of the points or more, both readers together (51 of 56).",
+  "M2": "90% of the points or more, both readers together (51 of 56).",
+  "close call": "If the two best totals are within 5% of the maximum (4.5 points of 90), the first-view test is repeated with one more reader per option (model haiku) before deciding.",
+  "budget": "Whole picture at most 1,000 words and ten kinds of mark; method layer at most 160 words and two new kinds of mark (purple counts as one kind for everything that marks the layer); height at most 1,714 px."
+ },
+ "readers": [
+  "opus",
+  "sonnet"
+ ],
+ "pictures": [
+  "loop1",
+  "loop2",
+  "loop1worse",
+  "loop1less",
+  "nomethod",
+  "G1",
+  "G2",
+  "G3"
+ ],
+ "runs": [
+  {
+   "phase": "tryout",
+   "picture": "loop1",
+   "reader": "opus"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop1",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop2",
+   "reader": "opus"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop2",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop1worse",
+   "reader": "opus"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop1worse",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop1less",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "tryout",
+   "picture": "nomethod",
+   "reader": "opus"
+  },
+  {
+   "phase": "test",
+   "picture": "G1",
+   "reader": "opus"
+  },
+  {
+   "phase": "test",
+   "picture": "G1",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "test",
+   "picture": "G2",
+   "reader": "opus"
+  },
+  {
+   "phase": "test",
+   "picture": "G2",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "test",
+   "picture": "G3",
+   "reader": "opus"
+  },
+  {
+   "phase": "test",
+   "picture": "G3",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "final",
+   "picture": "final",
+   "reader": "opus"
+  },
+  {
+   "phase": "final",
+   "picture": "final",
+   "reader": "sonnet"
+  }
+ ],
+ "room_setup": "One room (folder) per reader with a neutral name. It holds first-view.png and task-first-view.md, and for the second part task-full.md and full-width bands at full size. The reader writes answers-first-view.md before opening any band; the order is checked from the trace by scripts/floor_check.py test-post. Readers of loop1, loop2 and the two copies get groups V and K. Readers of the prototypes and of nomethod get V, W, M, K and N.",
+ "tryout": {
+  "known_cases": [
+   {
+    "case": "loop2 against loop1 on S1: the one pair a person has judged (the loop 2 picture is 'starting to get messy')",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "loop 1's S1 is at least 1.0 above loop 2's and each loop 1 reader is above each loop 2 reader"
+   },
+   {
+    "case": "loop1worse against loop1 on S3 and S4: the same words, arranged worse by an agent that is not the builder and does not know the questions",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "S3 is lower, and the evaluators' mean is at least 1.0 lower"
+   },
+   {
+    "case": "loop1less against loop1 on group K: content removed by the same agent",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "at least 2 points lower"
+   },
+   {
+    "case": "nomethod on group M: a prototype with the method layer's text hidden",
+    "expected": "fails",
+    "counts_as_told_apart_when": "under 50% of the points"
+   },
+   {
+    "case": "loop2 against loop1 on S4",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "the evaluators' mean for loop 2 is at least 1.0 below their mean for loop 1"
+   }
+  ],
+  "if_the_instrument_cannot_tell_them_apart": "S1 cannot tell loop 1 from loop 2: S1 is dropped and the total is out of 60 (rule of the frame). S4 cannot tell loop 1 from loop 2: S4 is dropped and the maximum falls by 20 (rule added in C-2). loop1worse is not scored lower: reported as a limit of S3 or S4, which then show size and crowding and not arrangement. loop1less is not scored lower: the K questions do not reach what was removed; reported, M2 kept. nomethod reaches 50% or more on M: the M questions can be answered without the layer; they are rewritten as a new version before any prototype is read."
+ },
+ "evaluation": {
+  "evaluators": [
+   {
+    "id": "E1",
+    "model": "opus"
+   },
+   {
+    "id": "E2",
+    "model": "sonnet"
+   }
+  ],
+  "pictures_in_the_packet": [
+   "G1",
+   "G2",
+   "G3",
+   "loop2",
+   "loop1",
+   "loop1worse"
+  ],
+  "code_names": "P1 to P6, assigned by a shuffle with seed 314; each evaluator gets its own order (seeds 271 and 161)",
+  "judged_criteria": [
+   "order",
+   "crowding"
+  ],
+  "anchors": {
+   "order": "10: at once clear where to start and where to go next. 5: an order can be found after some looking. 0: no order can be made out.",
+   "crowding": "10: nothing is crowded, every part has room. 5: some parts are crowded. 0: most of the picture is crowded."
+  },
+  "alone first": "An evaluator writes its two scores for a picture before opening the next one; checked from the trace."
+ },
+ "arrangement": {
+  "fact_patterns": {
+   "step titles": [
+    "set direction",
+    "plan the search",
+    "\\bcollect\\b",
+    "\\bprocess\\b(?! results)",
+    "analyse and verify",
+    "frame the problem",
+    "generate options",
+    "build and test",
+    "process results",
+    "\\bevaluate\\b",
+    "\\bdecide\\b",
+    "\\bexecute\\b",
+    "\\bassess\\b"
+   ],
+   "hand-ons": [
+    "direction brief",
+    "tasks for collectors",
+    "raw findings",
+    "evidence table",
+    "graded claims",
+    "problem frame \\+ criteria|problem frame and criteria",
+    "options to test",
+    "test results",
+    "comparison table",
+    "ranked options",
+    "task brief",
+    "delivered work",
+    "measured results"
+   ],
+   "who runs a gate": [
+    "knowledge gate[^.|]{0,50}agent",
+    "(data|information) gate[^.|]{0,50}code"
+   ],
+   "stores": [
+    "pinned brief[^.|]{0,60}person",
+    "checked entries[^.|]{0,60}gate",
+    "raw log[^.|]{0,40}as found"
+   ],
+   "window": [
+    "fresh window"
+   ],
+   "method rule": [
+    "(against|checks) the trace",
+    "on a form",
+    "loop of (its|their) own|own loop"
+   ],
+   "floor parts": [
+    "every question has a task",
+    "when to stop",
+    "one task (first|before)",
+    "spread on purpose",
+    "no refining",
+    "screened",
+    "fixed before results",
+    "known case",
+    "compared with the plan",
+    "versioned",
+    "no names",
+    "alone first"
+   ],
+   "loops and fast path": [
+    "ask again",
+    "test again",
+    "fast path"
+   ]
+  }
+ },
+ "departures": "Listed in test-record.md after the run, from the traces, by scripts/floor_check.py test-post."
+}

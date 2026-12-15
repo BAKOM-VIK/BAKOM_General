@@ -1,0 +1,50 @@
+{
+ "E-opus-1": {
+  "model": "opus",
+  "prompt": "EVALUATOR-TASK: E-opus-1\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-1/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-1/ ."
+ },
+ "E-opus-2": {
+  "model": "opus",
+  "prompt": "EVALUATOR-TASK: E-opus-2\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-2/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-2/ ."
+ },
+ "E-opus-3": {
+  "model": "opus",
+  "prompt": "EVALUATOR-TASK: E-opus-3\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-3/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-3/ ."
+ },
+ "E-opus-4": {
+  "model": "opus",
+  "prompt": "EVALUATOR-TASK: E-opus-4\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-4/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-4/ ."
+ },
+ "E-opus-5": {
+  "model": "opus",
+  "prompt": "EVALUATOR-TASK: E-opus-5\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-5/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-5/ ."
+ },
+ "E-opus-6": {
+  "model": "opus",
+  "prompt": "EVALUATOR-TASK: E-opus-6\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-6/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-opus-6/ ."
+ },
+ "E-sonnet-1": {
+  "model": "sonnet",
+  "prompt": "EVALUATOR-TASK: E-sonnet-1\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-1/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-1/ ."
+ },
+ "E-sonnet-2": {
+  "model": "sonnet",
+  "prompt": "EVALUATOR-TASK: E-sonnet-2\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-2/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-2/ ."
+ },
+ "E-sonnet-3": {
+  "model": "sonnet",
+  "prompt": "EVALUATOR-TASK: E-sonnet-3\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-3/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-3/ ."
+ },
+ "E-sonnet-4": {
+  "model": "sonnet",
+  "prompt": "EVALUATOR-TASK: E-sonnet-4\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-4/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-4/ ."
+ },
+ "E-sonnet-5": {
+  "model": "sonnet",
+  "prompt": "EVALUATOR-TASK: E-sonnet-5\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-5/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-5/ ."
+ },
+ "E-sonnet-6": {
+  "model": "sonnet",
+  "prompt": "EVALUATOR-TASK: E-sonnet-6\n\nOpen /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-6/task.md with the Read tool and follow it exactly. Work only inside /tmp/claude-0/s/126687256445/scratchpad/research-3-method/6-test/eval/packets/E-sonnet-6/ ."
+ }
+}

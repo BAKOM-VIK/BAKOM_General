@@ -1,0 +1,7 @@
+Final report handed back by a subagent (model output). The harness frame around it was removed for the repository copy.
+
+I wrote the G2 spec to /tmp/claude-0/s/126687256445/scratchpad/research-3-method/5-options/specs/option-G2.md.
+
+Idea: a small grid map with almost no words shows the shape. Numbered dots on one path make two trips down the levels and back up, with gates, loops, the fast path and purple rings on steps 2, 7, 8 and 10. One table below has a row per step and carries the words. The method layer is three purple columns in that table, so each step's answers are in one row. A ° mark shows which parts rest on doctrine or advice only. It uses 9 kinds of mark and about 620 words.
+
+Risks: the map may be unclear without words, so readers must look back and forth between map and table by step number. The 13-row table may also look like a dense spreadsheet.

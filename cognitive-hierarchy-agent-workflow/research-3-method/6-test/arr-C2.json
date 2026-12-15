@@ -1,0 +1,217 @@
+{
+ "G1": {
+  "size": [
+   1796,
+   1520
+  ],
+  "words": 521,
+  "layer_words": 160,
+  "blocks": 47,
+  "arrowed_lines": 17,
+  "lines_not_parsed": 0,
+  "crossings": 0,
+  "statements_twice": 1,
+  "repeats_in_all": 3,
+  "statements_twice_without_legend": 1,
+  "which": [
+   "(against|checks) the trace x4"
+  ],
+  "places_per_step": {
+   "2": [
+    "card2"
+   ],
+   "7": [
+    "card7"
+   ],
+   "8": [
+    "card8"
+   ],
+   "10": [
+    "card10"
+   ]
+  },
+  "max_places": 1,
+  "max_places_rule_not_counted": 1,
+  "S2": 10,
+  "S3": 9,
+  "S3_every_repeat_counted": 7,
+  "S3_rule_not_a_place": 9,
+  "S3_without_legend": 9
+ },
+ "G2": {
+  "size": [
+   1796,
+   1572
+  ],
+  "words": 510,
+  "layer_words": 160,
+  "blocks": 130,
+  "arrowed_lines": 18,
+  "lines_not_parsed": 0,
+  "crossings": 0,
+  "statements_twice": 1,
+  "repeats_in_all": 1,
+  "statements_twice_without_legend": 1,
+  "which": [
+   "(data|information) gate[^.|]{0,50}code x2"
+  ],
+  "places_per_step": {
+   "2": [
+    "row2",
+    "thead"
+   ],
+   "7": [
+    "row7",
+    "thead"
+   ],
+   "8": [
+    "row8",
+    "thead"
+   ],
+   "10": [
+    "row10",
+    "thead"
+   ]
+  },
+  "max_places": 2,
+  "max_places_rule_not_counted": 1,
+  "S2": 10,
+  "S3": 7.5,
+  "S3_every_repeat_counted": 7.5,
+  "S3_rule_not_a_place": 9,
+  "S3_without_legend": 7.5
+ },
+ "G3": {
+  "size": [
+   1796,
+   1698
+  ],
+  "words": 772,
+  "layer_words": 163,
+  "blocks": 63,
+  "arrowed_lines": 17,
+  "lines_not_parsed": 0,
+  "crossings": 0,
+  "statements_twice": 0,
+  "repeats_in_all": 0,
+  "statements_twice_without_legend": 0,
+  "which": [],
+  "places_per_step": {
+   "2": [
+    "cell2",
+    "lanetitle"
+   ],
+   "7": [
+    "cell7",
+    "lanetitle"
+   ],
+   "8": [
+    "cell8",
+    "lanetitle"
+   ],
+   "10": [
+    "cell10",
+    "lanetitle"
+   ]
+  },
+  "max_places": 2,
+  "max_places_rule_not_counted": 1,
+  "S2": 8.74,
+  "S3": 8.5,
+  "S3_every_repeat_counted": 8.5,
+  "S3_rule_not_a_place": 10,
+  "S3_without_legend": 8.5
+ },
+ "loop1": {
+  "size": [
+   1796,
+   1506
+  ],
+  "words": 601,
+  "layer_words": 0,
+  "blocks": 52,
+  "arrowed_lines": 17,
+  "lines_not_parsed": 0,
+  "crossings": 0,
+  "statements_twice": 0,
+  "repeats_in_all": 0,
+  "statements_twice_without_legend": 0,
+  "which": [],
+  "places_per_step": {
+   "2": null,
+   "7": null,
+   "8": null,
+   "10": null
+  },
+  "max_places": null,
+  "max_places_rule_not_counted": null,
+  "S2": 10,
+  "S3": 10,
+  "S3_every_repeat_counted": 10,
+  "S3_rule_not_a_place": 10,
+  "S3_without_legend": 10
+ },
+ "loop2": {
+  "size": [
+   1796,
+   2651
+  ],
+  "words": 1960,
+  "layer_words": 0,
+  "blocks": 116,
+  "arrowed_lines": 20,
+  "lines_not_parsed": 0,
+  "crossings": 0,
+  "statements_twice": 4,
+  "repeats_in_all": 4,
+  "statements_twice_without_legend": 4,
+  "which": [
+   "task brief x2",
+   "(data|information) gate[^.|]{0,50}code x2",
+   "raw log[^.|]{0,40}as found x2",
+   "fresh window x2"
+  ],
+  "places_per_step": {
+   "2": null,
+   "7": null,
+   "8": null,
+   "10": null
+  },
+  "max_places": null,
+  "max_places_rule_not_counted": null,
+  "S2": 0,
+  "S3": 7,
+  "S3_every_repeat_counted": 7,
+  "S3_rule_not_a_place": 7,
+  "S3_without_legend": 7
+ },
+ "loop1worse": {
+  "size": [
+   1796,
+   1506
+  ],
+  "words": 601,
+  "layer_words": 0,
+  "blocks": 52,
+  "arrowed_lines": 17,
+  "lines_not_parsed": 0,
+  "crossings": 0,
+  "statements_twice": 0,
+  "repeats_in_all": 0,
+  "statements_twice_without_legend": 0,
+  "which": [],
+  "places_per_step": {
+   "2": null,
+   "7": null,
+   "8": null,
+   "10": null
+  },
+  "max_places": null,
+  "max_places_rule_not_counted": null,
+  "S2": 10,
+  "S3": 10,
+  "S3_every_repeat_counted": 10,
+  "S3_rule_not_a_place": 10,
+  "S3_without_legend": 10
+ }
+}

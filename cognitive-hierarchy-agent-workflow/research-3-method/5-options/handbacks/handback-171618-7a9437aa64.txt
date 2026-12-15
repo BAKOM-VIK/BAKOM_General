@@ -1,0 +1,9 @@
+Final report handed back by a subagent (model output). The harness frame around it was removed for the repository copy.
+
+Spec written to /tmp/claude-0/s/126687256445/scratchpad/research-3-method/5-options/specs/option-G1.md.
+
+Idea: keep the first picture's grid with slimmed cards. Cards 2, 7, 8 and 10 each carry a floor panel with procedure name, three parts and a check line. Diamonds shrink to two outlines, and the context layer becomes one stores strip.
+
+Risks:
+1. The method layer sits at the 160-word limit, and the tall panel cards (240 px) squeeze the 12 px minimum type and the height.
+2. The four similar panels repeat the check line, which may count as a fact shown twice. The ten marks are at the limit, and the filled/hollow dot split is my provisional guess.

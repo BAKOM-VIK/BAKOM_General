@@ -1,0 +1,64 @@
+Final report handed back by a subagent (model output). The harness frame around it was removed for the repository copy.
+
+**Floor**
+Counts (paper-index/web openings against limits): Q1 5/1 (6/3), Q2 6/1 (6/3), Q3a 5/2 (6/3), Q3b 4/2 (5/3), Q3c 5/2 (6/3), Q4 6/1 (6/3), Q5 5/1 (6/2), Q6 5/3 (6/3). Total 41 paper and 13 web, inside the 48/24 ceiling.
+- F1 FAIL: Q1 has 6 searches, but none covers evaluation under a procedure, and option generation has only search 5, which is worded against. By raw count every question has at least 2 searches.
+- F2 FAIL: Q2 has no agent-side search for evidence against (Q2-6 covers humans only). Q3a has none worded to find "pilots, PRESS or preregistration changed little".
+- F3 PASS. Q1 has no doctrine source, and none exists.
+- F4 PASS, but a hit is only "a study that..."; no task says what a miss looks like.
+- F5 PASS with flaws (see 3 and 8).
+- F6 PASS.
+- F7 FAIL. The plan states no date rule and no cases where older sources are allowed. The tasks use 2024-01 and 2024-06, while the brief prefers 2025–26, and web searches have no recency rule.
+- F8 PASS.
+- F9 PASS, weakly (see 4).
+
+**Must change before searching**
+1. Q2, Q3a: add one search each for evidence against.
+   - Q2: "LLM agent procedure adherence high / trajectory monitors miss deviations".
+   - Q3a: "search strategy peer review no effect on recall; pilot studies unnecessary".
+2. Q1: replace search 5's narrow wording with one search on explicit rubrics or criteria under evaluation and one on options generated under a procedure. Keep the diversity search as the against search.
+3. Common.md, order of work and stop rule: "stop earlier when two searches in a row add nothing" can end the run before the openings are done. Say the stop rule applies only to own searches.
+4. Add a code gate before sheets are accepted.
+   - Every opening query must appear verbatim in the stored call log, with the right k, from and limit.
+   - Every search in the log must be on the sheet.
+   - The "Searches run" section must also list reads, because only searches are listed now and the read limits cannot be checked.
+5. Statements are compound, so almost any find counts as "for": Q1, Q2, Q3a, Q3b, Q3c, Q4, Q5, Q6. Split each into at most two parts. Require a "for/against/mixed" rating per part. Require a design note ("compared with/without? n?") and say doctrine documents are `origin`, never "for".
+6. Q4: no search tests the hybrid (fixed floor plus adaptation). Add "human-written template with model adaptation vs fully generated". Q4-7 ("agent skills") will return vendor pages, which the plan's declared gaps exclude; reword it to "reports of practice, not vendor documentation".
+7. Q6: add a search on edge crossings and graph-drawing aesthetics, and one on colour use. Both are in the question, and neither has a search. Q6-6 clutter measures are for natural images; mark the transfer to diagrams as unproven.
+8. Budget: see Part 4 below.
+9. State the date rule at plan level (F7).
+
+**Should consider**
+1. Over-narrow or stuffed searches: Q2-1 (four terms); Q3a-1 and Q3a-7 (both PRESS, duplicated); Q3b-1 (lists the doctrine criteria); Q3b-2 (three ideas); Q3c-2, Q3c-5 and Q3c-6 (stuffed); Q3c-3 ("who validates the validators" names a paper); Q4-1; Q5-3 ("context collapse, brevity bias" names a paper); Q6-1, Q6-2 and Q6-8 (name notations).
+2. Leading against: Q1-4, Q1-5, Q2-6, Q3b-2, Q4-4, Q4-6, Q5-5.
+3. Leading for: Q2-4.
+4. Uncovered parts of the brief:
+   - Q2: cost of each detection method; audit or supervision in human organisations.
+   - Q3a: breaking a frame into options, and Cochrane/PRISMA-S as the origin for search planning.
+   - Q3c: handling of close calls.
+   - Q5: pruning in human procedures.
+   - Q6: how to test diagram comprehension (the instrument).
+5. Q3b's paper limit of 5 is odd. Make it 6.
+
+**Room to be lazy** (one addition closes each)
+- Reading only supporting sources: require that at least one read is the best against source, or the sheet names the searches that found none, per bullet of "evidence against".
+- Numbers taken from abstracts: a code check that every number in "reports" appears in the stored text.
+- Honest "useful hits" counts: define the term, and have code compute it from stored hits.
+- Second-round trigger "a point that a decision needs" is undefined. Add a table from decisions A–F to the points each needs.
+
+**Limits**
+- No room for own narrowing searches: Q2 and Q4 (paper limit 6, openings 6) and Q6 (web limit 3, openings 3). Paper searches were free, so raise the paper limit to 8 for Q2 and Q4. Give Q6 one more web search or turn Q6-3 into a paper search. Keep the lists.
+- Only Q1, Q3a, Q3c and Q5 keep 1 paper slot; Q3b keeps 1.
+- Budget: the ceiling is 24×2 + 32×1 = 80 credits; the expected two thirds is about 53. That is in line with the 55 loop but 2.7 times the 20 loop. The brief's limit "roughly the spend of the earlier loops" is therefore met only at the top of the range.
+- Set a credit ceiling of about 60 and cap each collector at about 8 credits.
+- Common.md allows PDF reads of up to 20 pages. If Firecrawl bills PDFs per page, one read could cost up to 20 credits and "1 per page read" is wrong. Check this in the loop 1 and 2 logs, or set maxPages to 8.
+
+**Missing from the floor**
+- A map from each search to a decision (A–F) and to the statement part it tests.
+- Neutral wording: for each statement, one neutral, one for and one against search.
+- Operational definitions of "for", "against" and "mixed".
+- A pilot: run the first search of each task and check noise before the rest, which is the plan's own "check before the work spreads" principle.
+- A compliance check that the collectors followed the plan.
+- A credit ceiling, not counts only.
+- A stop rule tied to decisions, not counts.
+- Reporting the tool, filters and date of each search.

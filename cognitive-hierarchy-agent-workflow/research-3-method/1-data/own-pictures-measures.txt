@@ -1,0 +1,166 @@
+# Measures of our own two pictures (fixed code, 1796 px wide)
+
+== loop1: 1796 x 1506 css px (2.70 million px)
+   words 601 | text blocks 121 | words per 100x100 px 2.22
+   type sizes used 11 (11, 12, 12.5, 13, 13.5, 14, 14.5, 16, 17, 18, 31) | smallest 11 px | words under 12 px: 33 (5%) | under 11 px: 0
+   drawn shapes 150 (path 19, polygon 11, line 76, circle 43, rect 1) | boxes in HTML 32 | lines with arrowheads 17 | dashed shapes 6
+   distinct colours 24 (colour families 3, greys 21)
+== loop2: 1796 x 2651 css px (4.76 million px)
+   words 1960 | text blocks 349 | words per 100x100 px 4.12
+   type sizes used 14 (10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 16, 17, 18, 31) | smallest 10.5 px | words under 12 px: 99 (5%) | under 11 px: 39
+   drawn shapes 255 (path 23, polygon 43, line 87, circle 89, rect 13) | boxes in HTML 112 | lines with arrowheads 20 | dashed shapes 10
+   distinct colours 30 (colour families 4, greys 23)
+== loop1: 1796 x 1506 | tinted or inked pixels 7.3% | dark ink 3.4% | edge pixels 8.6%
+== loop2: 1796 x 2651 | tinted or inked pixels 10.0% | dark ink 4.7% | edge pixels 11.8%
+
+# Parts of the loop 2 picture: top, height, words
+    0  2651px    13w  svg#draw                           questions data information knowledge options test data infor
+   26    37px    12w  div.abs.title                      Each diamond is one trip down and back up the cognitive hier
+   73    22px    30w  div.abs.subtitle                   A proposed agent workflow that runs the US Army’s cognitive 
+  103    22px    39w  div.abs.layerline                  Context layer, in purple. A window is everything an agent is
+  282    17px     1w  div.abs.lbl                        pinned
+  285    17px     1w  div.abs.lbl                        pinned
+  282    17px     1w  div.abs.lbl                        pinned
+  140    34px     8w  div.abs.dtitle                     FIRST DIAMOND: THE PROBLEM designing the right thing
+  140    34px     8w  div.abs.dtitle                     SECOND DIAMOND: THE SOLUTION designing the thing right
+  222    90px    27w  div.abs.note                       Width shows how many pieces are in play. A question opens th
+  385    36px    12w  div.abs.axis                       Phases of the Double Diamond → Levels of the cognitive hiera
+  382    38px     4w  div.abs.colhead                    DIRECT before the diamonds
+  427    49px     6w  div.abs.ln                         Chance: A person’s words, written once.
+  382    38px     6w  div.abs.colhead                    1 DISCOVER diverge: down the hierarchy
+  427    49px    14w  div.abs.ln                         Chance: Variety is designed in: different briefs, sources an
+  382    38px     5w  div.abs.colhead                    2 DEFINE converge: back up
+  427    49px    11w  div.abs.ln                         Chance: Fixed code repeats exactly. Close judgments are repe
+  382    38px     5w  div.abs.colhead                    3 DEVELOP diverge: down again
+  427    49px    13w  div.abs.ln                         Chance: Variety is designed in: different briefs and models.
+  382    38px     5w  div.abs.colhead                    4 DELIVER converge: back up
+  427    49px    14w  div.abs.ln                         Chance: Fixed code repeats exactly. Close calls are repeated
+  382    38px     6w  div.abs.colhead                    ACT AND ASSESS after the diamonds
+  427    49px    12w  div.abs.ln                         Chance: One run is one draw. A restart is a new draw.
+  536   149px    23w  div.abs.rowhead                    UNDERSTANDING Knowledge with judgment applied. Accepted when
+  816   149px    29w  div.abs.rowhead                    KNOWLEDGE Information, analysed and evaluated. Accepted when
+ 1096   112px    20w  div.abs.rowhead                    INFORMATION Data, organised and processed. Accepted when eve
+ 1376   112px    19w  div.abs.rowhead                    DATA Unprocessed observations. Accepted when every item carr
+  774    16px     3w  div.abs.bnd                        ↑ JUDGMENT APPLIED
+  774    16px     7w  div.abs.ln.one                     knowledge gate, run by a separate agent
+ 1054    16px     2w  div.abs.bnd                        ↑ ANALYSED
+ 1054    16px     6w  div.abs.ln.one                     information gate, run by fixed code
+ 1334    16px     2w  div.abs.bnd                        ↑ PROCESSED
+ 1334    16px    14w  div.abs.ln.one                     data gate, the first: fixed code checks each item against it
+  530   224px    30w  div.abs.card.person                PERSON Set direction Purpose, end state, limits. A few quest
+  810   224px    33w  div.abs.card.agents                LEAD AGENT Plan the search Turn each question into tasks: ob
+ 1370   224px    37w  div.abs.card.agents                COLLECTOR AGENTS Collect Many agents in parallel, wide first
+ 1090   224px    27w  div.abs.card.code                  CODE AND TOOLS Process Filter, de-duplicate, structure, and 
+  810   224px    37w  div.abs.card.agents                ANALYST + VERIFIER Analyse and verify Fuse findings into cla
+  530   224px    32w  div.abs.card.person                PERSON Frame the problem Agents set out rival readings. The 
+  810   224px    32w  div.abs.card.agents                GENERATOR AGENTS Generate options Several distinct approache
+ 1370   224px    39w  div.abs.card.agents                BUILDER AGENTS Build and test Prototype, simulate or trial e
+ 1090   224px    28w  div.abs.card.code                  CODE AND TOOLS Process results Put the results for every opt
+  810   224px    33w  div.abs.card.agents                EVALUATOR AGENTS Evaluate Compare options against the criter
+  530   224px    29w  div.abs.card.person                PERSON Decide Choose or blend, accept the risk, and own the 
+  530   224px    39w  div.abs.card.agents                AGENTS Execute Deliver in small steps. Test each one end to 
+  810   224px    34w  div.abs.card.person                PERSON, WITH AGENTS Assess Measure results against the end s
+  818    99px    30w  div.abs.read                       How to read it Follow the solid line. It starts with a perso
+ 1098   214px    55w  div.abs.readl                      How to read the purple layer The slip on a card says what th
+ 1124    51px     5w  div.abs.lbl.r                      gap or contradiction: ask again
+ 1132    34px     4w  div.abs.lbl.r                      open question: test again
+  553    17px     4w  div.abs.lbl.c                      no option fits: reframe
+ 1150    51px     9w  div.abs.lbl                        results return as new data, to the raw log
+  491    17px    19w  div.abs.lbl                        Fast path, from Set direction straight to Decide, for famili
+ 1622    78px    13w  div.abs.blocklabel                 THE RECORD Three stores outside every window. Agents hand on
+ 1622    20px     1w  div.abs.phase                      DIRECT
+ 1622    20px     2w  div.abs.phase                      1 DISCOVER
+ 1622    20px     2w  div.abs.phase                      2 DEFINE
+ 1622    20px     2w  div.abs.phase                      3 DEVELOP
+ 1622    20px     2w  div.abs.phase                      4 DELIVER
+ 1622    20px     3w  div.abs.phase                      ACT AND ASSESS
+ 1714    48px    14w  div.abs.tracklabel                 PINNED BRIEF a person’s words: short, word for word; only th
+ 1774    48px    13w  div.abs.tracklabel                 CHECKED ENTRIES typed, with sources, date and model; entered
+ 1834    48px    13w  div.abs.tracklabel                 RAW LOG findings, tasks, options and paths, as found; added 
+ 1650    40px     2w  div.abs.fhead.ctr                  1Set direction
+ 1650    40px     3w  div.abs.fhead.ctr                  2Plan the search
+ 1650    40px     1w  div.abs.fhead.ctr                  3Collect
+ 1650    40px     1w  div.abs.fhead.ctr                  4Process
+ 1813    14px     2w  div.abs.gatename                   information gate
+ 1873    14px     2w  div.abs.gatename                   data gate
+ 1650    40px     3w  div.abs.fhead.ctr                  5Analyse and verify
+ 1813    14px     2w  div.abs.gatename                   knowledge gate
+ 1650    40px     3w  div.abs.fhead.ctr                  6Frame the problem
+ 1753    14px     3w  div.abs.gatename                   the person’s gate
+ 1650    40px     2w  div.abs.fhead.ctr                  7Generate options
+ 1650    40px     3w  div.abs.fhead.ctr                  8Build and test
+ 1650    40px     2w  div.abs.fhead.ctr                  9Process results
+ 1813    14px     2w  div.abs.gatename                   information gate
+ 1873    14px     2w  div.abs.gatename                   data gate
+ 1650    40px     1w  div.abs.fhead.ctr                  10Evaluate
+ 1813    14px     2w  div.abs.gatename                   knowledge gate
+ 1650    40px     1w  div.abs.fhead.ctr                  11Decide
+ 1753    14px     3w  div.abs.gatename                   the person’s gate
+ 1650    40px     1w  div.abs.fhead.ctr                  12Execute
+ 1650    40px     1w  div.abs.fhead.ctr                  13Assess
+ 1901    17px     5w  div.abs.lbl.c                      ask again (5 → 3)
+ 1901    17px     5w  div.abs.lbl.c                      test again (10 → 8)
+ 1925    17px     7w  div.abs.lbl.c                      no option fits: reframe (11 → 6)
+ 1949    17px     6w  div.abs.lbl.c                      frame broken: reframe (13 → 6)
+ 1896    33px    11w  div.abs.tracklabel                 LOOP BACK ○ a fresh start, with the gap written down
+ 1873    14px     5w  div.abs.gatename                   results arrive as new data
+ 1978    32px     5w  div.abs.tracklabel                 BETWEEN RUNS the check set
+ 1980    16px    34w  div.abs.ln                         The three stores carry over to the next run. A check set, ta
+ 2028    33px    94w  div.abs.ln                         Marks. The numbers match the cards. A dashed number is fixed
+ 2087    16px    13w  div.abs.rgtitle                    WHAT GOES WRONG, WHAT GUARDS AGAINST IT, AND WHEN IT STILL G
+ 2086    16px    19w  div.abs.rgnote                     The problems are well documented in 2025 and 2026 studies. T
+ 2115   182px    56w  div.abs.rg                         CONTEXT · DRIFT every agent step ○ thin support A window tha
+ 2115   182px    57w  div.abs.rg                         CONTEXT every hand-off Summaries lose standing rules they we
+ 2115   182px    64w  div.abs.rg                         CONTEXT · CHANCE every gate ○ thin support An early error tr
+ 2115   182px    51w  div.abs.rg                         CONTEXT every task and loop ○ thin support Agents guess or a
+ 2309   182px    68w  div.abs.rg                         DRIFT · CHANCE Execute ○ thin support: the restart In a long
+ 2309   182px    52w  div.abs.rg                         DRIFT between runs Models, prompts and notes change between 
+ 2309   182px    63w  div.abs.rg                         CHANCE every agent step The same agent on the same input can
+ 2309   182px    52w  div.abs.rg                         CHANCE diverging and converging phases The same model with t
+ 2513    26px    24w  div.abs.legend                     Person Reasoning agents Code and tools gate: output checked 
+ 2541    20px    44w  div.abs.legend                     Context layer slip on a card: its window, its output, its gu
+ 2575    54px   128w  div.abs.foot                       A proposal synthesised from US Army ADP 6-0 (2026), USMC MCD
+
+# Parts of the loop 1 picture
+    0  1506px    13w  svg#draw                           questions data information knowledge options test data infor
+   26    37px    12w  div.abs.title                      Each diamond is one trip down and back up the cognitive hier
+   73    22px    30w  div.abs.subtitle                   A proposed agent workflow that runs the US Army’s cognitive 
+  110    34px     8w  div.abs.dtitle                     FIRST DIAMOND: THE PROBLEM designing the right thing
+  110    34px     8w  div.abs.dtitle                     SECOND DIAMOND: THE SOLUTION designing the thing right
+  192    90px    27w  div.abs.note                       Width shows how many pieces are in play. A question opens th
+  355    36px    12w  div.abs.axis                       Phases of the Double Diamond → Levels of the cognitive hiera
+  352    38px     4w  div.abs.colhead                    DIRECT before the diamonds
+  352    38px     6w  div.abs.colhead                    1 DISCOVER diverge: down the hierarchy
+  352    38px     5w  div.abs.colhead                    2 DEFINE converge: back up
+  352    38px     5w  div.abs.colhead                    3 DEVELOP diverge: down again
+  352    38px     5w  div.abs.colhead                    4 DELIVER converge: back up
+  352    38px     6w  div.abs.colhead                    ACT AND ASSESS after the diamonds
+  450   123px    17w  div.abs.rowhead                    UNDERSTANDING Knowledge with judgment applied. Accepted when
+  682   123px    23w  div.abs.rowhead                    KNOWLEDGE Information, analysed and evaluated. Accepted when
+  914    86px    14w  div.abs.rowhead                    INFORMATION Data, organised and processed. Accepted when eve
+ 1146    86px    12w  div.abs.rowhead                    DATA Unprocessed observations. Accepted when every item carr
+  640    16px     3w  div.abs.bnd                        ↑ JUDGMENT APPLIED
+  872    16px     2w  div.abs.bnd                        ↑ ANALYSED
+ 1104    16px     2w  div.abs.bnd                        ↑ PROCESSED
+  444   176px    18w  div.abs.card.person                PERSON Set direction Purpose, end state, limits. A few quest
+  676   176px    18w  div.abs.card.agents                LEAD AGENT Plan the search Turn each question into tasks: ob
+ 1140   176px    18w  div.abs.card.agents                COLLECTOR AGENTS Collect Many agents in parallel, wide first
+  908   176px    16w  div.abs.card.code                  CODE AND TOOLS Process Filter, de-duplicate, structure, and 
+  676   176px    20w  div.abs.card.agents                ANALYST + VERIFIER Analyse and verify Fuse findings into cla
+  444   176px    18w  div.abs.card.person                PERSON Frame the problem Agents set out rival readings. The 
+  676   176px    15w  div.abs.card.agents                GENERATOR AGENTS Generate options Several distinct approache
+ 1140   176px    19w  div.abs.card.agents                BUILDER AGENTS Build and test Prototype, simulate or trial e
+  908   176px    17w  div.abs.card.code                  CODE AND TOOLS Process results Put the results for every opt
+  676   176px    17w  div.abs.card.agents                EVALUATOR AGENTS Evaluate Compare options against the criter
+  444   176px    16w  div.abs.card.person                PERSON Decide Choose or blend, accept the risk, and own the 
+  444   176px    18w  div.abs.card.agents                AGENTS Execute Deliver in small steps. Test each one end to 
+  676   176px    18w  div.abs.card.person                PERSON, WITH AGENTS Assess Measure results against the end s
+  684    99px    30w  div.abs.read                       How to read it Follow the solid line. It starts with a perso
+  942    51px     5w  div.abs.lbl.r                      gap or contradiction: ask again
+  950    34px     4w  div.abs.lbl.r                      open question: test again
+  467    17px     4w  div.abs.lbl.c                      no option fits: reframe
+  968    34px     5w  div.abs.lbl                        results return as new data
+  405    17px    13w  div.abs.lbl                        Fast path for familiar, urgent or low-stakes work: decide no
+ 1344    46px    20w  div.abs.record                     SHARED RECORD Every item keeps its level, its sources and it
+ 1414    16px    20w  div.abs.legend                     Person Reasoning agents Code and tools output checked agains
+ 1448    36px    58w  div.abs.foot                       A proposal synthesised from US Army ADP 6-0 (2026), USMC MCD

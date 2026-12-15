@@ -1,0 +1,288 @@
+{
+ "step": "8 Build and test: the test plan, on a fixed form",
+ "written_by": "lead agent",
+ "criteria_version_in_force": "C-3 (C-2 with one counting rule corrected: the statement on who runs the two lower gates is two statements, one per gate). See criteria-C3.md.",
+ "written_when": "after the three option specs existed, before any prototype was built, measured or shown to a reader",
+ "measures": {
+  "S1 first view (weight 3)": "The picture reduced to fit a screen of 1600 by 1000 (scripts/first_view.py). Two readers answer group V of questions-first.json (38 points). Score: ten times the share of points hit, both readers together.",
+  "S2 size (weight 2)": "Words on the picture by scripts/measure_picture.js. 10 at 601 words or fewer, 0 at 1,960 or more, straight line between.",
+  "S3 arrangement (weight 2)": "scripts/arrangement.js. 10, minus 1 per crossing of two arrowed lines (at most 4 off), minus 1 per statement from the fixed list (35 statements; labels such as step names and loop names are not on it) that sits in two or more text blocks (at most 3 off; a fact counts once however often it repeats; legend blocks count), minus 1.5 per place beyond the first that holds a step's method answers (name, three parts, who checks, against what, when; a place is one container: a card with its panel, a table row, a table header, a lane cell, a lane title, a strip or a note; the largest number over the four steps; at most 3 off). The picture without a method layer gets no place term.",
+  "S4 first impression (weight 2)": "Two models (opus, sonnet), who built nothing. One picture per evaluator session, so that no picture anchors another: twelve sessions for six pictures. Each sees the picture at first-view size under a code name and scores two things from 0 to 10: how clear the order of reading is, and whether anything looks crowded. A model's S4 for a picture is the mean of its two scores; S4 is the mean of the two models. A gap of more than 3 points between the models is reported as a disagreement.",
+  "M1 method answers (must pass)": "Two readers at full size answer group M of questions-full.json: for steps 2, 7, 8 and 10, which procedure applies, what it requires at the least, how a skipped part is noticed (28 points a reader).",
+  "M2 keep-list (must pass)": "Two readers at full size answer group K of questions-full.json: diamonds, judgment points, gates and who runs them, stores (18 points a reader). Loops, fast path, fresh window and the results of Execute are group L: recorded, not part of M2, because the frame's keep-list does not name them.",
+  "recorded, not scored": "Group W (the method layer at first view), group N (scope and source of the layer), the readers' reports (F), the layer's words and the picture's kinds of mark against the budget, the height against 1,714 px.",
+  "guessing floor": "Two sessions (opus, sonnet) get the questions and no picture and are told to answer from general knowledge and from the wording. A point that either of them earns is removed from the scoring of every sheet. S1, M1 and M2 use the scores after removal; the raw scores are reported beside them."
+ },
+ "analysis": {
+  "scoring": "scripts/score3.py, fixed code, on the answer sheets as written. Points per group, per sheet and per picture.",
+  "total": "3*S1 + 2*S2 + 2*S3 + 2*S4, at most 90. An option that fails M1 or M2 is out whatever its total.",
+  "baseline": "The loop 2 picture, measured with the same instrument on S1 to S4 and M2. Its readers are the try-out's readers of loop 2.",
+  "order": "Try-out first. Its results are read before any reader sees a prototype. Then the three prototypes. Then the evaluators.",
+  "key changes": "Keys were widened after the plan check and before any reader ran. They are frozen when the try-out starts. After that, missed points are sent without the picture's name to a separate agent that holds the content pack and decides for each whether the answer states the fact; only those it accepts are counted, and each is logged with the answer text.",
+  "sensitivity": "S3 is reported three ways: as fixed in the frame (each repeated statement costs 1, each extra place 1.5); with every repeat counted; and with a rule that is stated once for all steps not counted as a place. If the ranking of the options changes between them, the result is treated as a close call and reported as depending on that choice. The count of repeated statements is also given with legend blocks left out. A fourth reading is given beside them: the list as it stood in C-2, with one pattern for both lower gates.",
+  "what the scores cannot show": "The readers are language models. S1 shows whether the structure can be made out at that size, not a person's effort. S4 is two models' impression.",
+  "known limits of the known cases": "loop1worse has the same words and no method layer, so S3 can only show crossings there. loop1less is read by one model (sonnet) and compared with the same model's reading of loop1. Found while building, before any reader ran: the code finds no crossing in loop1worse either, so S3 is the same for loop1 and loop1worse. By the rule below this is reported as a limit of S3: it counts repeats, places and crossings, and does not see alignment or detours."
+ },
+ "thresholds": {
+  "M1": "90% of the points or more, both readers together, after removal of guessable points.",
+  "M2": "90% of the points or more, both readers together, after removal of guessable points.",
+  "close call": "If the two best totals are within 5% of the maximum in force, the first-view test is repeated with one more reader per option (model haiku). The third reader's points are added to the other two for S1: the share of points over three readers.",
+  "budget": "Whole picture at most 1,000 words and ten kinds of mark; method layer at most 160 words and two new kinds of mark (purple counts as one kind for everything that marks the layer); height at most 1,714 px."
+ },
+ "readers": [
+  "opus",
+  "sonnet"
+ ],
+ "pictures": [
+  "loop1",
+  "loop2",
+  "loop1worse",
+  "loop1less",
+  "nopicture",
+  "G1",
+  "G2",
+  "G3"
+ ],
+ "runs": [
+  {
+   "phase": "tryout",
+   "picture": "loop1",
+   "reader": "opus"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop1",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop2",
+   "reader": "opus"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop2",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop1worse",
+   "reader": "opus"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop1worse",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "tryout",
+   "picture": "loop1less",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "tryout",
+   "picture": "nopicture",
+   "reader": "opus"
+  },
+  {
+   "phase": "tryout",
+   "picture": "nopicture",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "test",
+   "picture": "G1",
+   "reader": "opus"
+  },
+  {
+   "phase": "test",
+   "picture": "G1",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "test",
+   "picture": "G2",
+   "reader": "opus"
+  },
+  {
+   "phase": "test",
+   "picture": "G2",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "test",
+   "picture": "G3",
+   "reader": "opus"
+  },
+  {
+   "phase": "test",
+   "picture": "G3",
+   "reader": "sonnet"
+  },
+  {
+   "phase": "final",
+   "picture": "final",
+   "reader": "opus"
+  },
+  {
+   "phase": "final",
+   "picture": "final",
+   "reader": "sonnet"
+  }
+ ],
+ "room_setup": "One room (folder) per reader with a neutral name. It holds first-view.png and task-first-view.md, and for the second part task-full.md and full-width bands at full size. The reader writes answers-first-view.md before opening task-full.md or any band; the order is checked from the trace by scripts/floor_check.py test-post. Readers of loop1, loop2 and the two copies get groups V, K and L. Readers of the prototypes get V, W, M, K, L and N. The two no-picture sessions get every group and no image.",
+ "tryout": {
+  "known_cases": [
+   {
+    "case": "loop2 against loop1 on S1: the one pair a person has judged (the loop 2 picture is 'starting to get messy')",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "loop 1's S1 is at least 1.0 above loop 2's and each loop 1 reader is above each loop 2 reader"
+   },
+   {
+    "case": "loop1worse against loop1 on S3 and S4: the same words, arranged worse by an agent that is not the builder and does not know the questions",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "S3 is lower, and the evaluators' mean is at least 1.0 lower"
+   },
+   {
+    "case": "loop1less against loop1 on group K: content removed by the same agent",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "at least 2 points lower"
+   },
+   {
+    "case": "loop2 against loop1 on S4",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "the evaluators' mean for loop 2 is at least 1.0 below their mean for loop 1"
+   },
+   {
+    "case": "nopicture on every group: the same questions with no picture, answered from general knowledge",
+    "expected": "scores lower",
+    "counts_as_told_apart_when": "it stays under 25% on groups M and K; whatever it earns is removed from every score"
+   }
+  ],
+  "if_the_instrument_cannot_tell_them_apart": "S1 cannot tell loop 1 from loop 2: S1 is dropped and the total is out of 60 (rule of the frame). S4 cannot tell loop 1 from loop 2: S4 is dropped and the maximum falls by 20 (rule added in C-2). loop1worse is not scored lower: reported as a limit of S3 or S4, which then show size and crowding and not arrangement. loop1less is not scored lower: the K questions do not reach what was removed; reported, M2 kept. nopicture reaches 25% or more on M or K: the guessed points are removed as planned, and if fewer than half of a group's points remain, that group's questions are rewritten as a new version before any prototype is read."
+ },
+ "evaluation": {
+  "sessions": [
+   {
+    "id": "E-opus-1",
+    "model": "opus"
+   },
+   {
+    "id": "E-opus-2",
+    "model": "opus"
+   },
+   {
+    "id": "E-opus-3",
+    "model": "opus"
+   },
+   {
+    "id": "E-opus-4",
+    "model": "opus"
+   },
+   {
+    "id": "E-opus-5",
+    "model": "opus"
+   },
+   {
+    "id": "E-opus-6",
+    "model": "opus"
+   },
+   {
+    "id": "E-sonnet-1",
+    "model": "sonnet"
+   },
+   {
+    "id": "E-sonnet-2",
+    "model": "sonnet"
+   },
+   {
+    "id": "E-sonnet-3",
+    "model": "sonnet"
+   },
+   {
+    "id": "E-sonnet-4",
+    "model": "sonnet"
+   },
+   {
+    "id": "E-sonnet-5",
+    "model": "sonnet"
+   },
+   {
+    "id": "E-sonnet-6",
+    "model": "sonnet"
+   }
+  ],
+  "pictures_in_the_packet": [
+   "G1",
+   "G2",
+   "G3",
+   "loop2",
+   "loop1",
+   "loop1worse"
+  ],
+  "code_names": "P1 to P6, assigned by a shuffle with seed 314. One picture per session.",
+  "judged_criteria": [
+   "order",
+   "crowding"
+  ],
+  "anchors": {
+   "order": "10: at once clear where to start and where to go next. 5: an order can be found after some looking. 0: no order can be made out.",
+   "crowding": "10: nothing is crowded, every part has room. 5: some parts are crowded. 0: most of the picture is crowded."
+  },
+  "alone": "Each session opens one picture and nothing else; checked from the trace."
+ },
+ "arrangement": {
+  "fact_patterns": {
+   "hand-ons": [
+    "direction brief",
+    "tasks for collectors",
+    "raw findings",
+    "evidence table",
+    "graded claims",
+    "problem frame \\+ criteria|problem frame and criteria",
+    "options to test",
+    "test results",
+    "comparison table",
+    "ranked options",
+    "task brief",
+    "delivered work",
+    "measured results"
+   ],
+   "who runs a gate": [
+    "knowledge gate[^.|]{0,50}agent",
+    "data gate[^.|]{0,50}code",
+    "information gate[^.|]{0,50}code"
+   ],
+   "stores": [
+    "pinned brief[^.|]{0,60}person",
+    "checked entries[^.|]{0,60}gate",
+    "raw log[^.|]{0,40}as found"
+   ],
+   "window": [
+    "fresh window"
+   ],
+   "method rule": [
+    "(against|checks) the trace",
+    "on a form",
+    "loop of (its|their) own|own loop"
+   ],
+   "floor parts": [
+    "every question has a task",
+    "when to stop",
+    "one task (first|before)",
+    "spread on purpose",
+    "no refining",
+    "screened",
+    "fixed before results",
+    "known case",
+    "compared with the plan",
+    "versioned",
+    "no names",
+    "alone first"
+   ]
+  }
+ },
+ "departures": "Listed in test-record.md after the run, from the traces, by scripts/floor_check.py test-post.",
+ "plan_check": "A separate agent checked this plan and the question files and reported 16 faults (plan-check.md). What was taken and what was not is in plan-check-response.md. All changes were made before any reader, guesser or evaluator ran.",
+ "changes_before_the_tryout": "Made after the prototypes were built and before any reader, guesser or evaluator ran. (1) Criteria version C-3, see criteria-C3.md. (2) Five questions of group K reworded because their wording gave away the answers to K4 and K8 (questions-full.v2-before-leak-fix.json holds the earlier wording). (3) Group L is given to every reader who gets group K. (4) The room set-up no longer names a hidden-layer reader, which the plan check had already replaced by the no-picture sessions."
+}

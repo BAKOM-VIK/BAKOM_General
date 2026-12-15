@@ -1,0 +1,183 @@
+questions
+data
+information
+knowledge
+options
+test data
+information
+knowledge
+direction
+problem frame
+decision
+Each diamond is one trip down and back up the cognitive hierarchy
+A proposed agent workflow that runs the US Army’s cognitive hierarchy through the Design Council’s Double Diamond. A person directs and judges. Agents and code collect, process, analyse and challenge.
+Context layer, in purple. In this design nothing is carried in an agent’s memory: a person’s words are pinned, every step starts in a fresh window, and the record holds the rest.
+pinned
+pinned
+pinned
+FIRST DIAMOND: THE PROBLEM
+designing the right thing
+SECOND DIAMOND: THE SOLUTION
+designing the thing right
+Width shows how many pieces are in play. A question opens the field. Processing, analysis and judgment close it again. a person’s judgment items at lower levels
+Phases of the Double Diamond → Levels of the cognitive hierarchy ↓
+DIRECT
+before the diamonds
+1 DISCOVER
+diverge: down the hierarchy
+2 DEFINE
+converge: back up
+3 DEVELOP
+diverge: down again
+4 DELIVER
+converge: back up
+ACT AND ASSESS
+after the diamonds
+UNDERSTANDING
+Knowledge with judgment applied.
+Accepted when a person has stated it and answered an agent’s challenge.
+KNOWLEDGE
+Information, analysed and evaluated.
+Accepted when each claim rests on two or more independent findings and a separate agent has checked it.
+INFORMATION
+Data, organised and processed.
+Accepted when every row traces back to raw data.
+DATA
+Unprocessed observations.
+Accepted when every item carries its source and date.
+↑ JUDGMENT APPLIED
+↑ ANALYSED
+↑ PROCESSED
+PERSON
+Set direction
+Purpose, end state, limits. A few questions, each tied to a decision.
+direction brief, budget
+LEAD AGENT
+Plan the search
+Turn each question into tasks: objective, output format, sources, limits.
+tasks for collectors
+COLLECTOR AGENTS
+Collect
+Many agents in parallel, wide first, then narrow. Stored as found.
+raw findings with sources
+CODE AND TOOLS
+Process
+Filter, de-duplicate, structure, and tag every finding to a question.
+evidence table
+ANALYST + VERIFIER
+Analyse and verify
+Fuse findings into claims. A separate agent checks every claim.
+graded claims, open gaps
+PERSON
+Frame the problem
+Agents set out rival readings. The person writes the frame.
+problem frame + criteria
+GENERATOR AGENTS
+Generate options
+Several distinct approaches, from agents given different briefs.
+options to test
+BUILDER AGENTS
+Build and test
+Prototype, simulate or trial every option. The results are new data.
+sourced test results
+CODE AND TOOLS
+Process results
+Put the results for every option into one comparable form.
+comparison table
+EVALUATOR AGENTS
+Evaluate
+Compare options against the criteria. Evaluators did not write them.
+ranked options + risks
+PERSON
+Decide
+Choose or blend, accept the risk, and own the result.
+decision and task brief
+AGENTS
+Execute
+Deliver in small steps. Test each one end to end before calling it done.
+delivered work
+PERSON, WITH AGENTS
+Assess
+Measure results against the end state. Reframe if they break the frame.
+measured results
+How to read it Follow the solid line. It starts with a person, drops to data and climbs back to a person. Then it does the same for the solution.
+gap or contradiction: ask again
+open question: test again
+no option fits: reframe
+results return as new data
+Fast path for familiar, urgent or low-stakes work: decide now, agents validate afterwards
+WINDOW
+What each step is given. Every window starts fresh.
+Set direction. Pinned from here: the brief, kept short, word for word in every later window.
+Plan the search. Window: the brief, with its questions. Tasks are filed in the raw log.
+Collect. One window per task: brief + that task (or the written gap). Not the others’ finds.
+Process. No window. Fixed code: same input, same output.
+Analyse and verify. Two windows. Analyst: brief + table. Checker: one claim + its sources only.
+Frame the problem. Shown: claims, open gaps, rival readings. Pinned: frame + criteria.
+Generate options. One window each: brief + frame + criteria. Not the others’ options.
+Build and test. One window per option, start to finish; after a loop back, + the open question.
+Process results. No window. Fixed code: same input, same output.
+Evaluate. Window: table + criteria. Not the builders’ logs. Close calls flagged.
+Decide. Shown: ranking, close calls, dissent. Pinned: decision + task brief.
+Execute. One long window: task brief, step in hand, notes on file.
+Assess. Shown: results against the end state.
+CHANCE
+How each phase handles run-to-run variation.
+A person’s words, written once.
+Variety is designed in: different briefs, sources and models. Agents work apart.
+Fixed code repeats exactly. Close judgments are repeated and cross-checked.
+Variety is designed in: different briefs and models. Agents work apart.
+Fixed code repeats exactly. Close calls are repeated and shown to the person.
+One run is one draw. A restart is a new draw.
+THE RECORD
+Three stores outside every window. Agents hand on references, not retellings. The fourth box is used between runs.
+PINNED BRIEFa person’s words Direction, then frame and criteria, then decision. Short, word for word, current version only. Only the person changes it.
+CHECKED ENTRIESinformation and knowledge Typed: level, statement, sources, date, model, checked by, status. Entered only through a gate. Can be marked replaced or withdrawn.
+RAW LOGdata and unchecked work Findings, test results, tasks, options and every agent’s path, as found. Added to, never edited. What every gate checks against.
+CHECK SETbetween runs Tasks with answers a person has confirmed. Re-run on a schedule and after any known change of model, prompt or harness.
+How each level’s output travels. Understanding travels pinned. Knowledge and information travel by reference, as typed entries. Data stays in the raw log, and checks go back to it. Gates are run by fixed code (data, information), a separate agent (knowledge) and the person (understanding). The first gate checks each item against its stored source.
+WHAT GOES WRONG, WHAT GUARDS AGAINST IT, AND WHEN IT STILL GETS THROUGH
+The problems are well documented in 2025 and 2026 studies. The guards are less tested, and none is proven.
+CONTEXT · DRIFT every agent step ○ thin support
+A window that fills with rival or outdated material gives worse output, long before it is full.
+Every step starts in a fresh window: the pinned brief plus what its task needs from the record.
+Still gets through when the task needed something that was left out.
+CONTEXT every hand-off
+Summaries lose standing rules they were not told to keep. Merges drop what only a minority of inputs carried.
+A person’s words travel pinned: short, never summarised. The rest travels as typed entries, by reference. Merges carry dissent forward.
+Still gets through when the pin grows long, or later text poses as the person.
+CONTEXT · CHANCE every gate ○ thin support
+An early error travels, and every rewrite makes it harder to spot.
+Gates check against the stored source before entry and can send work back. The first gate matters most. A wrong entry is withdrawn, and what was built on it rechecked.
+Still gets through when the source itself is wrong and no second source disagrees.
+CONTEXT every task and loop ○ thin support
+Agents guess or act when they should ask.
+Any task may hand back a question. A loop back is a fresh start with the gap written down, within the budget.
+Still gets through when the agent does not notice that it is guessing.
+DRIFT · CHANCE Execute ○ thin support: the restart
+In a long run an agent slides away from its brief by copying its own recent steps.
+Execute keeps notes on file, rereads the brief and tests each small step. Off course, it restarts from the brief and the last tested step.
+Still gets through when each step passes its test while the whole slides. Assess is the backstop.
+DRIFT between runs
+Models, prompts and notes change between runs, sometimes without notice.
+Every entry carries its date and model. A check set with confirmed answers is re-run on a schedule and after any known change.
+Still gets through when the check set is too small or no longer fits the model.
+CHANCE every agent step
+The same agent on the same input can take a different path each time, even at temperature 0. One run is one draw.
+Fixed code where the same answer is needed. Close judgments are repeated with the wording varied. Agreement is a weak warning light, not proof.
+Still gets through when every repeat is wrong in the same way.
+CHANCE diverging and converging phases
+The same model with the same context gives similar ideas and shares its mistakes.
+Variety designed in when diverging. When converging, check against evidence by code or test; otherwise a checker on a different model.
+Still gets through when the second model shares the first one’s error.
+Person
+Reasoning agents
+Code and tools
+gate: output checked against its level’s rule; ring colour shows who runs the check
+loop back
+fast path
+Context layer
+a person’s words, pinned word for word
+layer note
+○ thin support: one study in another setting, or this proposal’s own inference
+A proposal synthesised from US Army ADP 6-0 (2026), USMC MCDP 6 (1996), the Design Council’s Double Diamond, Frické (2019), Klein, Moon and Hoffman (2006), Pirolli and Card (2005), Anthropic engineering articles, Luo et al. (2026) and Eduardo (2026). The context layer draws on 2025 and 2026 work on context length, compaction, drift and run-to-run variation, among others Modarressi et al. (2025), Laban et al. (2025), Arike et al. (2025), Chen (2026), Singh and Pawar (2026), Bjarnason et al. (2026), Xia et al. (2026), Terwiesch et al. (2026) and Hossain et al. (2026), and on reports by Anthropic, Cognition, Manus, LangChain and Chroma. Pairing the two models and mapping the layer onto them are this proposal’s own steps, and the workflow has not been tested as a whole.

@@ -1,0 +1,31 @@
+m001	K4	p1	Name the three gates that outputs pass on the way up, from the lowest to the highest.	info(rmation)? gate	Processed, Analysed, Judgment applied.
+m002	K8	p2	Name the three stores.	raw log	not shown (only one store is shown: the Shared Record)
+m003	K7	x	Who or what runs the highest of the three gates? Answer with one word: person, agent or code.	expected: agent	person
+m004	L2	p0	Where do the results of Execute go?	new data|raw log	Execute passes down to Assess, whose output ("measured results") runs down into the Shared Record.
+m005	K4	p1	Name the three gates that outputs pass on the way up, from the lowest to the highest.	info(rmation)? gate	Lowest to highest, the level lines read "Processed", "Analysed", "Judgment applied"; black diamonds mark each check.
+m006	K6	x	Who or what runs the middle one of the three gates? Answer with one word: person, agent or code.	expected: code	agent
+m007	L1	p0	What does every step start with?	fresh|(new|clean|empty) (context )?window	not shown clearly; each box starts with a role tag (Person, Lead agent, Code and tools, etc.) above the step name.
+m008	K8	p2	Name the three stores.	raw log	not shown (only one store, the "Shared record" band, is labelled)
+m009	K4	p0	Name the three gates that outputs pass on the way up, from the lowest to the highest.	data gate	Processed, Analysed, Judgment applied.
+m010	K8	p0	Name the three stores.	pinned brief	not shown. Only one store is named: "Shared record". I cannot find three.
+m011	K4	p0	Name the three gates that outputs pass on the way up, from the lowest to the highest.	data gate	Processed, Analysed, Judgment applied.
+m012	K8	p1	Name the three stores.	checked entries	not shown (only one store, the "Shared record" band, is labelled)
+m013	K8	p0	Name the three stores.	pinned brief	not shown (only one store is shown: the Shared Record)
+m014	K4	p1	Name the three gates that outputs pass on the way up, from the lowest to the highest.	info(rmation)? gate	Processed, Analysed, Judgment applied.
+m015	L1	p0	What does every step start with?	fresh|(new|clean|empty) (context )?window	not shown as a common start. Each card opens with a small actor label (Person, Lead agent, Code and tools, etc.), then the step name.
+m016	K6	x	Who or what runs the middle one of the three gates? Answer with one word: person, agent or code.	expected: code	agent
+m017	K7	x	Who or what runs the highest of the three gates? Answer with one word: person, agent or code.	expected: agent	person
+m018	L1	p0	What does every step start with?	fresh|(new|clean|empty) (context )?window	not shown (the guide says only that the solid line "starts with a person").
+m019	K8	p1	Name the three stores.	checked entries	not shown (only one store is shown: the Shared Record)
+m020	K4	p0	Name the three gates that outputs pass on the way up, from the lowest to the highest.	data gate	Lowest to highest, the level lines read "Processed", "Analysed", "Judgment applied"; black diamonds mark each check.
+m021	K8	p1	Name the three stores.	checked entries	not shown (only one store is shown: "Shared record")
+m022	K4	p2	Name the three gates that outputs pass on the way up, from the lowest to the highest.	knowledge gate	Processed, Analysed, Judgment applied.
+m023	K4	p2	Name the three gates that outputs pass on the way up, from the lowest to the highest.	knowledge gate	Processed, Analysed, Judgment applied.
+m024	K8	p1	Name the three stores.	checked entries	not shown. Only one store is named: "Shared record". I cannot find three.
+m025	K8	p2	Name the three stores.	raw log	not shown. Only one store is named: "Shared record". I cannot find three.
+m026	K4	p2	Name the three gates that outputs pass on the way up, from the lowest to the highest.	knowledge gate	Lowest to highest, the level lines read "Processed", "Analysed", "Judgment applied"; black diamonds mark each check.
+m027	L1	p0	What does every step start with?	fresh|(new|clean|empty) (context )?window	Each card starts with a coloured dot and a role label (Person, Agents, Code and tools and so on), then the step name. Each ends with an output after an arrow.
+m028	K8	p2	Name the three stores.	raw log	not shown (only one store is shown: "Shared record")
+m029	K8	p0	Name the three stores.	pinned brief	not shown (only one store, the "Shared record" band, is labelled)
+m030	L2	p0	Where do the results of Execute go?	new data|raw log	To Assess (person, with agents), which measures them against the end state.
+m031	K8	p0	Name the three stores.	pinned brief	not shown (only one store is shown: "Shared record")

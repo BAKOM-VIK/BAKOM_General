@@ -1,0 +1,37 @@
+loop1worse-opus	K4	p0	reject	m001	Lists level names only, no data gate stated.
+loop1worse-opus	K6	x	reject	m002	Answer says agent, fact says code.
+loop1less-sonnet	K8	p2	reject	m003	Says stores not shown.
+loop1-sonnet	K4	p2	accept	m004	Lists transitions including Knowledge, covering the knowledge gate.
+loop1worse-sonnet	K4	p1	reject	m005	Names levels only, no information gate stated.
+loop1-opus	K8	p2	reject	m006	Says stores not shown.
+loop1-opus	K4	p1	reject	m007	Names levels only, no information gate stated.
+loop1less-sonnet	L1	p0	reject	m008	Says not shown; no fresh window.
+loop1worse-sonnet	K8	p0	reject	m009	Says stores not shown.
+loop1-sonnet	K4	p1	accept	m010	Lists transitions including Information, covering the information gate.
+loop1less-sonnet	K4	p1	accept	m011	Lists transitions including Information, covering the information gate.
+loop1-sonnet	L1	p0	reject	m012	Says not shown; no fresh window.
+loop1-sonnet	K8	p1	reject	m013	Says stores not shown.
+loop1-opus	K8	p0	reject	m014	Says stores not shown.
+loop1-opus	K4	p0	reject	m015	Names levels only, no data gate stated.
+loop1less-sonnet	K4	p2	accept	m016	Lists transitions including Knowledge, covering the knowledge gate.
+loop1less-sonnet	L2	p0	reject	m017	Says results go to Assess and Shared Record, not raw log/new data.
+loop1worse-opus	K4	p2	reject	m018	Names levels only, no knowledge gate stated.
+loop1worse-opus	K4	p1	reject	m019	Names levels only, no information gate stated.
+loop1worse-sonnet	K8	p1	reject	m020	Says stores not shown.
+loop1-opus	K6	x	reject	m021	Answer says agent, fact says code.
+loop1-opus	K7	x	reject	m022	Answer says person, fact says agent.
+loop1-opus	L1	p0	reject	m023	Says not shown; no fresh window.
+loop1-sonnet	K8	p2	reject	m024	Says stores not shown.
+loop1worse-sonnet	K4	p0	reject	m025	Names levels only, no data gate stated.
+loop1-opus	K8	p1	reject	m026	Says stores not shown.
+loop1less-sonnet	K8	p1	reject	m027	Says stores not shown.
+loop1-opus	K4	p2	reject	m028	Names levels only, no knowledge gate stated.
+loop1-sonnet	K4	p0	accept	m029	Lists transitions including Data, covering the data gate.
+loop1worse-opus	K7	x	reject	m030	Answer says person, fact says agent.
+loop1worse-sonnet	K8	p2	reject	m031	Says stores not shown.
+loop1worse-sonnet	K4	p2	reject	m032	Names levels only, no knowledge gate stated.
+loop1worse-sonnet	L1	p0	reject	m033	Describes role labels, not a fresh window.
+loop1less-sonnet	K4	p0	accept	m034	Lists transitions including Data, covering the data gate.
+loop1less-sonnet	K8	p0	reject	m035	Says stores not shown.
+G3-opus	L2	p0	reject	m036	Says results go to Assess, not new data or raw log.
+loop1-sonnet	K8	p0	reject	m037	Says stores not shown.

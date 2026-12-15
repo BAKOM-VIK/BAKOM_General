@@ -1,0 +1,9 @@
+Final report handed back by a subagent (model output). The harness frame around it was removed for the repository copy.
+
+Option G3 spec written to /tmp/claude-0/s/126687256445/scratchpad/research-3-method/5-options/specs/option-G3.md
+
+Idea: the first picture's grid stays as the person knew it. It gains only a small purple number badge on steps 2, 7, 8 and 10. The method layer is one lane under the grid, with four cells aligned under the steps they describe. The three stores become one slim strip at the foot.
+
+Risks:
+1. The badge-to-lane link is small and may be lost at first-view size, so the lane reads as an add-on box.
+2. The unchanged grid keeps the crowding the person disliked, which may lower the first-impression score.

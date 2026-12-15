@@ -1,0 +1,24 @@
+{
+  "step": "7 Generate options",
+  "written_by": "lead agent",
+  "criteria_version_in_force": "C-1",
+  "directions": [
+    {"id": "G1", "name": "On the cards", "what_varies": "the layer sits on the four step cards; grid kept and slimmed"},
+    {"id": "G2", "name": "Map and table", "what_varies": "drawing reduced to a map; one table carries the words and the layer"},
+    {"id": "G3", "name": "One lane", "what_varies": "first picture's grid kept; the layer in a lane outside the grid"}
+  ],
+  "spread_on_purpose": "Two things vary: where the layer's words sit (on the step, in a table, in a lane) and how much of the drawing stays (grid slimmed, grid replaced by a map, grid kept).",
+  "generators": [
+    {"id": "G1", "direction": "G1", "model": "sonnet", "brief": "briefs/G1.md"},
+    {"id": "G2", "direction": "G2", "model": "opus", "brief": "briefs/G2.md"},
+    {"id": "G3", "direction": "G3", "model": "haiku", "brief": "briefs/G3.md"}
+  ],
+  "rules": {
+    "refinement_rounds_before_screen": 0,
+    "keep_or_discard_before_screen": false,
+    "generators_see_each_other": false
+  },
+  "screen": {"tests": ["feasible", "acceptable", "suitable", "complete", "distinct"], "table": "screen.tsv"},
+  "baseline": "the loop 2 picture, unchanged",
+  "what_this_statement_leaves_open": "The lead agent builds all prototypes from the specs. A spec may be merged with another only after the screen."
+}
