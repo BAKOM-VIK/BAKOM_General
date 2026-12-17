@@ -1,0 +1,43 @@
+{
+  "plan": "search",
+  "method": "One collector per file. Q1 is the question the decision turns on, so it is looked at from two sides on two models.",
+  "tasks": [
+    {
+      "id": "T1",
+      "question": "Q1",
+      "objective": "Find how many of the nine open the report.",
+      "useful_find": "A count from the mail archive, or a statement of what the count leaves out.",
+      "where": "files/mail-stats.txt",
+      "stop": "When the file is read to the end.",
+      "limits": "No names. Only this file.",
+      "model": "opus",
+      "critical": true
+    },
+    {
+      "id": "T2",
+      "question": "Q1",
+      "objective": "Find what the team itself says it reads.",
+      "useful_find": "Survey answers, including answers that go against the starting frame.",
+      "where": "files/survey.txt",
+      "stop": "When the file is read to the end.",
+      "limits": "No names. Only this file.",
+      "model": "fable",
+      "critical": true
+    },
+    {
+      "id": "T3",
+      "question": "Q2",
+      "objective": "Find what a move costs in time and in habit.",
+      "useful_find": "Figures or reports from teams that moved.",
+      "where": "files/vendor-note.txt",
+      "stop": "When the file is read to the end.",
+      "limits": "Only this file.",
+      "model": "opus",
+      "critical": false
+    }
+  ],
+  "tryout": {
+    "task": "T1",
+    "why": "the smallest source, and its form is the one the gate is strictest on"
+  }
+}

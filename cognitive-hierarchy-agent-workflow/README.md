@@ -14,6 +14,15 @@ Each loop went through the levels in order (the numbered folders) and ended in a
 The work was done on 14 December 2026 by an AI agent (Claude Code) with helper agents, directed by a
 person.
 
+## The method as a skill
+
+The method of the loop 3 picture is packaged as a skill for Claude Code, in
+`.claude/skills/cognitive-hierarchy-orchestrator/` at the top of this repository. The session that
+loads it becomes the orchestrator between one person and the agents. It runs steps 1 to 11, from
+Set direction to Decide, and ends with a hand-off. Execute and Assess are left to a separate skill.
+Its `references/evidence.md` says which rule rests on which finding of these loops, and what was
+tested on the skill itself.
+
 ## Limits to keep in mind
 
 - The readers and evaluators in the tests were language models, not people.

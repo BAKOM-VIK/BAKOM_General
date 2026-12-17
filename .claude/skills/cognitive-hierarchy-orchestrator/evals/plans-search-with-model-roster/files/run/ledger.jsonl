@@ -1,0 +1,7 @@
+{"t": "2026-12-17T15:51:53Z", "event": "run_new", "id": "run-20261217-1551-6b55", "title": "Meeting room booking: what replaces the old system", "orchestrator_model": "fable", "budget": 30}
+{"t": "2026-12-17T15:51:53Z", "event": "said", "gate": "1-request", "file": "raw/01-direction/request.md", "sha": "6936cd9cf072d170"}
+{"t": "2026-12-17T15:51:53Z", "event": "said", "gate": "1-answers", "file": "raw/01-direction/answers.md", "sha": "b5a3b7836f40cb11"}
+{"t": "2026-12-17T15:51:53Z", "event": "brief", "label": "challenge-brief", "role": "challenger", "step": "01", "model": "opus", "effort": "high", "file": "raw/briefs/challenge-brief.md", "pin_sha": "da8e6139de287aa7", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:53Z", "event": "back", "label": "challenge-brief", "file": null}
+{"t": "2026-12-17T15:51:53Z", "event": "said", "gate": "1-confirm", "file": "raw/01-direction/confirm.md", "sha": "7ed5fb1532336a18"}
+{"t": "2026-12-17T15:51:53Z", "event": "pin", "part": "1", "version": 1, "sha": "eaa690979f386fe2"}

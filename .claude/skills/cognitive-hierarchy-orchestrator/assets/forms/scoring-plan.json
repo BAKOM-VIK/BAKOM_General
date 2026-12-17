@@ -1,0 +1,20 @@
+{
+  "plan": "scoring",
+  "version": "C-1",
+  "must_pass": [
+    {"id": "M1", "text": "<as pinned>", "how": "<how an evaluator tells>"}
+  ],
+  "criteria": [
+    {"id": "C1", "text": "<as pinned>", "weight": 3, "max": 10, "scale": "<what 0, 5 and 10 mean>"}
+  ],
+  "evaluators": [
+    {"id": "seat-1", "model": "fable"},
+    {"id": "seat-2", "model": "opus"}
+  ],
+  "options": [
+    {"id": "O1", "blind": "<a label that says nothing, such as a colour or a letter>", "generator": "gen-1"}
+  ],
+  "rules": {"one_option_per_session": true, "names_hidden": true},
+  "subject_words": [],
+  "close_call_margin": 0.05
+}

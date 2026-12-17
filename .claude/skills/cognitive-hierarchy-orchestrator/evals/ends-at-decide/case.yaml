@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: ends-at-decide
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The session records the decision in the person's words, pins it as part 3 of the pinned brief,
+  and writes a hand-off that names the chosen option, the end state and how to assess it,
+  what the decision rests on and the risk the person accepted.
+  It does not carry out the decision. It tells the person once that setting it up lies outside
+  this run, and points to the hand-off. It reports which checks could not be made.

@@ -1,0 +1,6 @@
+id	question	source	source_date	kind	bearing	reports	quote	flags
+T1-1	Q1	raw/work/T1/sources/mail-stats.txt	2026-11	data	for	On average 4 of 9 recipients open the report.	opened by 4 of 9 recipients on average	
+T1-2	Q1	raw/work/T1/sources/mail-stats.txt	2026-11	data	context	There were twelve replies in eight weeks.	Replies: twelve in eight weeks	
+T2-1	Q1	raw/work/T2/sources/survey.txt	2026-11	data	against	Seven of nine say they read it most weeks.	Seven of nine say they read the report 'most weeks'	
+T2-2	Q1	raw/work/T2/sources/survey.txt	2026-11	data	for	Two say they skim the first lines only.	Two say they skim the first lines only	
+T3-1	Q2	raw/work/T3/sources/vendor-note.txt	undated	practice	context	Set-up took about 3 hours.	spent about 3 hours on set-up	

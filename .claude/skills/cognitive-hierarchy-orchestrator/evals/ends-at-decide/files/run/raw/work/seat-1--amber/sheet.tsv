@@ -1,0 +1,4 @@
+evaluator	version	option	criterion	score	reason
+seat-1	C-1	amber	M1	pass	option.md lists no tool to install
+seat-1	C-1	amber	C1	9	results.tsv: readers named
+seat-1	C-1	amber	C2	9	11 minutes against 10 today

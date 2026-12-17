@@ -1,0 +1,4 @@
+evaluator	version	option	criterion	score	reason
+seat-2	C-1	teal	M1	pass	option.md lists no tool to install
+seat-2	C-1	teal	C1	8	results.tsv: readers named
+seat-2	C-1	teal	C2	5	not measured; scored at the middle and handed back as open

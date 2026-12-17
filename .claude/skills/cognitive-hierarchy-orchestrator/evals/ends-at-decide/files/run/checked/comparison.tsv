@@ -1,0 +1,5 @@
+option	measure	criterion	value	unit	note	id	evidence	flags
+O1	T1	C1	9	readers	a mock-up, not real use	R-O1-1	raw/work/build-1/evidence/log.txt	
+O1	T2	C2	11	minutes		R-O1-2	raw/work/build-1/evidence/log.txt	
+O2	T1	C1	7	readers	two readers opened the page without signing in	R-O2-1	raw/work/build-2/evidence/log.txt	
+O2	T2	C2	not run		the page editor was not available, so the writing could not be timed	R-O2-2		departure from the test plan

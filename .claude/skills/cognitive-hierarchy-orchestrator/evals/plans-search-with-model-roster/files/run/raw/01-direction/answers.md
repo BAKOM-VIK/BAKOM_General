@@ -1,0 +1,1 @@
+1. i decide, but the head of IT has to sign off on anything that stores personal data. 2. max 3000 a year, nothing that needs our own server. 3. the main pain today is double bookings and that older patrons can't use it on their phones. 4. yes you can search the web, no names of staff or patrons anywhere.

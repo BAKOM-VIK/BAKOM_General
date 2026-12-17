@@ -1,0 +1,4 @@
+measure	criterion	what_was_measured	how	scale_or_pass_mark	result	unit	note
+T1	C1	Number of the nine readers the mock-up can name	count in the mock-up's log	0 to 9 readers	9	readers	a mock-up, not real use
+T2	C2	Minutes to write one report	timed once	minutes; today it is 10	11	minutes	
+-	M1	not measured by the test			not measured		read from the option's own list of tools

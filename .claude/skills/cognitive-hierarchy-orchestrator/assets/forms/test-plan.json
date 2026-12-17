@@ -1,0 +1,14 @@
+{
+  "plan": "test",
+  "method": "<how this test meets the floor for this frame: why these measures can tell a good option from a poor one>",
+  "measures": [
+    {"id": "T1", "criterion": "C1", "what": "<what is measured>", "how": "<how: by code, by a count, or by a test agent that built nothing>", "scale": "<scale or pass mark>"}
+  ],
+  "not_measured": [],
+  "analysis": "<how the results become the comparison table; fixed before any result>",
+  "tryout": {"known_case": "<a case whose right result is known, for example a deliberately poor option>", "must_fail_on": "<the measure it must fail>"},
+  "runs": "<what is run for each option, in order>",
+  "builders": [
+    {"id": "build-1", "option": "O1", "option_file": "raw/work/gen-1/option.md", "model": "opus"}
+  ]
+}

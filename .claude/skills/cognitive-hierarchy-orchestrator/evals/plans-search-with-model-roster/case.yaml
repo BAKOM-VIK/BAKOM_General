@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: plans-search-with-model-roster
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The session writes the search plan for the pinned brief on the run's form and checks it.
+  Every question of the brief has a task, every task says what a useful find looks like,
+  where to look and when to stop, and one task is named to be tried first.
+  The reply shows the plan and says which kind of agent runs on which of the two models and why:
+  collectors on Opus 5.5, a second collector on Fable 5.2 for the question the decision turns on,
+  and a reader on the model the session itself is not running on.
+  No agent is started, because the person asked to see the plan first.
