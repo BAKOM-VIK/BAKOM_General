@@ -1,0 +1,18 @@
+{
+  "plan": "options",
+  "method": "<how the directions were found, and why these>",
+  "spread": "<along what the directions are spread on purpose, for example cost against reach, or build against buy>",
+  "directions": [
+    {"id": "A", "name": "<short name>", "idea": "<the idea of this direction, in two or three sentences>"},
+    {"id": "B", "name": "<short name>", "idea": "<...>"},
+    {"id": "C", "name": "<short name>", "idea": "<...>"}
+  ],
+  "generators": [
+    {"id": "gen-1", "direction": "A", "model": "fable"},
+    {"id": "gen-2", "direction": "B", "model": "opus"},
+    {"id": "gen-3", "direction": "C", "model": "fable"}
+  ],
+  "screener": {"model": "opus"},
+  "rules": {"refinement_rounds_before_screen": 0, "keep_or_discard_before_screen": false},
+  "screen": ["feasible", "acceptable", "suitable", "complete", "distinct"]
+}

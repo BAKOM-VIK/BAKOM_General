@@ -1,0 +1,32 @@
+2606.15474	steady interleave
+2606.15474	out-run the main process
+PMC12863567	ten weekly waves
+2608.18158	small validation sample
+2606.26185	cannot inherit its calibration set
+2608.14588	Gate 1 alone captures
+2608.14588	detection but no correction possible
+2608.14588	economically unjustified
+2608.14588	zero LLM calls
+page:components-of-agent-memory	longer instruction files reduce adherence
+page:components-of-agent-memory	overwritten one another
+2606.22528	15 distractor rules
+2606.22528	OPERATOR POLICY UPDATE
+page:cookbook	determines what survives
+2505.02709	empty the agent
+2505.02709	no significant trend
+2505.02709	increasing goal drift with longer
+2610.01471	28.6%
+2610.01471	lightweight cross-model reviewer
+page:multiagent-systems	266 vulnerabilities
+page:multiagent-systems	12 vulnerabilities in common
+page:multiagent-systems	comparable in terms of tokens
+page:multiagent-systems	not a good fit for multi-agent
+2605.23170	target-task copy at the end
+2602.11619	distinct action sequences
+2610.04699	err together
+2605.08647	minority branch
+page:manus	append-only
+2609.25337	commits too early
+2505.06120	two or more turns
+2512.02304	become more similar
+2609.22512	3.5 independent judges

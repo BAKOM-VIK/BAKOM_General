@@ -1,0 +1,134 @@
+direction
+problem frame
+decision
+Each diamond is one trip down and back up the cognitive hierarchy
+A proposed agent workflow: the US Army’s cognitive hierarchy run through the Design Council’s Double Diamond. A person directs and judges; agents and code do the work.
+FIRST DIAMOND: THE PROBLEM
+designing the right thing
+SECOND DIAMOND: THE SOLUTION
+designing the thing right
+Width shows how many pieces are in play.
+DIRECT
+before the diamonds
+1 DISCOVER
+diverge: down the hierarchy
+2 DEFINE
+converge: back up
+3 DEVELOP
+diverge: down again
+4 DELIVER
+converge: back up
+ACT AND ASSESS
+after the diamonds
+UNDERSTANDING
+KNOWLEDGE
+INFORMATION
+DATA
+↑ JUDGMENT APPLIED
+knowledge gate: a separate agent
+↑ ANALYSED
+information gate: fixed code
+↑ PROCESSED
+data gate: fixed code
+PERSON
+1Set direction
+direction brief, budget
+LEAD AGENT
+2Plan the search
+tasks for collectors
+SEARCH PLAN
+every question has a task
+each task: useful find, where to look, when to stop
+tried on one task first
+CODE CHECKS
+form
+before fan-out
+trace
+at the data gate
+COLLECTOR AGENTS
+3Collect
+raw findings with sources
+CODE AND TOOLS
+4Process
+evidence table
+ANALYST + VERIFIER
+5Analyse and verify
+graded claims, open gaps
+PERSON
+6Frame the problem
+problem frame + criteria
+GENERATOR AGENTS
+7Generate options
+options to test
+OPTIONS PLAN
+directions set first, spread on purpose
+generators get different directions, no refining before the screen
+every option screened: feasible, acceptable, suitable, complete, distinct
+CODE CHECKS
+form
+before fan-out
+trace
+at the data gate
+BUILDER AGENTS
+8Build and test
+sourced test results
+TEST PLAN
+measures and analysis fixed before results
+tried on a known case it can fail
+what ran compared with the plan
+CODE CHECKS
+form
+before tests run
+trace
+at the data gate
+CODE AND TOOLS
+9Process results
+comparison table
+EVALUATOR AGENTS
+10Evaluate
+ranked options + risks
+SCORING PLAN
+criteria and weights versioned before options open
+evaluators wrote no option, see no names
+every option scored on every criterion, alone first
+CODE CHECKS
+form
+before options open
+trace
+at the knowledge gate
+PERSON
+11Decide
+decision and task brief
+AGENTS
+12Execute
+delivered work
+PERSON, WITH AGENTS
+13Assess
+measured results
+frame broken: reframe at 6
+results return
+as new data
+outside the method layer
+gap or
+contradiction:
+ask again
+open question:
+test again
+no option fits: reframe
+Fast path for familiar, urgent or low-stakes work
+Every step starts in a fresh window: the pinned brief plus what its task needs from the stores.
+PINNED BRIEF
+a person’s words, word for word; written at 1, 6 and 11
+CHECKED ENTRIES
+information and knowledge; entered only through a gate
+RAW LOG
+data, as found
+METHOD LAYER
+plan on a form; its parts are the floor: what code checks for
+measured
+doctrine or advice
+Floors: researched in their own loop, replayed on held cases, pinned by the person.
+Person
+Reasoning agents
+Code and tools
+A proposal built on US Army ADP 6-0 (2026) and the Design Council’s Double Diamond. The method layer draws on 2025 and 2026 studies of language-model agents and on planning doctrine. Pairing the two models and adding the layer are this proposal’s own steps; the workflow has not been tested as a whole.

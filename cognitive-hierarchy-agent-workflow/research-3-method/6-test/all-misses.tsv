@@ -1,0 +1,37 @@
+m001	K4	p0	Name the three gates that outputs pass on the way up, from the lowest to the highest.	data gate	Processed, Analysed, Judgment applied.
+m002	K6	x	Who or what runs the middle one of the three gates? Answer with one word: person, agent or code.	expected: code	agent
+m003	K8	p2	Name the three stores.	raw log	not shown (only one store is shown: the Shared Record)
+m004	K4	p2	Name the three gates that outputs pass on the way up, from the lowest to the highest.	knowledge gate	Processed (Data to Information), Analysed (Information to Knowledge), Judgment applied (Knowledge to Understanding). Marked by diamonds on the row lines.
+m005	K4	p1	Name the three gates that outputs pass on the way up, from the lowest to the highest.	info(rmation)? gate	Lowest to highest, the level lines read "Processed", "Analysed", "Judgment applied"; black diamonds mark each check.
+m006	K8	p2	Name the three stores.	raw log	not shown (only one store is shown: "Shared record")
+m007	K4	p1	Name the three gates that outputs pass on the way up, from the lowest to the highest.	info(rmation)? gate	Processed, Analysed, Judgment applied.
+m008	L1	p0	What does every step start with?	fresh|(new|clean|empty) (context )?window	not shown clearly; each box starts with a role tag (Person, Lead agent, Code and tools, etc.) above the step name.
+m009	K8	p0	Name the three stores.	pinned brief	not shown. Only one store is named: "Shared record". I cannot find three.
+m010	K4	p1	Name the three gates that outputs pass on the way up, from the lowest to the highest.	info(rmation)? gate	Processed (Data to Information), Analysed (Information to Knowledge), Judgment applied (Knowledge to Understanding). Marked by diamonds on the row lines.
+m011	K4	p1	Name the three gates that outputs pass on the way up, from the lowest to the highest.	info(rmation)? gate	Processed (Data to Information), Analysed (Information to Knowledge), Judgment applied (Knowledge to Understanding).
+m012	L1	p0	What does every step start with?	fresh|(new|clean|empty) (context )?window	not shown as a common start. Each card opens with a small actor label (Person, Lead agent, Code and tools, etc.), then the step name.
+m013	K8	p1	Name the three stores.	checked entries	not shown (only one store, the "Shared record" band, is labelled)
+m014	K8	p0	Name the three stores.	pinned brief	not shown (only one store is shown: "Shared record")
+m015	K4	p0	Name the three gates that outputs pass on the way up, from the lowest to the highest.	data gate	Processed, Analysed, Judgment applied.
+m016	K4	p2	Name the three gates that outputs pass on the way up, from the lowest to the highest.	knowledge gate	Processed (Data to Information), Analysed (Information to Knowledge), Judgment applied (Knowledge to Understanding).
+m017	L2	p0	Where do the results of Execute go?	new data|raw log	Execute passes down to Assess, whose output ("measured results") runs down into the Shared Record.
+m018	K4	p2	Name the three gates that outputs pass on the way up, from the lowest to the highest.	knowledge gate	Processed, Analysed, Judgment applied.
+m019	K4	p1	Name the three gates that outputs pass on the way up, from the lowest to the highest.	info(rmation)? gate	Processed, Analysed, Judgment applied.
+m020	K8	p1	Name the three stores.	checked entries	not shown. Only one store is named: "Shared record". I cannot find three.
+m021	K6	x	Who or what runs the middle one of the three gates? Answer with one word: person, agent or code.	expected: code	agent
+m022	K7	x	Who or what runs the highest of the three gates? Answer with one word: person, agent or code.	expected: agent	person
+m023	L1	p0	What does every step start with?	fresh|(new|clean|empty) (context )?window	not shown (the guide says only that the solid line "starts with a person").
+m024	K8	p2	Name the three stores.	raw log	not shown (only one store, the "Shared record" band, is labelled)
+m025	K4	p0	Name the three gates that outputs pass on the way up, from the lowest to the highest.	data gate	Lowest to highest, the level lines read "Processed", "Analysed", "Judgment applied"; black diamonds mark each check.
+m026	K8	p1	Name the three stores.	checked entries	not shown (only one store is shown: "Shared record")
+m027	K8	p1	Name the three stores.	checked entries	not shown (only one store is shown: the Shared Record)
+m028	K4	p2	Name the three gates that outputs pass on the way up, from the lowest to the highest.	knowledge gate	Processed, Analysed, Judgment applied.
+m029	K4	p0	Name the three gates that outputs pass on the way up, from the lowest to the highest.	data gate	Processed (Data to Information), Analysed (Information to Knowledge), Judgment applied (Knowledge to Understanding). Marked by diamonds on the row lines.
+m030	K7	x	Who or what runs the highest of the three gates? Answer with one word: person, agent or code.	expected: agent	person
+m031	K8	p2	Name the three stores.	raw log	not shown. Only one store is named: "Shared record". I cannot find three.
+m032	K4	p2	Name the three gates that outputs pass on the way up, from the lowest to the highest.	knowledge gate	Lowest to highest, the level lines read "Processed", "Analysed", "Judgment applied"; black diamonds mark each check.
+m033	L1	p0	What does every step start with?	fresh|(new|clean|empty) (context )?window	Each card starts with a coloured dot and a role label (Person, Agents, Code and tools and so on), then the step name. Each ends with an output after an arrow.
+m034	K4	p0	Name the three gates that outputs pass on the way up, from the lowest to the highest.	data gate	Processed (Data to Information), Analysed (Information to Knowledge), Judgment applied (Knowledge to Understanding).
+m035	K8	p0	Name the three stores.	pinned brief	not shown (only one store is shown: the Shared Record)
+m036	L2	p0	Where do the results of Execute go?	new data|raw log	To Assess (person, with agents), which measures them against the end state.
+m037	K8	p0	Name the three stores.	pinned brief	not shown (only one store, the "Shared record" band, is labelled)

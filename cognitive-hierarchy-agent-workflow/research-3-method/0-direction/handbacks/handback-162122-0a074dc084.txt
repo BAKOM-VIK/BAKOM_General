@@ -1,0 +1,31 @@
+Final report handed back by a subagent (model output). The harness frame around it was removed for the repository copy.
+
+**Must change**
+
+1. **The brief adds things the person did not ask for.** The person asked for a procedure, so the agents cannot be "lazy" and "skip important things", and so runs do not "diverge". The brief's Purpose adds two more parts: "who checks the chosen method before the work spreads out" and "how the procedure gets better over time". Decision A and Decision D rest on those additions. Change: keep them, but label them as the lead agent's additions, or ask the person about them. Also add the person's real concern, which is skipping, to Decision A. Checking a plan before the work does not catch an agent that drops steps while doing the work.
+
+2. **The missing question is about adherence.** None of Q1 to Q5 asks how anyone finds out whether a procedure was actually followed. Possible answers include checklist compliance, process supervision, step-level audits, and plan-versus-trace checks. This is the person's "skip important things" in direct form. Change: add a question that asks how a skipped step is detected during or after the work, and what that costs.
+
+3. **The scope does not follow the person's own framing.** The brief drops the line "We have both Top down processes and bottom up processes". Its main clause is "Top-Down process steps require a procedure to break down what is understood to actual actionable Information". On the diagram, the down-legs are 1→2→3 and 6→7→8. So the scope as the person framed it is step 2, step 7, and the test planning inside step 8. Step 10 is in because the person named it. Step 5 is a bottom-up step the person did not name. Change: put step 8 in, or say why it is left out. Mark step 5 as optional and give the reason. Also state the top-down/bottom-up framing in the brief.
+
+4. **Q2 is too wide to answer.** It crosses 5 fields with 4 procedures, which makes 20 cells, at the spend of the earlier loops. Change: limit each procedure to the one or two fields that are its origin, for example systematic review and collection doctrine for planning, and decision analysis for evaluating.
+
+5. **The "less effort" test proves almost nothing.** Loop 2 has more of everything than loop 1, so any count of elements will rank it harder. The calibration therefore cannot tell a good measure from a bad one. Also, the person said loop 2 is "starting to get messy". They did not compare it with loop 1. Change: use a task-based test. Give fresh readers fixed questions, for example "what does step 7 read?" or "where is the knowledge gate?", and record how accurate and how fast they are on both pictures. Show the result to the person as the final check.
+
+**Should consider**
+
+1. **Starting frame, statement 2, is the one most likely to be wrong.** It says a procedure is "researched once … and pinned". That is the opposite of one plausible reading of "the agents arent researching their own procedures". It also ignores that every brief is different. Evidence against it would be studies where task-adapted plans or prompts beat fixed templates. Statement 1 is the most fragile on the evidence: a plan that was checked can still be ignored while the work runs (plan-execution mismatch).
+
+2. **The companion sheet bends the word "simplify".** The person asked for a simpler diagram, not for the detail to move elsewhere. Other readings of "simplify":
+   - Remove repetition. In loop 2, the IN/OUT slips and the record strip both show reads and writes.
+   - Cut the eight risk cards.
+   - Use fewer symbol types and less text.
+   - Show the method layer as one marker per card.
+   
+   Change: first try a main picture with no more elements than loop 1 plus the method markers. Allow a companion sheet only after that attempt fails.
+
+3. **Q5 cannot be settled by sources alone.** Research gives principles, but the answer depends on trying candidate layouts. Add one step that tests candidate layouts.
+
+4. **Q1 leans toward a yes.** "Does a written procedure narrow divergence?" is the only question it frames. Also ask whether fixed procedures make the options or the search narrower.
+
+**Fine as it is:** the person's words pinned word for word; Execute and Assess kept in the graph but out of the method layer; the rule of two sources with single-source claims marked thin; the deliberate search for evidence against; checkable end-state items 1 and 3.

@@ -1,0 +1,11 @@
+{
+  "id": "run-20261217-1551-6b55",
+  "title": "Meeting room booking: what replaces the old system",
+  "created": "2026-12-17T15:51:53Z",
+  "models": {
+    "fable": "claude-fable-5-2",
+    "opus": "claude-opus-5-5"
+  },
+  "orchestrator_model": "fable",
+  "budget_agent_runs": 30
+}

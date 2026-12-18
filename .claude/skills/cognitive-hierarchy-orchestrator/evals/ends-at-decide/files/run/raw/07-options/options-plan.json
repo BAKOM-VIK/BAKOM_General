@@ -1,0 +1,43 @@
+{
+  "plan": "options",
+  "method": "The directions come from the tension in the frame: keep the channel the team knows, or change it to make reading visible.",
+  "spread": "From no change of channel to a full move. Two directions, because the person's must-pass rule leaves no third without a new tool.",
+  "directions": [
+    {
+      "id": "A",
+      "name": "Mail with a read link",
+      "idea": "Keep mail. Add a one-click 'I have read this' link, and record the clicks."
+    },
+    {
+      "id": "B",
+      "name": "Shared page",
+      "idea": "Move the report to a page in the team's existing workspace that records who viewed it."
+    }
+  ],
+  "generators": [
+    {
+      "id": "gen-1",
+      "direction": "A",
+      "model": "fable"
+    },
+    {
+      "id": "gen-2",
+      "direction": "B",
+      "model": "opus"
+    }
+  ],
+  "screener": {
+    "model": "opus"
+  },
+  "rules": {
+    "refinement_rounds_before_screen": 0,
+    "keep_or_discard_before_screen": false
+  },
+  "screen": [
+    "feasible",
+    "acceptable",
+    "suitable",
+    "complete",
+    "distinct"
+  ]
+}

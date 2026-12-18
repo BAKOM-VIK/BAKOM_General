@@ -1,0 +1,18 @@
+{
+  "plan": "search",
+  "method": "<how this plan meets the floor for this brief: how the questions were broken down, why these sources, what was left out and why>",
+  "tasks": [
+    {
+      "id": "T1",
+      "question": "Q1",
+      "objective": "<what this collector is to find out, in one or two sentences>",
+      "useful_find": "<what a useful find looks like: the kind of source, what it must show, what would count against>",
+      "where": "<where to look: sources, tools, the first searches word for word>",
+      "stop": "<when to stop: a number of finds or searches, or what makes more searching pointless>",
+      "limits": "<what not to do: sources ruled out, a spending cap, privacy>",
+      "model": "opus",
+      "critical": false
+    }
+  ],
+  "tryout": {"task": "T1", "why": "<why this is the task to try the plan on>"}
+}

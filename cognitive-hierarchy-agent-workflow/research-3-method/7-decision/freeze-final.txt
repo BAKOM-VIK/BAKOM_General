@@ -1,0 +1,9 @@
+5e35814f92683c0f446a12a0c832246e96c97352b21c1390e7bf6d3c2ddf2a5b  diagram/workflow-v4.html
+7cdb2abb15e2707502c331bcf3273eed75f7fa41f67c4b790cd7bb3261baa014  research-3-method/7-decision/final-check-plan.json
+ddae28ad27bcb88e0b57817491c47606477c45fd85b860e75ee258472057e518  research-3-method/6-test/questions-first.json
+f43c1b9760b71b580c2628b3dbb89fd0d31bb79bd0e3dcb4609ce69a1ebef7e4  research-3-method/6-test/questions-full.json
+d570d151492627486c2cf216184bc095ff4f3796923ad5410c5b9c8beff3ccf0  scripts/score3.py
+frozen before the final readers at 2026-12-14T18:27:26Z
+--- second check, after the key gained 'what code checks for'
+b1d41e32b24695fca90a8633df7d042190c17d8068edb250cb306af55e79de46  diagram/workflow-v4.html
+frozen before the second set of final readers at 2026-12-14T18:30:45Z

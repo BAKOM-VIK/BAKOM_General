@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent workflow with a method layer</title>
+<style>
+  :root {
+    --ink: #191919; --ink2: #5c5c5c;
+    --person: #f47230; --agents: #257de0; --code: #00b894;
+    --person-t: #fff4ec; --agents-t: #f1f7fe; --code-t: #ecfaf6;
+    --layer: #b0399a; --layer-t: #faeef6;
+  }
+  html, body { margin: 0; background: #ffffff; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  #fig { position: relative; width: 1796px; height: 1400px; background: #ffffff; overflow: hidden; }
+  #fig > svg { position: absolute; left: 0; top: 0; }
+  .abs { position: absolute; box-sizing: border-box; }
+  body.nomethod [data-m] { visibility: hidden; }
+
+  .title { font-size: 31px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+  .subtitle { font-size: 16px; color: #333333; line-height: 1.35; }
+  .dtitle { text-align: center; }
+  .dtitle b { display: block; font-size: 13px; letter-spacing: 0.09em; font-weight: 700; }
+  .dtitle span { display: block; font-size: 13.5px; color: var(--ink2); margin-top: 2px; }
+  .note { font-size: 14px; line-height: 1.42; color: #262626; text-wrap: pretty; }
+  .note .dots { margin-top: 10px; font-size: 13px; color: var(--ink2); display: flex; gap: 18px; align-items: center; }
+  .note .dots i { display: inline-block; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+  .read { font-size: 13.5px; line-height: 1.42; color: #474747; text-wrap: pretty; }
+  .read b { display: block; color: #191919; font-size: 13.5px; margin-bottom: 3px; }
+  .axis { font-size: 12px; line-height: 1.5; color: var(--ink2); letter-spacing: 0.01em; }
+  .colhead b { display: block; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+  .colhead span { display: block; font-size: 13px; color: var(--ink2); margin-top: 2px; }
+  .rowname { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+  .rowhead b { display: block; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+  .rowhead .def { font-size: 14px; color: #262626; margin-top: 5px; line-height: 1.35; text-wrap: balance; }
+  .rowhead .rule { font-size: 13px; color: var(--ink2); margin-top: 6px; line-height: 1.4; text-wrap: pretty; }
+  .bnd { font-size: 12px; letter-spacing: 0.08em; font-weight: 600; color: var(--ink2); background: #ffffff; padding-right: 9px; line-height: 16px; white-space: nowrap; }
+
+  .card { border: 1px solid rgba(11,11,11,0.14); border-radius: 9px; padding: 11px 12px 9px 18px; overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+  .card.person { --c: var(--person); background: var(--person-t); }
+  .card.agents { --c: var(--agents); background: var(--agents-t); }
+  .card.code   { --c: var(--code);   background: var(--code-t); }
+  .tag { font-size: 12px; letter-spacing: 0.06em; font-weight: 600; color: #474747; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; flex: none; }
+  .ttl { font-size: 18px; font-weight: 700; margin: 5px 0 4px; line-height: 1.15; }
+  .ttl .n { color: var(--ink2); font-weight: 600; margin-right: 7px; }
+  .bd { font-size: 14.5px; line-height: 1.36; color: #262626; text-wrap: pretty; }
+  .out { font-size: 14px; line-height: 1.3; font-weight: 600; margin-top: 6px; color: #191919; }
+  .out::before { content: "\2192\00a0"; font-weight: 500; color: var(--ink2); }
+  .re { font-size: 13px; line-height: 1.3; color: #474747; margin-top: 6px; }
+
+  /* G1: the floor panel on a card */
+  .panel { margin: 10px 0 0 -6px; background: #ffffff; border: 1.5px solid var(--layer); border-radius: 7px; padding: 7px 9px 8px 9px; }
+  .panel .pn { display: block; font-size: 12px; letter-spacing: 0.09em; font-weight: 700; color: var(--layer); margin-bottom: 5px; }
+  .panel ul { list-style: none; margin: 0; padding: 0; }
+  .panel li { position: relative; padding-left: 15px; font-size: 13px; line-height: 1.32; color: #262626; margin-bottom: 4px; text-wrap: pretty; }
+  .panel li::before { content: ""; position: absolute; left: 0; top: 4px; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; border: 1.8px solid var(--layer); background: var(--layer); }
+  .panel li.d::before { background: #ffffff; }
+  .panel .chk { font-size: 13px; line-height: 1.36; color: #262626; margin-top: 7px; padding-top: 6px; border-top: 1px solid #e6c8de; }
+  .panel .chk b { display: block; font-size: 11px; letter-spacing: 0.09em; font-weight: 700; color: #5c5c5c; margin-bottom: 2px; }
+  .panel .chk span { display: flex; gap: 8px; }
+  .panel .chk span i { font-style: normal; font-weight: 700; color: #191919; flex: none; width: 37px; }
+  .bndg { display: flex; align-items: center; }
+  .bndg .g { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; letter-spacing: 0; font-weight: 500; font-size: 13px; color: #333333; }
+  .bndg .g b { font-weight: 700; color: #191919; }
+  .legend.mleg { color: #5a1d4f; }
+  .legend.mleg b.ml { font-size: 12.5px; letter-spacing: 0.09em; font-weight: 700; color: #8a2c79; }
+
+  .lbl { font-size: 13px; line-height: 1.3; color: #474747; }
+  .lbl.r { text-align: right; }
+  .lbl.c { text-align: center; }
+  .lbl.m, .mtxt { color: #8a2c79; }
+
+  .store { background: #f3f3f3; border-radius: 9px; padding: 9px 16px 0 16px; font-size: 13.5px; line-height: 1.4; color: #262626; }
+  .store b { display: block; font-size: 12.5px; letter-spacing: 0.09em; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .strip { background: #f3f3f3; border-radius: 9px; padding: 0 18px; display: flex; align-items: center; gap: 22px; font-size: 13.5px; color: #262626; white-space: nowrap; }
+  .strip b { font-size: 12.5px; letter-spacing: 0.09em; font-weight: 700; color: var(--ink); margin-right: 7px; }
+  .win { font-size: 13.5px; line-height: 1.4; color: #262626; }
+  .src { font-size: 13px; line-height: 1.4; color: #8a2c79; }
+
+  .legend { display: flex; align-items: center; gap: 24px; font-size: 13px; color: #333333; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .legend i.h { box-sizing: border-box; border: 1.8px solid var(--layer); background: #ffffff; width: 9px; height: 9px; }
+  .legend i.f { background: var(--layer); width: 9px; height: 9px; }
+  .legend i.pb { width: 16px; height: 11px; border-radius: 3px; box-sizing: border-box; border: 1.5px solid var(--layer); background: #ffffff; }
+  .foot { font-size: 12.5px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+
+  /* G2: the table */
+  table.steps { border-collapse: collapse; table-layout: fixed; width: 1716px; font-size: 13.5px; line-height: 1.36; color: #262626; }
+  table.steps th { text-align: left; font-size: 12px; letter-spacing: 0.08em; font-weight: 700; color: var(--ink2); padding: 7px 10px 7px 10px; vertical-align: bottom; }
+  table.steps td { padding: 8px 10px 8px 10px; border-top: 1px solid #dddddd; vertical-align: top; }
+  table.steps th.m { color: #8a2c79; background: var(--layer-t); }
+  table.steps th.rule { font-size: 13.5px; letter-spacing: 0; font-weight: 500; color: #3b1433; line-height: 1.4; padding: 10px 12px 9px 12px; border-radius: 9px 9px 0 0; text-wrap: pretty; }
+  table.steps th.rule b { font-size: 16px; letter-spacing: 0.07em; color: #8a2c79; margin-right: 10px; }
+  table.steps td.m { background: var(--layer-t); }
+  table.steps td.off { color: #5c5c5c; font-size: 13px; vertical-align: middle; background: #f6f6f6; }
+  table.steps td.st { font-weight: 700; color: #191919; font-size: 14.5px; }
+  table.steps td.pn { font-weight: 700; color: #8a2c79; }
+  table.steps td .p { display: block; }
+  table.steps td .p.dot { position: relative; padding-left: 16px; }
+  table.steps td .p.dot::before { content: ""; position: absolute; left: 0; top: 5px; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; border: 1.8px solid var(--layer); background: var(--layer); }
+  table.steps td .p.dot.d::before { background: #ffffff; }
+  table.steps td .p.ck { display: flex; gap: 8px; }
+  table.steps td .p.ck i { font-style: normal; font-weight: 700; color: #191919; flex: none; width: 38px; }
+  table.steps .who { display: inline-flex; align-items: center; gap: 7px; }
+  table.steps .who i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  table.steps .nb { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center; color: #ffffff; font-weight: 700; font-size: 12.5px; box-sizing: border-box; }
+  table.steps .nb.ring { outline: 2.5px solid var(--layer); outline-offset: 2px; }
+  .pill { background: #f3f3f3; border-radius: 9px; padding: 0 14px; display: flex; align-items: center; font-size: 13.5px; color: #262626; white-space: nowrap; }
+  .pill b { font-size: 12.5px; letter-spacing: 0.09em; font-weight: 700; color: var(--ink); margin-right: 8px; }
+
+  /* G3: the lane */
+  .lanetitle { font-size: 13.5px; line-height: 1.42; color: #3b1433; text-wrap: pretty; }
+  .lanetitle b { display: block; font-size: 17px; letter-spacing: 0.06em; font-weight: 700; color: #8a2c79; margin-bottom: 4px; }
+  .cell { background: #ffffff; border: 1.5px solid var(--layer); border-radius: 8px; padding: 8px 10px 8px 11px; font-size: 13px; line-height: 1.34; color: #262626; text-wrap: pretty; }
+  .cell .hd { display: flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 0.09em; font-weight: 700; color: #8a2c79; margin-bottom: 4px; white-space: nowrap; }
+  .cell .ck { color: #474747; margin-top: 4px; }
+  .badge { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; background: var(--layer); color: #ffffff; font-weight: 700; font-size: 12px; letter-spacing: 0; flex: none; }
+</style>
+</head>
+<body>
+<div id="fig" role="img" aria-label="Proposed agent workflow with a method layer. The four phases of the Double Diamond run left to right and the four levels of the cognitive hierarchy run bottom to top. In each diamond the work starts from a person's direction, drops to data and climbs back through information and knowledge to a person's judgment. Four steps carry a method layer: plan the search, generate options, the test plan inside build and test, and evaluate.">
+  <svg id="draw" width="1796" height="1400" viewBox="0 0 1796 1400" aria-hidden="true">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9.2" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#2b2b2b"/></marker>
+      <marker id="ah2" viewBox="0 0 10 10" refX="9.2" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#6a6a6a"/></marker>
+    </defs>
+  </svg>
+</div>
+<script>
+(function () {
+  const fig = document.getElementById('fig');
+  const draw = document.getElementById('draw');
+  const NS = 'http://www.w3.org/2000/svg';
+  const hash = (location.hash || '#final').slice(1);
+  const [variant, flag] = hash.split('-');
+  if (flag === 'nomethod') document.body.classList.add('nomethod');
+
+  function S(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    draw.appendChild(e);
+    return e;
+  }
+  function H(cls, x, y, w, h, html) {
+    const d = document.createElement('div');
+    d.className = 'abs ' + cls;
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    if (w != null) d.style.width = w + 'px';
+    if (h != null) d.style.height = h + 'px';
+    d.innerHTML = html;
+    fig.appendChild(d);
+    return d;
+  }
+  const INK = '#2b2b2b', INK2 = '#6a6a6a', PUR = '#b0399a';
+  const COL = { person: '#f47230', agents: '#257de0', code: '#00b894' };
+  const FONT = 'Inter, system-ui, sans-serif';
+  const RIGHT = 1766;
+  const solid = d => S('path', { d, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'marker-end': 'url(#ah)' });
+  const dash = d => S('path', { d, fill: 'none', stroke: INK2, 'stroke-width': 1.6, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round', 'marker-end': 'url(#ah2)' });
+  const dotted = d => S('path', { d, fill: 'none', stroke: INK2, 'stroke-width': 1.6, 'stroke-dasharray': '1.5 5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'marker-end': 'url(#ah2)' });
+  function gate(x, y, who) {
+    if (who) S('circle', { cx: x, cy: y, r: 10.5, fill: '#ffffff', stroke: COL[who], 'stroke-width': 2.6 });
+    S('polygon', { points: `${x},${y - 6.5} ${x + 6.5},${y} ${x},${y + 6.5} ${x - 6.5},${y}`, fill: '#191919', stroke: '#ffffff', 'stroke-width': who ? 0 : 2 });
+  }
+  const gateGlyph = who => `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#fff" stroke="${COL[who]}" stroke-width="2.4"/><polygon points="12,6 18,12 12,18 6,12" fill="#191919"/></svg>`;
+
+  // ====================== shared content: the same facts in every prototype ======================
+  const TITLE = 'Each diamond is one trip down and back up the cognitive hierarchy';
+  const SUB = 'A proposed agent workflow: the US Army’s cognitive hierarchy run through the Design Council’s Double Diamond. A person directs and judges; agents and code do the work.';
+  const FOOT = 'A proposal built on US Army ADP 6-0 (2026) and the Design Council’s Double Diamond. The method layer draws on 2025 and 2026 studies of language-model agents and on planning doctrine. Pairing the two models and adding the layer are this proposal’s own steps; the workflow has not been tested as a whole.';
+  const HEADS = [['DIRECT', 'before the diamonds'], ['1 DISCOVER', 'diverge: down the hierarchy'], ['2 DEFINE', 'converge: back up'], ['3 DEVELOP', 'diverge: down again'], ['4 DELIVER', 'converge: back up'], ['ACT AND ASSESS', 'after the diamonds']];
+  const STEPS = [
+    { n: 1, ttl: 'Set direction', who: 'person', tag: 'PERSON', by: 'person', row: 'U', col: 0, out: 'direction brief, budget', store: 'pinned brief', bd: 'Purpose, end state, limits. A few questions, each tied to a decision.' },
+    { n: 2, ttl: 'Plan the search', who: 'agents', tag: 'LEAD AGENT', by: 'lead agent', row: 'K', col: 1, out: 'tasks for collectors', store: 'raw log', bd: 'Turn each question into tasks: objective, output format, sources, limits.' },
+    { n: 3, ttl: 'Collect', who: 'agents', tag: 'COLLECTOR AGENTS', by: 'collector agents', row: 'D', col: 1, out: 'raw findings with sources', store: 'raw log', bd: 'Many agents in parallel, wide first, then narrow. Stored as found.' },
+    { n: 4, ttl: 'Process', who: 'code', tag: 'CODE AND TOOLS', by: 'code and tools', row: 'I', col: 2, out: 'evidence table', store: 'checked entries', bd: 'Filter, de-duplicate, structure, and tag every finding to a question.' },
+    { n: 5, ttl: 'Analyse and verify', who: 'agents', tag: 'ANALYST + VERIFIER', by: 'analyst + verifier agents', row: 'K', col: 2, out: 'graded claims, open gaps', store: 'checked entries', bd: 'Fuse findings into claims. A separate agent checks every claim.' },
+    { n: 6, ttl: 'Frame the problem', who: 'person', tag: 'PERSON', by: 'person', row: 'U', col: 2, out: 'problem frame + criteria', store: 'pinned brief', bd: 'Agents set out rival readings. The person writes the frame.' },
+    { n: 7, ttl: 'Generate options', who: 'agents', tag: 'GENERATOR AGENTS', by: 'generator agents', row: 'K', col: 3, out: 'options to test', store: 'raw log', bd: 'Several distinct approaches, from agents given different briefs.' },
+    { n: 8, ttl: 'Build and test', who: 'agents', tag: 'BUILDER AGENTS', by: 'builder agents', row: 'D', col: 3, out: 'sourced test results', store: 'raw log', bd: 'Prototype, simulate or trial every option. The results are new data.' },
+    { n: 9, ttl: 'Process results', who: 'code', tag: 'CODE AND TOOLS', by: 'code and tools', row: 'I', col: 4, out: 'comparison table', store: 'checked entries', bd: 'Put the results for every option into one comparable form.' },
+    { n: 10, ttl: 'Evaluate', who: 'agents', tag: 'EVALUATOR AGENTS', by: 'evaluator agents', row: 'K', col: 4, out: 'ranked options + risks', store: 'checked entries', bd: 'Compare options against the criteria. Evaluators did not write them.' },
+    { n: 11, ttl: 'Decide', who: 'person', tag: 'PERSON', by: 'person', row: 'U', col: 4, out: 'decision and task brief', store: 'pinned brief', bd: 'Choose or blend, accept the risk, and own the result.' },
+    { n: 12, ttl: 'Execute', who: 'agents', tag: 'AGENTS', by: 'agents', row: 'U', col: 5, out: 'delivered work', store: 'raw log', bd: 'Deliver in small steps. Test each one end to end before calling it done.' },
+    { n: 13, ttl: 'Assess', who: 'person', tag: 'PERSON, WITH AGENTS', by: 'person, with agents', row: 'K', col: 5, out: 'measured results', store: 'raw log', bd: 'Measure results against the end state. Reframe if they break the frame.' }
+  ];
+  const WINDOW = 'Every step starts in a fresh window: the pinned brief plus what its task needs from the stores.';
+  // the method layer. parts: [words, 1 = rests on a measurement | 0 = doctrine or advice only]
+  const M = {
+    2:  { name: 'Search plan',  parts: [['every question has a task', 0], ['each task: useful find, where to look, when to stop', 0], ['tried on one task first', 0]], when: ['before fan-out', 'data gate'] },
+    7:  { name: 'Options plan', parts: [['directions set first, spread on purpose', 1], ['generators get different directions, no refining before the screen', 1], ['every option screened: feasible, acceptable, suitable, complete, distinct', 0]], when: ['before fan-out', 'data gate'] },
+    8:  { name: 'Test plan',    parts: [['measures and analysis fixed before results', 1], ['tried on a known case it can fail', 0], ['what ran compared with the plan', 1]], when: ['before tests run', 'data gate'] },
+    10: { name: 'Scoring plan', parts: [['criteria and weights versioned before options open', 1], ['evaluators wrote no option, see no names', 1], ['every option scored on every criterion, alone first', 0]], when: ['before options open', 'knowledge gate'] }
+  };
+  const FLOORSRC = 'Floors: researched in their own loop, replayed on held cases, pinned by the person.';
+  const OUTSIDE = 'outside the method layer';
+
+  const checks = [];          // [label, element, allowed height] for the self-check
+  let figH = 1400;
+
+  // ====================== final: on the cards (from prototype G1) ======================
+  function buildG1() {
+    const colW = 251, colX = [160, 431, 702, 973, 1244, 1515];
+    const cx = i => colX[i] + colW / 2, right = i => colX[i] + colW;
+    const hP = 100, hK = 354, hD = 320, hA = 124, gap = 34;
+    const hFit = { 2: 286, 10: 320 };   // a card with a shorter plan ends where its plan ends
+    const rowY = { U: 322 }; rowY.K = rowY.U + hP + gap; rowY.I = rowY.K + hK + gap; rowY.D = rowY.I + hP + gap;
+    const gridBottom = rowY.D + hD;
+    const bnd = { UK: rowY.K - gap / 2, KI: rowY.I - gap / 2, ID: rowY.D - gap / 2 };
+
+    H('title', 30, 26, 1736, null, TITLE);
+    H('subtitle', 30, 72, 1736, null, SUB);
+
+    // diamonds: two outlines, the three points where a person judges
+    const cy = 178, hh = 38;
+    const b01 = (right(0) + colX[1]) / 2, b12 = (right(1) + colX[2]) / 2, b23 = (right(2) + colX[3]) / 2, b34 = (right(3) + colX[4]) / 2, b45 = (right(4) + colX[5]) / 2;
+    [[b01, b12, b23], [b23, b34, b45]].forEach(([xL, xM, xR]) =>
+      S('polygon', { points: `${xL},${cy} ${xM},${cy - hh} ${xR},${cy} ${xM},${cy + hh}`, fill: '#f8f8f8', stroke: '#bdbdbd', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
+    [[b01, 'direction', 'end', -15, 5], [b23, 'problem frame', 'middle', 0, -hh + 6], [b45, 'decision', 'start', 15, 5]].forEach(([x, t, anchor, dx, dy]) => {
+      S('circle', { cx: x, cy: cy, r: 8.5, fill: COL.person, stroke: '#ffffff', 'stroke-width': 2.5 });
+      S('text', { x: x + dx, y: cy + dy, 'text-anchor': anchor, 'font-size': 14, 'font-weight': 600, fill: '#191919', 'font-family': FONT }, t);
+    });
+    H('dtitle', b01, 104, b23 - b01, null, '<b>FIRST DIAMOND: THE PROBLEM</b><span>designing the right thing</span>');
+    H('dtitle', b23, 104, b45 - b23, null, '<b>SECOND DIAMOND: THE SOLUTION</b><span>designing the thing right</span>');
+    H('note', 30, 158, 250, null, 'Width shows how many pieces are in play.');
+
+    // column heads
+    HEADS.forEach(([a, b], i) => H('colhead', colX[i] + 4, 236, colW, null, `<b>${a}</b><span>${b}</span>`));
+    S('line', { x1: 30, y1: 284, x2: RIGHT, y2: 284, stroke: '#c2c2c2', 'stroke-width': 1 });
+
+    // rows
+    Object.entries({ U: 'UNDERSTANDING', K: 'KNOWLEDGE', I: 'INFORMATION', D: 'DATA' }).forEach(([k, name]) => { H('rowname', 30, rowY[k] + 8, null, null, name).style.fontSize = '13px'; });
+    [['UK', '↑ JUDGMENT APPLIED', 'agents', 'knowledge gate', 'a separate agent'], ['KI', '↑ ANALYSED', 'code', 'information gate', 'fixed code'], ['ID', '↑ PROCESSED', 'code', 'data gate', 'fixed code']].forEach(([k, t, who, g, by]) => {
+      S('line', { x1: 30, y1: bnd[k], x2: right(4), y2: bnd[k], stroke: '#dcdcdc', 'stroke-width': 1 });
+      H('bnd bndg', 30, bnd[k] - 11, null, 22, `${t}<span class="g">${gateGlyph(who).replace('width="24" height="24"', 'width="20" height="20"')}<span><b>${g}:</b> ${by}</span></span>`);
+    });
+    // the column after the diamonds sits outside the hierarchy grid
+    S('rect', { x: colX[5] - 10, y: rowY.U - 12, width: colW + 20, height: gridBottom - rowY.U + 24, rx: 12, fill: '#f6f6f6' });
+
+    // cards
+    const hOf = s => hFit[s.n] || (M[s.n] ? (s.row === 'D' ? hD : hK) : (s.n === 13 ? hA : hP));
+    STEPS.forEach(s => {
+      const m = M[s.n];
+      const panel = m ? `<div class="panel" data-m><b class="pn">${m.name.toUpperCase()}</b><ul>${m.parts.map(([t, meas]) => `<li class="${meas ? '' : 'd'}">${t}</li>`).join('')}</ul><div class="chk"><b>CODE CHECKS</b><span><i>form</i>${m.when[0]}</span><span><i>trace</i>at the ${m.when[1]}</span></div></div>` : '';
+      const re = s.n === 13 ? '<div class="re">frame broken: <b>reframe</b> at 6</div>' : '';
+      const d = H('card ' + s.who, colX[s.col], rowY[s.row], colW, hOf(s),
+        `<div class="tag"><i></i>${s.tag}</div><div class="ttl"><span class="n">${s.n}</span>${s.ttl}</div><div class="out">${s.out}</div>${re}${panel}`);
+      d.dataset.place = 'card' + s.n;
+      checks.push(['card ' + s.n, d, hOf(s)]);
+    });
+
+    // main flow
+    const yU = rowY.U + hP / 2, yOutD = rowY.D + 62;
+    solid(`M${right(0)},${yU} H${cx(1)} V${rowY.K}`);                    // 1 -> 2
+    solid(`M${cx(1)},${rowY.K + hFit[2]} V${rowY.D}`);                   // 2 -> 3
+    solid(`M${right(1)},${yOutD} H${cx(2)} V${rowY.I + hP}`);            // 3 -> 4
+    solid(`M${cx(2)},${rowY.I} V${rowY.K + hP}`);                        // 4 -> 5
+    solid(`M${cx(2)},${rowY.K} V${rowY.U + hP}`);                        // 5 -> 6
+    solid(`M${right(2)},${yU} H${cx(3)} V${rowY.K}`);                    // 6 -> 7
+    solid(`M${cx(3)},${rowY.K + hK} V${rowY.D}`);                        // 7 -> 8
+    solid(`M${right(3)},${yOutD} H${cx(4)} V${rowY.I + hP}`);            // 8 -> 9
+    solid(`M${cx(4)},${rowY.I} V${rowY.K + hFit[10]}`);                  // 9 -> 10
+    solid(`M${cx(4)},${rowY.K} V${rowY.U + hP}`);                        // 10 -> 11
+    solid(`M${right(4)},${yU} H${colX[5]}`);                             // 11 -> 12
+    solid(`M${cx(5)},${rowY.U + hP} V${rowY.K}`);                        // 12 -> 13
+    const storesY = gridBottom + 66, xNew = right(5) - 16;
+    solid(`M${xNew},${rowY.K + hA} V${storesY}`);                        // 13 -> raw log
+    H('lbl r', xNew - 122, rowY.D + 40, 110, null, 'results return<br>as <b>new data</b>');
+    const oo = H('lbl m', colX[5] + 12, rowY.K + hA + 14, 190, null, OUTSIDE);
+    oo.dataset.m = ''; oo.dataset.place = 'outside';
+
+    // gates on the way up: ring colour says who runs them
+    [cx(2), cx(4)].forEach(x => { gate(x, bnd.ID, 'code'); gate(x, bnd.KI, 'code'); gate(x, bnd.UK, 'agents'); });
+
+    // loops
+    const yK5 = rowY.K + 50;
+    dash(`M${colX[2]},${yK5} H${colX[2] - 10} V${rowY.D + 30} H${right(1)}`);          // ask again
+    dash(`M${colX[4]},${yK5} H${colX[4] - 10} V${rowY.D + 30} H${right(3)}`);          // test again
+    dash(`M${colX[4]},${rowY.U + 28} H${right(2)}`);                                  // reframe
+    H('lbl r', colX[2] - 126, rowY.I + 26, 108, null, 'gap or<br>contradiction:<br><b>ask again</b>');
+    H('lbl r', colX[4] - 126, rowY.I + 34, 108, null, 'open question:<br><b>test again</b>');
+    H('lbl c', colX[3], rowY.U + 4, colW, null, 'no option fits: <b>reframe</b>');
+
+    // fast path
+    S('path', { d: `M${colX[0] + 200},${rowY.U} V${rowY.U - 16} H${cx(4)} V${rowY.U}`, fill: 'none', stroke: INK2, 'stroke-width': 1.6, 'stroke-dasharray': '1.5 5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'marker-end': 'url(#ah2)' });
+    S('circle', { cx: colX[0] + 200, cy: rowY.U - 5, r: 3.6, fill: INK2 });
+    H('lbl', colX[0] + 212, rowY.U - 37, 700, null, '<b>Fast path</b> for familiar, urgent or low-stakes work');
+
+    // stores
+    H('win', colX[0], gridBottom + 34, 1100, null, WINDOW);
+    const sW = (RIGHT - colX[0] - 32) / 3;
+    [['PINNED BRIEF', 'a person’s words, word for word; written at 1, 6 and 11'], ['CHECKED ENTRIES', 'information and knowledge; entered only through a gate'], ['RAW LOG', 'data, as found']].forEach(([t, txt], i) => {
+      const d = H('store', colX[0] + i * (sW + 16), storesY, sW, 58, `<b>${t}</b>${txt}`);
+      checks.push(['store ' + t, d, 58]);
+    });
+    // the method layer's key in one row, the rest of the key in the next
+    const my = storesY + 80;
+    H('legend mleg', 30, my, 1736, null,
+      `<span data-m><b class="ml">METHOD LAYER</b></span>` +
+      `<span data-m><i class="pb"></i>plan on a form; its parts are the floor: what code checks for</span>` +
+      `<span data-m><i class="f"></i>measured<i class="h" style="margin-left:10px"></i>doctrine or advice</span>` +
+      `<span data-m data-place="floorsource">${FLOORSRC}</span>`);
+    const ly = my + 32;
+    H('legend', 30, ly, 1736, null,
+      `<span><i style="background:${COL.person}"></i>Person</span>` +
+      `<span><i style="background:${COL.agents}"></i>Reasoning agents</span>` +
+      `<span><i style="background:${COL.code}"></i>Code and tools</span>`);
+    H('foot', 30, ly + 34, 1736, null, FOOT);
+    figH = ly + 34 + 44 + 14;
+  }
+
+  // ====================== alternative: map and table (from prototype G2) ======================
+  function buildG2() {
+    H('title', 30, 26, 1736, null, TITLE);
+    H('subtitle', 30, 72, 1736, null, SUB);
+
+    // ---- the map ----
+    const X0 = 268, CW = 248, colL = i => X0 + CW * i;
+    const top = 176, RH = 100, rowC = { U: top + 62, K: top + RH + 50, I: top + 2 * RH + 50, D: top + 3 * RH + 50 };
+    const bottom = top + 4 * RH;
+    const bndY = { UK: top + RH, KI: top + 2 * RH, ID: top + 3 * RH };
+    // the column after the diamonds
+    S('rect', { x: colL(5), y: top, width: RIGHT - colL(5), height: 4 * RH, fill: '#f4f4f4' });
+    // the two diamonds, faint, behind the path
+    [[1, 'FIRST DIAMOND: THE PROBLEM'], [3, 'SECOND DIAMOND: THE SOLUTION']].forEach(([c, t]) => {
+      S('polygon', { points: `${colL(c)},${top + 2 * RH} ${colL(c + 1)},${top} ${colL(c + 2)},${top + 2 * RH} ${colL(c + 1)},${bottom}`, fill: '#fafafa', stroke: '#d0d0d0', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+      H('dtitle', colL(c), 106, 2 * CW, null, `<b>${t}</b>`);
+      S('path', { d: `M${colL(c) + 6},${128} H${colL(c + 2) - 6}`, fill: 'none', stroke: '#bdbdbd', 'stroke-width': 1.5 });
+    });
+    ['DIRECT', '1 DISCOVER', '2 DEFINE', '3 DEVELOP', '4 DELIVER', 'ACT AND ASSESS'].forEach((t, i) => H('colhead', colL(i) + 10, 140, CW - 12, null, `<b>${t}</b>`));
+    S('line', { x1: 30, y1: top, x2: RIGHT, y2: top, stroke: '#c2c2c2', 'stroke-width': 1 });
+    S('line', { x1: 30, y1: bottom, x2: RIGHT, y2: bottom, stroke: '#c2c2c2', 'stroke-width': 1 });
+    for (let i = 1; i <= 5; i++) S('line', { x1: colL(i), y1: top, x2: colL(i), y2: bottom, stroke: '#ececec', 'stroke-width': 1 });
+    Object.entries({ U: 'UNDERSTANDING', K: 'KNOWLEDGE', I: 'INFORMATION', D: 'DATA' }).forEach(([k, name]) => H('rowname', 30, rowC[k] - 9 - (k === 'U' ? 12 : 0), null, null, name));
+    [['UK', 'knowledge gate · a separate agent'], ['KI', 'information gate · fixed code'], ['ID', 'data gate · fixed code']].forEach(([k, t]) => {
+      S('line', { x1: X0 - 6, y1: bndY[k], x2: colL(5), y2: bndY[k], stroke: '#d9d9d9', 'stroke-width': 1 });
+      H('lbl r', 30, bndY[k] - 9, X0 - 44, null, t).style.whiteSpace = 'nowrap';
+    });
+
+    // dots on one path: two straight runs down, two straight runs up
+    const P = {};
+    const x1 = colL(0) + 150, x3 = colL(1) + 232, x6 = colL(2) + 196, x8 = colL(3) + 232, x11 = colL(4) + 196;
+    P[1] = [x1, rowC.U]; P[3] = [x3, rowC.D]; P[6] = [x6, rowC.U]; P[8] = [x8, rowC.D]; P[11] = [x11, rowC.U];
+    const lerp = (a, b, y) => [a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]), y];
+    P[2] = lerp(P[1], P[3], rowC.K); P[4] = lerp(P[3], P[6], rowC.I); P[5] = lerp(P[3], P[6], rowC.K);
+    P[7] = lerp(P[6], P[8], rowC.K); P[9] = lerp(P[8], P[11], rowC.I); P[10] = lerp(P[8], P[11], rowC.K);
+    P[12] = [colL(5) + 96, rowC.U]; P[13] = [colL(5) + 96, rowC.K];
+    const r = n => (n === 1 || n === 6 || n === 11) ? 17 : 14;
+    // line pieces between dot rims
+    function seg(a, b, fn) {
+      const [ax, ay] = P[a], [bx, by] = P[b], L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L;
+      fn(`M${(ax + ux * (r(a) + 2)).toFixed(1)},${(ay + uy * (r(a) + 2)).toFixed(1)} L${(bx - ux * (r(b) + 4)).toFixed(1)},${(by - uy * (r(b) + 4)).toFixed(1)}`);
+    }
+    for (let n = 1; n < 13; n++) seg(n, n + 1, solid);
+
+    // loops, fast path, new data
+    dash(`M${P[5][0] - r(5) - 2},${P[5][1]} H${P[3][0]} V${P[3][1] - r(3) - 4}`);                      // ask again
+    dash(`M${P[10][0] - r(10) - 2},${P[10][1]} H${P[8][0]} V${P[8][1] - r(8) - 4}`);                   // test again
+    dash(`M${P[11][0] - r(11) - 2},${P[11][1]} H${P[6][0] + r(6) + 4}`);                               // reframe 11 -> 6
+    const yLow = bottom + 20;
+    dash(`M${P[13][0]},${P[13][1] + r(13) + 2} V${yLow} H${P[6][0]} V${P[6][1] + r(6) + 4}`);          // reframe 13 -> 6
+    const storesY = bottom + 46, xNew = RIGHT - 44;
+    solid(`M${P[12][0] + r(12) + 2},${P[12][1]} H${xNew} V${storesY}`);                               // new data
+    dotted(`M${P[1][0]},${P[1][1] - r(1) - 2} V${top + 22} H${P[11][0]} V${P[11][1] - r(11) - 4}`);    // fast path
+    H('lbl', P[3][0] + 10, P[5][1] + 8, 120, null, '<b>ask again</b>');
+    H('lbl', P[8][0] + 10, P[10][1] + 8, 120, null, '<b>test again</b>');
+    H('lbl c', P[6][0] + 60, P[6][1] - 24, P[11][0] - P[6][0] - 120, null, 'no option fits: <b>reframe</b>');
+    { const l = H('lbl c', (P[6][0] + P[13][0]) / 2 - 92, yLow - 9, 184, null, 'frame broken: <b>reframe</b>'); l.style.background = '#ffffff'; }
+    H('lbl', P[1][0] + 14, top + 2, 520, null, '<b>fast path</b>: familiar, urgent or low-stakes work');
+    H('lbl r', xNew - 110, rowC.I - 17, 100, null, 'results return<br>as <b>new data</b>');
+
+    // gates where the way up crosses a level
+    [[3, 6], [8, 11]].forEach(([a, b]) => { const g = y => lerp(P[a], P[b], y); gate(...g(bndY.ID), 'code'); gate(...g(bndY.KI), 'code'); gate(...g(bndY.UK), 'agents'); });
+
+    // dots
+    STEPS.forEach(s => {
+      const [x, y] = P[s.n];
+      if (M[s.n]) S('circle', { cx: x, cy: y, r: r(s.n) + 5.5, fill: '#ffffff', stroke: PUR, 'stroke-width': 3 });
+      S('circle', { cx: x, cy: y, r: r(s.n), fill: COL[s.who], stroke: '#ffffff', 'stroke-width': M[s.n] ? 0 : 2 });
+      S('text', { x: x, y: y + 4.6, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#ffffff', 'font-family': FONT }, String(s.n));
+    });
+
+    // ---- stores ----
+    H('win', 30, storesY + 11, 640, null, WINDOW.replace(' from the stores', ''));
+    const pills = [['PINNED BRIEF', 'a person’s words, word for word', 348], ['CHECKED ENTRIES', 'only through a gate', 308], ['RAW LOG', 'as found', 170]];
+    let px = RIGHT; const pillX = [];
+    pills.slice().reverse().forEach(p => { px -= p[2]; pillX.unshift(px); px -= 12; });
+    pills.forEach(([t, txt, w], i) => H('pill', pillX[i], storesY, w, 40, `<b>${t}</b>${txt}`));
+
+    // ---- the table ----
+    const ty = storesY + 66;
+    const W = [44, 176, 170, 215, 130, 130, 570, 281];
+    const colgroup = '<colgroup>' + W.map(w => `<col style="width:${w}px">`).join('') + '</colgroup>';
+    const head1 = `<tr><th colspan="5"></th><th class="m rule" colspan="3" data-m data-place="thead"><b>METHOD</b>Each purple step starts with a plan on a form. Its required parts are the floor: what code checks for.</th></tr>`;
+    const head2 = `<tr><th>#</th><th>STEP</th><th>WHO</th><th>HANDS ON</th><th>WRITES TO</th><th class="m" data-m>PROCEDURE</th><th class="m" data-m>FLOOR</th><th class="m" data-m>CODE CHECKS</th></tr>`;
+    const body = STEPS.map(s => {
+      const m = M[s.n];
+      const lead = `<td><span class="nb${m ? ' ring' : ''}" style="background:${COL[s.who]}">${s.n}</span></td><td class="st">${s.ttl}</td><td><span class="who"><i style="background:${COL[s.who]}"></i>${s.by}</span></td><td>${s.out}</td><td>${s.store}</td>`;
+      let rest = '<td></td><td></td><td></td>';
+      if (m) rest = `<td class="m pn" data-m>${m.name}</td><td class="m" data-m>${m.parts.map(([t, meas]) => `<span class="p dot${meas ? '' : ' d'}">${t}</span>`).join('')}</td><td class="m" data-m><span class="p ck"><i>form</i>${m.when[0]}</span><span class="p ck"><i>trace</i>at the ${m.when[1]}</span></td>`;
+      if (s.n === 12) rest = `<td class="off" colspan="3" rowspan="2" data-m data-place="outside">${OUTSIDE}</td>`;
+      if (s.n === 13) rest = '';
+      return `<tr data-place="row${s.n}">${lead}${rest}</tr>`;
+    }).join('');
+    const tbl = H('tablebox', 40, ty, 1716, null, `<table class="steps">${colgroup}<thead>${head1}${head2}</thead><tbody>${body}</tbody></table>`);
+    window.__after = () => {
+      const tb = tbl.offsetTop + tbl.offsetHeight;
+      H('legend mleg', 40, tb + 14, 1716, null,
+        `<span data-m><i class="f"></i>measured<i class="h" style="margin-left:10px"></i>doctrine or advice</span>` +
+        `<span data-m data-place="floorsource">${FLOORSRC}</span>`);
+      H('legend', 30, tb + 46, 1736, null,
+        `<span><i style="background:${COL.person}"></i>Person</span>` +
+        `<span><i style="background:${COL.agents}"></i>Reasoning agents</span>` +
+        `<span><i style="background:${COL.code}"></i>Code and tools</span>` +
+        `<span>${gateGlyph('code')}${gateGlyph('agents')}gate on the way up; the ring shows who runs it</span>` +
+        `<span><svg width="34" height="10" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="#6a6a6a" stroke-width="1.6" stroke-dasharray="6 5"/></svg>loop back</span>`);
+      H('foot', 30, tb + 84, 1736, null, FOOT);
+      figH = tb + 84 + 44 + 14;
+    };
+  }
+
+  ({ final: buildG1, alt: buildG2 })[variant]();
+
+  // ---------- self-check: nothing may spill out of its box ----------
+  document.fonts.ready.then(() => {
+    if (window.__after) window.__after();
+    fig.style.height = figH + 'px';
+    draw.setAttribute('height', figH); draw.setAttribute('viewBox', `0 0 1796 ${figH}`);
+    const problems = [], slack = [];
+    checks.forEach(([id, d, box]) => {
+      d.style.height = 'auto';
+      const natural = d.offsetHeight;
+      d.style.height = box + 'px';
+      slack.push(`${id}:${box - natural}`);
+      if (natural > box) problems.push(`${id}: needs ${natural}px, has ${box}px`);
+    });
+    fig.querySelectorAll('.tag, .lbl, .legend, .strip, .pill, .subtitle, .title, .colhead b, .cell .hd').forEach(d => { if (d.scrollWidth > d.clientWidth + 1) problems.push(`text wider than its box: ${d.textContent.slice(0, 40)}`); });
+    let lowest = 0;
+    fig.querySelectorAll('.abs').forEach(d => { lowest = Math.max(lowest, d.offsetTop + d.offsetHeight); if (d.offsetLeft + d.offsetWidth > 1796) problems.push(`leaves the figure on the right: ${d.textContent.slice(0, 30)}`); });
+    if (lowest > figH - 10) problems.push(`lowest box ends at ${lowest}px, figure is ${figH}px`);
+    window.__layout = { problems, slack, footBottom: lowest, figHeight: figH };
+  });
+})();
+</script>
+</body>
+</html>

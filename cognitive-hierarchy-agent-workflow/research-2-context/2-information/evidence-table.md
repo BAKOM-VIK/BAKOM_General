@@ -1,0 +1,400 @@
+# Evidence table (built by script from the stored paper index)
+
+Sentences are copied word for word from the abstracts; `1 author` marks single-author preprints.
+
+## Q1. How output changes as the context grows (19 papers)
+
+- **Length Is Cheap, Competition Is Not: Attention Predicts Context Rot in Retrieval** (Yinuo Liu, 2026-11-03 · 1 author) [arxiv:2611.04169](https://arxiv.org/abs/2611.04169)
+  - Across 126,473 trials it explains up to 58% of the variance in loss; log length explains at most 8%.
+  - The masked-filler protocol behind the claim that length alone hurts reproduces on MMLU (11 to 18 points lost at 30K tokens), but fails a visible control in retrieval: masking costs 45 accuracy points at 32K tokens, while the same filler left visible costs none.
+- **MEMENTO: Learning Context Management for Long Context Processing Agents** (Yunfan Zhang et al., 2026-10-30) [arxiv:2611.00244](https://arxiv.org/abs/2611.00244)
+  - On book-level question answering across four benchmarks, with books of up to 2.5M tokens, MEMENTO raises Qwen3-8B's accuracy from 36.9% to 67.8% while never holding more than 20K tokens in context.
+  - It outperforms GPT-5.5 agent in the same harness (13.1%) and full book context (56.7%) at less than 1/50 the cost.
+  - It also nearly matches a 100x larger GLM-5.3 agent (69.3%) at 1/9 the cost, and comes within 6.4 points of GLM-5.3 full context at 1/26 the cost.
+- **Emergence World: Adversarial Stress-Testing of Long-Horizon Multi-Agent Systems** (Deepak Akkil et al., 2026-09-15) [arxiv:2609.17320](https://arxiv.org/abs/2609.17320)
+  - Across 16 days, the agents generated more than 850,000 LLM calls and nearly 50 billion tokens while pursuing goals, using/creating tools, maintaining persistent memory, and governing shared institutions.
+- **The First Drop of Ink: Nonlinear Impact of Distracting Information in Long-Context Reasoning** (Muhan Gao et al., 2026-08-20) [arxiv:2605.10828](https://arxiv.org/abs/2605.10828)
+- **Context Poisoning as Extreme-Value Attention Interference in Long-Context Language Models** (Meysam Ghaffari et al., 2026-08-12) [arxiv:2609.22101](https://arxiv.org/abs/2609.22101)
+- **The Horizon Gap: Planning, Memory, Execution, Training, and Evaluation for Long-Horizon LLM Agents** (Mingguang Chen et al., 2026-08-07) [arxiv:2608.06663](https://arxiv.org/abs/2608.06663)
+  - We call this the horizon gap and survey 1,547 arXiv papers (2024-2026) collected via systematic seed harvest with a disclosed 26.8% bleed filter, extended by targeted supplementation.
+- **What to Keep, What to Forget: A Rate--Distortion View of Memory Compaction in LLMs and Agents** (Ashwin Gerard Colaco et al., 2026-07-09) [arxiv:2607.08032](https://arxiv.org/abs/2607.08032)
+- **Diagnosing and Mitigating Context Rot in Long-horizon Search** (Shijie Xia et al., 2026-06-29) [arxiv:2606.29718](https://arxiv.org/abs/2606.29718)
+  - For parallel sampling, we develop a behavior-aware filtering strategy and observe a performance gain of 2.6% to 4.9% across three aggregation methods.
+- **SeDT: Sentence-Transformer Decision-Transformer Conditioning for Multi-Turn Conversation Reliability** (Ramakrishna Vamsi Setti et al., 2026-05-26) [arxiv:2605.26788](https://arxiv.org/abs/2605.26788)
+  - Large language models (LLMs) achieve impressive performance when a task is fully specified in a single turn, yet the same models lose up to 39% of that performance when the identical task is revealed incrementally across multiple turns, a phenomenon documented at scale as Lost in Conversation.
+  - Crucially, this collapse is almost entirely a reliability failure; the best case, the aptitude only falls 16%, while the unreliability more than doubles (+112%).
+  - Evaluated on the Lost-in-Conversation benchmark in three LLMs and three generation tasks, SeDT outperforms the sharded baseline in all nine model-task combinations, with gains up to +37.7% in mean performance P and simultaneous reductions in unreliability in seven of the nine combinations.
+- **Positional Failures in Long-Context LLMs: A Blind Spot in Reasoning Benchmarks** (Chuyifei Zhang et al., 2026-05-22) [arxiv:2605.23170](https://arxiv.org/abs/2605.23170)
+  - MiMo-v2-Flash drops 88pp at 64K under withsolutions filler (middle accuracy 8%).
+  - Newer releases show smaller drops: at 64K, three of four stay within +/-6pp of end-position accuracy; MiMo-V2.5-Pro narrows the MiMo-v2-Flash 88pp drop to 32pp.
+  - Under questionsonlyv2 filler, middle-position drops persist across all four (range -16pp to -56pp across 8K, 32K, 64K).
+- **MT-OSC: Path for LLMs that Get Lost in Multi-Turn Conversation** (Jyotika Singh et al., 2026-04-09) [arxiv:2604.08782](https://arxiv.org/abs/2604.08782)
+  - MT-OSC employs a Condenser Agent that uses a few-shot inference-based Condenser and a lightweight Decider to selectively retain essential information, reducing token counts by up to 72% in 10-turn dialogues.
+- **DySCO: Dynamic Attention-Scaling Decoding for Long-Context Language Models** (Xi Ye et al., 2026-02-25) [arxiv:2602.22175](https://arxiv.org/abs/2602.22175)
+  - Across multiple instruction-tuned and reasoning models, DYSCO consistently improves performance on challenging long-context reasoning benchmarks, yielding relative gains of up to 25% on MRCR and LongBenchV2 at 128K context length with modest additional compute.
+- **GPT-5 vs Other LLMs in Long Short-Context Performance** (Nima Esmi et al., 2026-02-15) [arxiv:2602.14188](https://arxiv.org/abs/2602.14188)
+  - The results show that as the input volume on the social media dataset exceeds 5K posts (70K tokens), the performance of all models degrades significantly, with accuracy dropping to around 50-53% for 20K posts.
+  - Notably, in the GPT-5 model, despite the sharp decline in accuracy, its precision remained high at approximately 95%, a feature that could be highly effective for sensitive applications like depression detection.
+- **Quantifying Laziness, Decoding Suboptimality, and Context Degradation in Large Language Models** (Yiqing Ma et al., 2025-12-19) [arxiv:2512.20662](https://arxiv.org/abs/2512.20662)
+- **Context Length Alone Hurts LLM Performance Despite Perfect Retrieval** (Yufeng Du et al., 2025-10-06) [arxiv:2510.05381](https://arxiv.org/abs/2510.05381)
+  - Our systematic experiments across 5 open- and closed-source LLMs on math, question answering, and coding tasks reveal that, even when models can perfectly retrieve all relevant information, their performance still degrades substantially (13.9%--85%) as input length increases but remains well within the models' claimed lengths.
+  - On RULER, we observe a consistent improvement of GPT-4o up to 4% on an already strong baseline.
+- **Evaluating the Sensitivity of LLMs to Prior Context** (Robert Hankache et al., 2025-05-29) [arxiv:2506.00069](https://arxiv.org/abs/2506.00069)
+  - Our findings reveal that LLM performance on multiple-choice questions can degrade dramatically in multi-turn interactions, with performance drops as large as 73% for certain models.
+  - Even highly capable models such as GPT-4o exhibit up to a 32% decrease in accuracy.
+- **Lost in the Haystack: Smaller Needles are More Difficult for LLMs to Find.** (Owen Bianchi et al., 2025-05-23) [pmcid:PMC12478432](https://pmc.ncbi.nlm.nih.gov/articles/PMC12478432/)
+- **Technical Report: Evaluating Goal Drift in Language Model Agents** (Rauno Arike et al., 2025-05-05) [arxiv:2505.02709](https://arxiv.org/abs/2505.02709)
+  - We demonstrate that while the best-performing agent (a scaffolded version of Claude 3.5 Sonnet) maintains nearly perfect goal adherence for more than 100,000 tokens in our most difficult evaluation setting, all evaluated models exhibit some degree of goal drift.
+- **NoLiMa: Long-Context Evaluation Beyond Literal Matching** (Ali Modarressi et al., 2025-02-07) [arxiv:2502.05167](https://arxiv.org/abs/2502.05167)
+  - At 32K, for instance, 11 models drop below 50% of their strong short-length baselines.
+  - Even GPT-4o, one of the top-performing exceptions, experiences a reduction from an almost-perfect baseline of 99.3% to 69.7%.
+
+## Q2. Context practices that are reported to work (12 papers)
+
+- **MEMENTO: Learning Context Management for Long Context Processing Agents** (Yunfan Zhang et al., 2026-10-30) [arxiv:2611.00244](https://arxiv.org/abs/2611.00244)
+  - On book-level question answering across four benchmarks, with books of up to 2.5M tokens, MEMENTO raises Qwen3-8B's accuracy from 36.9% to 67.8% while never holding more than 20K tokens in context.
+  - It outperforms GPT-5.5 agent in the same harness (13.1%) and full book context (56.7%) at less than 1/50 the cost.
+  - It also nearly matches a 100x larger GLM-5.3 agent (69.3%) at 1/9 the cost, and comes within 6.4 points of GLM-5.3 full context at 1/26 the cost.
+- **RECAP: Training Long-horizon LLM Agents with Context Compaction** (Yulun Jiang et al., 2026-10-19) [arxiv:2611.31258](https://arxiv.org/abs/2611.31258)
+  - Experiments on Qwen3.5-4B show that RECAP consistently outperforms the task-reward-only RL baselines on both environments, leading to an absolute improvement of 4.6% and 4.3% on BrowseComp-plus and SWE-bench Verified, respectively.
+- **Context as an Environment: Programmatic Context Management for Long-Horizon Agents** (Yin Lin et al., 2026-08-21) [arxiv:2608.21690](https://arxiv.org/abs/2608.21690)
+  - With Qwen3.8-Max as the backbone, Scroll achieves 94.8% on LongMemEvalS; 73.1% on BEAM₁0M, surpassing the best published memory system by 5.1 points; and 86.7% on LOCA₂56K, exceeding the best published long-horizon agent by 37.4 points.
+- **HyMem: Hierarchical Context Management for Long-Horizon Agents via Information Isolation** (XinQi Wang et al., 2026-08-16) [arxiv:2608.15703](https://arxiv.org/abs/2608.15703)
+  - Experiments on GAIA and Browsecomp-plus show that, with DeepSeek-V4, HyMem achieves average Pass@1 scores of 66.7% and 61.3%, outperforming the strongest baseline by 6.1 and 4.7 percentage points, respectively.
+- **DTOC: Dynamic Tool Output Compression for Adaptive Context Management in AI Agents** (Abhay Chaturvedi et al., 2026-08-06) [arxiv:2609.26121](https://arxiv.org/abs/2609.26121)
+  - Experiments on DeepSWE reveal model-dependent effects: for responsive models (Sonnet 4.6, GPT-5.4), DTOC reduces input tokens (10.3 and 12.7%) and agent steps (2.4 and 32.3%), while increasing solve rates (2.5 and 1.5 times higher) and lowering cost per solved task (3 and 3.5 times lower cost per solved task).
+- **What to Keep, What to Forget: A Rate--Distortion View of Memory Compaction in LLMs and Agents** (Ashwin Gerard Colaco et al., 2026-07-09) [arxiv:2607.08032](https://arxiv.org/abs/2607.08032)
+- **Diagnosing and Mitigating Context Rot in Long-horizon Search** (Shijie Xia et al., 2026-06-29) [arxiv:2606.29718](https://arxiv.org/abs/2606.29718)
+  - For parallel sampling, we develop a behavior-aware filtering strategy and observe a performance gain of 2.6% to 4.9% across three aggregation methods.
+- **Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents** (Shiyang Chen, 2026-06-21 · 1 author) [arxiv:2606.22528](https://arxiv.org/abs/2606.22528)
+  - Across 1,323 episodes, violation rises from 0% with the policy in full context to 30% after compaction, reaching 59% for some models; when the constraint survives the summary, violation remains 0%, but when it is dropped, violation reaches 38%.
+  - Finally, we propose Constraint Pinning, a simple training-free mitigation that quarantines governance constraints from lossy compaction and restores violation to 0% in our benchmark.
+- **Less Context, Better Agents: Efficient Context Engineering for Long-Horizon Tool-Using LLM Agents** (Abhilasha Lodha et al., 2026-06-08) [arxiv:2606.10209](https://arxiv.org/abs/2606.10209)
+  - The no-user-model baseline achieves only 8.0% complete itemization.
+  - Full-context retention improves completion to 71.0%, but consumes 1,480,996 tokens and 14.56 hours per benchmark.
+  - Pruning to the last 5 tool calls improves completion to 79.0% while reducing token use to 535,274 and runtime to 5.39 hours.
+- **Building Effective AI Coding Agents for the Terminal: Scaffolding, Harness, Context Engineering, and Lessons Learned** (Nghi D. Q. Bui, 2026-03-05 · 1 author) [arxiv:2603.05344](https://arxiv.org/abs/2603.05344)
+- **Context as a Tool: Context Management for Long-Horizon SWE-Agents** (Shukai Liu et al., 2025-12-26) [arxiv:2512.22087](https://arxiv.org/abs/2512.22087)
+  - Experiments on SWE-Bench-Verified demonstrate that SWE-Compressor reaches a 57.6% solved rate and significantly outperforms ReAct-based agents and static compression baselines, while maintaining stable and scalable long-horizon reasoning under a bounded context budget.
+- **ACON: Optimizing Context Compression for Long-horizon LLM Agents** (Minki Kang et al., 2025-10-01) [arxiv:2510.00615](https://arxiv.org/abs/2510.00615)
+  - Experiments on AppWorld, OfficeBench, and Multi-objective QA demonstrate that ACON reduces peak token usage by 26-54% while improving task success over existing compression baselines.
+  - Notably, it enables smaller LMs to function effectively as long-horizon agents, achieving up to 46% performance improvement by mitigating context distraction.
+
+## Q3. What is lost or corrupted at hand-offs and in memory (34 papers)
+
+- **When Does a Memory Descendant Need Repair? Structural Lineage vs. Stale State in Persistent Agent Memory** (Joongwon Chae et al., 2026-11-26) [arxiv:2611.35443](https://arxiv.org/abs/2611.35443)
+  - In the controlled testbed, LLM material-support provenance reaches 95-100% of stale state despite covering only about half of structural descendants at greater depth.
+- **Recursive Semantic Divergence for LLM Agent Consistency** (Harshavardhan Abichandani et al., 2026-10-08) [arxiv:2610.33012](https://arxiv.org/abs/2610.33012)
+  - When used as a reward signal for fine-tuning, RSD reduces AUC coefficient of variation (CV) by up to 30.9% on tau2-bench and 50.5% on ToolSandbox.
+- **Clarification Is Not Correction: LLMs Fail to Let Go** (Jianzhe Lin et al., 2026-09-21) [arxiv:2609.25337](https://arxiv.org/abs/2609.25337)
+- **Emergence World: Adversarial Stress-Testing of Long-Horizon Multi-Agent Systems** (Deepak Akkil et al., 2026-09-15) [arxiv:2609.17320](https://arxiv.org/abs/2609.17320)
+  - Across 16 days, the agents generated more than 850,000 LLM calls and nearly 50 billion tokens while pursuing goals, using/creating tools, maintaining persistent memory, and governing shared institutions.
+- **Useful Memories Become Faulty When Continuously Updated by LLMs** (Dylan Zhang et al., 2026-08-29) [arxiv:2605.12978](https://arxiv.org/abs/2605.12978)
+  - More surprisingly, even when consolidating from ground-truth solutions, GPT-5.4 fails on 54% of a set of ARC-AGI problems it had previously solved without memory.
+- **MemGuard: Persisting Verifier Signals for LLM-Agent Memory Governance** (Haoyu Wang et al., 2026-08-22) [arxiv:2608.21867](https://arxiv.org/abs/2608.21867)
+  - Averaged over five seeds, MemGuard achieves the best success metric and lowest average steps in all 16 backbone-benchmark settings, improving over ReasoningBank, the strongest prior baseline among the memory methods we evaluate, with a largest gain of 7.9 success-rate points on WebArena, 5.6 step-success-rate points on Mind2Web, and 2.4-3.5 points on terminal and software-engineering benchmarks.
+- **PropUQ-MAS: Propagation-Aware Uncertainty Quantification for LLM Multi-Agent Systems** (Yaokun Liu et al., 2026-08-22) [arxiv:2608.22130](https://arxiv.org/abs/2608.22130)
+  - Extensive experiments demonstrate that PropUQ-MAS consistently improves UQ in MAS, with average relative gains of +6.10% in AUROC and +47.58% in PRR.
+- **Context as an Environment: Programmatic Context Management for Long-Horizon Agents** (Yin Lin et al., 2026-08-21) [arxiv:2608.21690](https://arxiv.org/abs/2608.21690)
+  - With Qwen3.8-Max as the backbone, Scroll achieves 94.8% on LongMemEvalS; 73.1% on BEAM₁0M, surpassing the best published memory system by 5.1 points; and 86.7% on LOCA₂56K, exceeding the best published long-horizon agent by 37.4 points.
+- **From Faulty Memories to Corrected Actions: Dependency-Guided Rollback Repair for Memory-Augmented Agents** (Yiqi Wang et al., 2026-08-11) [arxiv:2608.10502](https://arxiv.org/abs/2608.10502)
+  - On the controlled benchmark, it achieves 85.3% immediate recovery versus 77.3% for LLM-judge repair, the strongest baseline, while preserving all benign memories and using 41.8% fewer LLM calls.
+  - Selective replay, however, leaves higher recurrence than LLM-judge repair (26.6% vs. 12.1%), exposing a trade-off between targeted repair and broader recomputation.
+  - On the adapted subset, it reaches 68.0% recovery versus 54.0% for the next best method, with 5.9% recurrence.
+- **A Survey of Agent Memory in the Second Half: Towards Self-Evolving and Long-Horizon Agents** (Wei-Chieh Huang et al., 2026-08-04) [arxiv:2602.06052](https://arxiv.org/abs/2602.06052)
+- **Before Agents Speak: Pre-hoc Failure Risk Inference in Multi-Agent Systems** (Shi Lin et al., 2026-07-29) [arxiv:2607.26836](https://arxiv.org/abs/2607.26836)
+  - Extensive experiments show that HalluProp accurately localizes faulty agents, achieving an average AUROC of 84.6%, while enabling sub-second diagnosis with over 65× speedup over post-hoc methods.
+- **MemTX: Transactional Belief Commit for Stateful Agent Memory** (Xiaoyang Li et al., 2026-07-27) [arxiv:2607.23929](https://arxiv.org/abs/2607.23929)
+- **Partially Correlated Verifier Cascades in LLM Harnesses: Concave Log-Odds, Polynomial Reliability, and Blind-Spot Ceilings** (Jiangang Han, 2026-07-15 · 1 author) [arxiv:2607.13918](https://arxiv.org/abs/2607.13918)
+  - In synthetic tests, independence-based extrapolation underestimates failure by 20x at k=5 and 3000x at k=10; the correlated fit at R=8 tracks held-out depths.
+- **What to Keep, What to Forget: A Rate--Distortion View of Memory Compaction in LLMs and Agents** (Ashwin Gerard Colaco et al., 2026-07-09) [arxiv:2607.08032](https://arxiv.org/abs/2607.08032)
+- **Forget to Improve: On-Device LLM-Agent Continual Learning via Budget-Curated Memory** (Beining Wu et al., 2026-06-23) [arxiv:2606.25115](https://arxiv.org/abs/2606.25115)
+  - On language-model-agent task-drift benchmarks and a real heterogeneous Jetson testbed with two robot-arm nodes and a hub, reduces memory by 2.7× and uplink by 2.4×, drives injection success from 0.75 to zero, and raises accuracy on cases corrupted by poison or stale memory.
+- **The Hallucination Snowball: Modeling Error Propagation as State Transitions in Multi-Agent LLM Pipelines** (Prabhjot Singh et al., 2026-06-22) [arxiv:2608.14588](https://arxiv.org/abs/2608.14588)
+  - We formalize this as the hallucination snowball effect, a first-order Markov process over four states (Raw Fact → Derived → Narrative → Invisible) with empirically measured per-boundary escape probabilities of 24.6%, 48.3%, and 89.3%.
+  - Across 346 automatically injected hallucinations in a 4-agent financial analysis pipeline on FinanceBench, gpt-4o detection drops from 72.0% at Stage 1 to 50.9% at Stage 4, and 23.7% of hallucinations survive completely undetected in the final output.
+  - Even the strongest model tested (Qwen3.5-397B-A17B, 87.0% at Stage 1) faces a structural ceiling; projected Stage 4 detection is only ∼60--65%.
+- **Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents** (Shiyang Chen, 2026-06-21 · 1 author) [arxiv:2606.22528](https://arxiv.org/abs/2606.22528)
+  - Across 1,323 episodes, violation rises from 0% with the policy in full context to 30% after compaction, reaching 59% for some models; when the constraint survives the summary, violation remains 0%, but when it is dropped, violation reaches 38%.
+  - Finally, we propose Constraint Pinning, a simple training-free mitigation that quarantines governance constraints from lossy compaction and restores violation to 0% in our benchmark.
+- **The Token Not Taken: Sampling, State, and the Stochasticity of AI Agents** (Muhammad Zia Hydari et al., 2026-06-08) [arxiv:2606.08998](https://arxiv.org/abs/2606.08998)
+- **Less Context, Better Agents: Efficient Context Engineering for Long-Horizon Tool-Using LLM Agents** (Abhilasha Lodha et al., 2026-06-08) [arxiv:2606.10209](https://arxiv.org/abs/2606.10209)
+  - The no-user-model baseline achieves only 8.0% complete itemization.
+  - Full-context retention improves completion to 71.0%, but consumes 1,480,996 tokens and 14.56 hours per benchmark.
+  - Pruning to the last 5 tool calls improves completion to 79.0% while reducing token use to 535,274 and runtime to 5.39 hours.
+- **Hallucination Cascade: Analyzing Error Propagation in Multi-Agent LLM Systems** (Saeid Jamshidi et al., 2026-06-06) [arxiv:2606.07937](https://arxiv.org/abs/2606.07937)
+  - We conduct 500 cascade experiments across 10 knowledge domains using GPT-5.3, DeepSeek-V3, and LLaMA-3-70B-Instruct, yielding 1,250 evaluated responses.
+- **Collective Hallucination in Multi-Agent LLMs:Modeling and Defense** (Saeid Jamshidi, 2026-06-06 · 1 author) [arxiv:2606.07941](https://arxiv.org/abs/2606.07941)
+  - We evaluate HPR-Adaptive on 1,317 TruthfulQA and TriviaQA queries using a heterogeneous six-agent system across five recursive reasoning rounds and multiple communication topologies.
+  - Compared with undefended multi-agent reasoning, HPR-Adaptive reduces hallucination rate from 0.118 to 0.072 (39.0%), while increasing factual accuracy from 0.812 to 0.867 and semantic consistency from 0.784 to 0.836.
+- **Beyond Semantic Organization: Memory as Execution State Management for Long-Horizon Agents** (Yaoqi Chen et al., 2026-06-04) [arxiv:2606.06090](https://arxiv.org/abs/2606.06090)
+  - Experiments on MemoryArena show that MAGE improves the average task success rate by 7.8--20.4 pp over baselines, while reducing token consumption by 55.1%.
+- **Beyond Individual Intelligence: Surveying Collaboration, Failure Attribution, and Self-Evolution in LLM-based Multi-Agent Systems** (Shihao Qi et al., 2026-05-14) [arxiv:2605.14892](https://arxiv.org/abs/2605.14892)
+- **AgentCollabBench: Diagnosing When Good Agents Make Bad Collaborators** (Aritra Mazumder et al., 2026-05-09) [arxiv:2605.08647](https://arxiv.org/abs/2605.08647)
+  - The metrics are associated with task success but not reducible to it: among runs that pass their task, experts escalate metric-flagged runs for human review 19.4 percentage points more often than unflagged ones.
+  - Beyond per-model differences, communication topology emerges as a primary risk factor, associated with 7-40% of the variance in multi-hop information survival.
+- **Governing Evolving Memory in LLM Agents: Risks, Mechanisms, and the Stability and Safety Governed Memory (SSGM) Framework** (Chingkwun Lam et al., 2026-03-12) [arxiv:2603.11768](https://arxiv.org/abs/2603.11768)
+- **From Spark to Fire: Modeling and Mitigating Error Cascades in LLM-Based Multi-Agent Collaboration** (Yizhe Xie et al., 2026-03-04) [arxiv:2603.04474](https://arxiv.org/abs/2603.04474)
+  - Experiments show that this approach prevents final infection in at least 89% of runs across operating modes and significantly mitigates the cascading spread of minor errors.
+- **G2CP: A Graph-Grounded Communication Protocol for Verifiable and Efficient Multi-Agent Reasoning** (Karim Ben Khaled et al., 2026-02-13) [arxiv:2602.13370](https://arxiv.org/abs/2602.13370)
+  - Experimental results on 500 industrial scenarios and 21 real-world maintenance cases show that G2CP reduces inter-agent communication tokens by 73%, improves task completion accuracy by 34% over free-text baselines, eliminates cascading hallucinations, and produces fully auditable reasoning chains.
+- **On Randomness in Agentic Evals** (Bjarni Haukur Bjarnason et al., 2026-02-06) [arxiv:2602.07150](https://arxiv.org/abs/2602.07150)
+  - We test this assumption by collecting 60,000 agentic trajectories on SWE-Bench-Verified, spanning three models and two scaffolds.
+  - We find substantial variance: single-run pass@1 estimates vary by 2.2 to 6.0 percentage points depending on which run is selected, with standard deviations exceeding 1.5 percentage points even at temperature 0.
+  - This variance has critical implications: reported improvements of 2--3 percentage points may reflect evaluation noise rather than genuine algorithmic progress.
+- **AI Agents Need Memory Control Over More Context** (Fouad Bousetouane, 2026-01-15 · 1 author) [arxiv:2601.11653](https://arxiv.org/abs/2601.11653)
+- **Agent Drift: Quantifying Behavioral Degradation in Multi-Agent LLM Systems Over Extended Interactions** (Abhishek Rath, 2026-01-07 · 1 author) [arxiv:2601.04170](https://arxiv.org/abs/2601.04170)
+- **AgentAsk: Multi-Agent Systems Need to Ask** (Bohan Lin et al., 2025-10-08) [arxiv:2510.07593](https://arxiv.org/abs/2510.07593)
+  - Evaluated across five benchmarks, AgentAsk consistently improves accuracy by up to 4.69%, while keeping latency and extra costs below 10% compared to baseline MAS, showcasing its high efficiency and minimal overhead.
+- **Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference** (Jiayi Yuan et al., 2025-06-11) [arxiv:2506.09501](https://arxiv.org/abs/2506.09501)
+  - For instance, under bfloat16 precision with greedy decoding, a reasoning model like DeepSeek-R1-Distill-Qwen-7B can exhibit up to 9% variation in accuracy and 9,000 tokens difference in response length due to differences in GPU count, type, and evaluation batch size.
+- **GUARDIAN: Safeguarding LLM Multi-Agent Collaborations with Temporal Graph Modeling** (Jialong Zhou et al., 2025-05-25) [arxiv:2505.19234](https://arxiv.org/abs/2505.19234)
+- **How Memory Management Impacts LLM Agents: An Empirical Study of Experience-Following Behavior** (Zidi Xiong et al., 2025-05-21) [arxiv:2505.16067](https://arxiv.org/abs/2505.16067)
+
+## Q4. Drift inside a long run (44 papers)
+
+- **Found in Conversation: LLMs Teach Themselves to Close the Multi-Turn Gap** (Tianlang Chen et al., 2026-11-12) [arxiv:2605.24432](https://arxiv.org/abs/2605.24432)
+  - Across model families (Llama, Qwen, Phi, and OLMo) and sizes (3B-14B), FiC attains 92-100% of single-turn performance, yielding more efficient and helpful multi-turn conversations with single-turn capabilities largely intact.
+- **Learning to Steer LLM Agents and Multi-Agent Systems** (Leyang Shen et al., 2026-10-15) [arxiv:2610.22316](https://arxiv.org/abs/2610.22316)
+- **Where Did We Go Wrong? Localizing Errors to Repair Multi-Turn Conversations** (Alessandro Morosini et al., 2026-10-10) [arxiv:2610.15154](https://arxiv.org/abs/2610.15154)
+  - Using localization confidence to guide repair, Loci reduces mean recovery cost by 46-79% relative to the strongest baseline across multiple domains.
+- **When Attention Closes: How LLMs Lose the Thread in Multi-Turn Interaction** (Vardhan Dongre et al., 2026-10-06) [arxiv:2605.12922](https://arxiv.org/abs/2605.12922)
+  - A within-model causal ablation that force-closes the attention channel in Mistral collapses recall from near-perfect to 11% on a 20-fact retention task and raises persona-constraint violations above an adversarial-pressure baseline without user pressure, with both effects emerging at the predictable crossover turn.
+- **Clarification Is Not Correction: LLMs Fail to Let Go** (Jianzhe Lin et al., 2026-09-21) [arxiv:2609.25337](https://arxiv.org/abs/2609.25337)
+- **Emergence World: Adversarial Stress-Testing of Long-Horizon Multi-Agent Systems** (Deepak Akkil et al., 2026-09-15) [arxiv:2609.17320](https://arxiv.org/abs/2609.17320)
+  - Across 16 days, the agents generated more than 850,000 LLM calls and nearly 50 billion tokens while pursuing goals, using/creating tools, maintaining persistent memory, and governing shared institutions.
+- **MemGuard: Persisting Verifier Signals for LLM-Agent Memory Governance** (Haoyu Wang et al., 2026-08-22) [arxiv:2608.21867](https://arxiv.org/abs/2608.21867)
+  - Averaged over five seeds, MemGuard achieves the best success metric and lowest average steps in all 16 backbone-benchmark settings, improving over ReasoningBank, the strongest prior baseline among the memory methods we evaluate, with a largest gain of 7.9 success-rate points on WebArena, 5.6 step-success-rate points on Mind2Web, and 2.4-3.5 points on terminal and software-engineering benchmarks.
+- **A Graph-Based Reinforcement Learning Framework for Structured Drift Diagnosis and Recovery in Autonomous LLM Agents** (Ismail El Hamraoui et al., 2026-08-14) [arxiv:2608.14109](https://arxiv.org/abs/2608.14109)
+- **No Universal Signal Predicts Sample-Level LLM Regression under Version Updates** (Jia Sheng et al., 2026-08-11) [arxiv:2608.13607](https://arxiv.org/abs/2608.13607)
+- **The Horizon Gap: Planning, Memory, Execution, Training, and Evaluation for Long-Horizon LLM Agents** (Mingguang Chen et al., 2026-08-07) [arxiv:2608.06663](https://arxiv.org/abs/2608.06663)
+  - We call this the horizon gap and survey 1,547 arXiv papers (2024-2026) collected via systematic seed harvest with a disclosed 26.8% bleed filter, extended by targeted supplementation.
+- **Multi²: Hierarchical Multi-Agent Decision-Making with LLM-Based Agents in Interactive Environments** (Sangeun Park et al., 2026-07-21) [arxiv:2606.03698](https://arxiv.org/abs/2606.03698)
+- **Diagnosing and Mitigating Context Rot in Long-horizon Search** (Shijie Xia et al., 2026-06-29) [arxiv:2606.29718](https://arxiv.org/abs/2606.29718)
+  - For parallel sampling, we develop a behavior-aware filtering strategy and observe a performance gain of 2.6% to 4.9% across three aggregation methods.
+- **Forget to Improve: On-Device LLM-Agent Continual Learning via Budget-Curated Memory** (Beining Wu et al., 2026-06-23) [arxiv:2606.25115](https://arxiv.org/abs/2606.25115)
+  - On language-model-agent task-drift benchmarks and a real heterogeneous Jetson testbed with two robot-arm nodes and a hub, reduces memory by 2.7× and uplink by 2.4×, drives injection success from 0.75 to zero, and raises accuracy on cases corrupted by poison or stale memory.
+- **When Agents Commit Too Soon: Diagnosing Premature Commitment in LLM Agents** (Aman Mehta et al., 2026-06-22) [arxiv:2606.22936](https://arxiv.org/abs/2606.22936)
+  - A monitor built from three partial runs predicts whole-trajectory variability (mean AUROC 0.81).
+  - A commitment prompt reduces variability by 28% relative to a token-matched filler, but not significantly relative to the standard agent after correction, and it does not improve accuracy.
+- **Who Drifted: the System or the Judge? Anytime-Valid Attribution in LLM Evaluation Pipelines** (Yitao Li, 2026-06-13 · 1 author) [arxiv:2606.15474](https://arxiv.org/abs/2606.15474)
+  - On two real judge changes, a silent version bump is detected as judge drift in 60/60 runs with zero judge-to-system misattribution, and a contaminating strict-prompt change is correctly attributed on 110 of 120 runs at guard width 300 -- while the industry-default rolling z-test false-alarms on 75% of drift-free streams.
+- **Emergence World: A Platform for Evaluating Long-Horizon Multi-Agent Autonomy** (Deepak Akkil et al., 2026-06-06) [arxiv:2606.08367](https://arxiv.org/abs/2606.08367)
+- **SeDT: Sentence-Transformer Decision-Transformer Conditioning for Multi-Turn Conversation Reliability** (Ramakrishna Vamsi Setti et al., 2026-05-26) [arxiv:2605.26788](https://arxiv.org/abs/2605.26788)
+  - Large language models (LLMs) achieve impressive performance when a task is fully specified in a single turn, yet the same models lose up to 39% of that performance when the identical task is revealed incrementally across multiple turns, a phenomenon documented at scale as Lost in Conversation.
+  - Crucially, this collapse is almost entirely a reliability failure; the best case, the aptitude only falls 16%, while the unreliability more than doubles (+112%).
+  - Evaluated on the Lost-in-Conversation benchmark in three LLMs and three generation tasks, SeDT outperforms the sharded baseline in all nine model-task combinations, with gains up to +37.7% in mean performance P and simultaneous reductions in unreliability in seven of the nine combinations.
+- **PRISM: Prompt Reliability via Iterative Simulation and Monitoring for Enterprise Conversational AI** (Keshava Chaitanya et al., 2026-05-15) [arxiv:2605.15665](https://arxiv.org/abs/2605.15665)
+  - PRISM reduces median prompt authoring time from 2 days to under 30 minutes, achieves 99% production reliability across all evaluated agents, and successfully identifies and repairs production regressions caused by LLM behavioral drift within a 24-hour detection window.
+- **Test Before You Deploy: Governing Updates in the LLM Supply Chain** (Mohd Sameen Chishti et al., 2026-04-30) [arxiv:2604.27789](https://arxiv.org/abs/2604.27789)
+- **MT-OSC: Path for LLMs that Get Lost in Multi-Turn Conversation** (Jyotika Singh et al., 2026-04-09) [arxiv:2604.08782](https://arxiv.org/abs/2604.08782)
+  - MT-OSC employs a Condenser Agent that uses a few-shot inference-based Condenser and a lightweight Decider to selectively retain essential information, reducing token counts by up to 72% in 10-turn dialogues.
+- **Governing Evolving Memory in LLM Agents: Risks, Mechanisms, and the Stability and Safety Governed Memory (SSGM) Framework** (Chingkwun Lam et al., 2026-03-12) [arxiv:2603.11768](https://arxiv.org/abs/2603.11768)
+- **Building Effective AI Coding Agents for the Terminal: Scaffolding, Harness, Context Engineering, and Lessons Learned** (Nghi D. Q. Bui, 2026-03-05 · 1 author) [arxiv:2603.05344](https://arxiv.org/abs/2603.05344)
+- **Agent Behavioral Contracts: Formal Specification and Runtime Enforcement for Reliable Autonomous AI Agents** (Varun Pratap Bhardwaj, 2026-02-25 · 1 author) [arxiv:2602.22302](https://arxiv.org/abs/2602.22302)
+  - Results across 1,980 sessions show that contracted agents detect 5.2-6.8 soft violations per session that uncontracted baselines miss entirely (p < 0.0001, Cohen's d = 6.7-33.8), achieve 88-100% hard constraint compliance, and bound behavioral drift to D* < 0.27 across extended sessions, with 100% recovery for frontier models and 17-100% across all models, at overhead < 10 ms per action.
+- **Capable but Unreliable: Canonical Path Deviation as a Causal Mechanism of Agent Failure in Long-Horizon Tasks** (Wilson Y. Lee, 2026-02-22 · 1 author) [arxiv:2602.19008](https://arxiv.org/abs/2602.19008)
+  - Within these units, successful runs adhere significantly more closely to the canonical solution path than failed runs (+0.060 Jaccard, p<0.0001, n=488 units, 95% CI [+0.043, +0.077]).
+  - Critically, the causal mechanism is gradual and self-reinforcing: the adherence gap is statistically indistinguishable from zero through the first 50% of the trajectory, ruling out early-branching selection bias, and each off-canonical tool call raises the probability that the next call is also off-canonical by 22.7 percentage points (β=+0.227, p<0.0001), more than doubling the baseline rate.
+  - These findings imply that agent reliability cannot be improved by capability scaling alone, but offer a highly actionable intervention: a simple monitor that restarts the bottom tercile of runs based on mid-trajectory canonical adherence lifts success rates by +8.8 percentage points among intervened runs.
+- **G2CP: A Graph-Grounded Communication Protocol for Verifiable and Efficient Multi-Agent Reasoning** (Karim Ben Khaled et al., 2026-02-13) [arxiv:2602.13370](https://arxiv.org/abs/2602.13370)
+  - Experimental results on 500 industrial scenarios and 21 real-world maintenance cases show that G2CP reduces inter-agent communication tokens by 73%, improves task completion accuracy by 34% over free-text baselines, eliminates cascading hallucinations, and produces fully auditable reasoning chains.
+- **Intent Mismatch Causes LLMs to Get Lost in Multi-Turn Conversation** (Geng Liu et al., 2026-02-07) [arxiv:2602.07338](https://arxiv.org/abs/2602.07338)
+- **On Randomness in Agentic Evals** (Bjarni Haukur Bjarnason et al., 2026-02-06) [arxiv:2602.07150](https://arxiv.org/abs/2602.07150)
+  - We test this assumption by collecting 60,000 agentic trajectories on SWE-Bench-Verified, spanning three models and two scaffolds.
+  - We find substantial variance: single-run pass@1 estimates vary by 2.2 to 6.0 percentage points depending on which run is selected, with standard deviations exceeding 1.5 percentage points even at temperature 0.
+  - This variance has critical implications: reported improvements of 2--3 percentage points may reflect evaluation noise rather than genuine algorithmic progress.
+- **Human-anchored longitudinal comparison of generative AI with a bias-calibrated LLM-as-judge.** (Thomas Wiese, 2026-02-02 · 1 author) [pmcid:PMC12863567](https://pmc.ncbi.nlm.nih.gov/articles/PMC12863567/)
+- **ICPO: Illocution-Calibrated Policy Optimization for Multi-Turn Conversation** (Zhebo Wang et al., 2026-01-20) [arxiv:2601.15330](https://arxiv.org/abs/2601.15330)
+  - Experiments demonstrate that ICPO fosters appropriate humility, yielding a substantial average improvement of 75% in multi-turn conversation, while preserving robust performance on single-turn benchmarks.
+- **AI Agents Need Memory Control Over More Context** (Fouad Bousetouane, 2026-01-15 · 1 author) [arxiv:2601.11653](https://arxiv.org/abs/2601.11653)
+- **Quantifying non deterministic drift in large language models** (Claire Nicholson, 2026-01-12 · 1 author) [arxiv:2601.19934](https://arxiv.org/abs/2601.19934)
+- **Agent Drift: Quantifying Behavioral Degradation in Multi-Agent LLM Systems Over Extended Interactions** (Abhishek Rath, 2026-01-07 · 1 author) [arxiv:2601.04170](https://arxiv.org/abs/2601.04170)
+- **Context as a Tool: Context Management for Long-Horizon SWE-Agents** (Shukai Liu et al., 2025-12-26) [arxiv:2512.22087](https://arxiv.org/abs/2512.22087)
+  - Experiments on SWE-Bench-Verified demonstrate that SWE-Compressor reaches a 57.6% solved rate and significantly outperforms ReAct-based agents and static compression baselines, while maintaining stable and scalable long-horizon reasoning under a bounded context budget.
+- **Quantifying Laziness, Decoding Suboptimality, and Context Degradation in Large Language Models** (Yiqing Ma et al., 2025-12-19) [arxiv:2512.20662](https://arxiv.org/abs/2512.20662)
+- **Failure Modes in LLM Systems: A System-Level Taxonomy for Reliable AI Applications** (Vaishali Vinay, 2025-11-25 · 1 author) [arxiv:2511.19933](https://arxiv.org/abs/2511.19933)
+- **Mitigating Lost in Multi-turn Conversation via Curriculum RL with Verifiable Accuracy and Abstention Rewards** (Ming Li et al., 2025-10-21) [arxiv:2510.18731](https://arxiv.org/abs/2510.18731)
+  - Evaluated on LiC benchmarks, RLAAR significantly mitigates LiC performance decay (62.6% to 75.1%) and improves calibrated abstention rates (33.5% to 73.4%).
+- **Drift No More? Context Equilibria in Multi-Turn LLM Interactions** (Vardhan Dongre et al., 2025-10-09) [arxiv:2510.07777](https://arxiv.org/abs/2510.07777)
+- **AgentAsk: Multi-Agent Systems Need to Ask** (Bohan Lin et al., 2025-10-08) [arxiv:2510.07593](https://arxiv.org/abs/2510.07593)
+  - Evaluated across five benchmarks, AgentAsk consistently improves accuracy by up to 4.69%, while keeping latency and extra costs below 10% compared to baseline MAS, showcasing its high efficiency and minimal overhead.
+- **Alignment Tipping Process: How Self-Evolution Pushes LLM Agents Off the Rails** (Siwei Han et al., 2025-10-06) [arxiv:2510.04860](https://arxiv.org/abs/2510.04860)
+- **Prompt Migration: Stabilizing GenAI Applications with Evolving Large Language Models** (Shivani Tripathi et al., 2025-07-08) [arxiv:2507.05573](https://arxiv.org/abs/2507.05573)
+- **Evaluating the Sensitivity of LLMs to Prior Context** (Robert Hankache et al., 2025-05-29) [arxiv:2506.00069](https://arxiv.org/abs/2506.00069)
+  - Our findings reveal that LLM performance on multiple-choice questions can degrade dramatically in multi-turn interactions, with performance drops as large as 73% for certain models.
+  - Even highly capable models such as GPT-4o exhibit up to a 32% decrease in accuracy.
+- **GUARDIAN: Safeguarding LLM Multi-Agent Collaborations with Temporal Graph Modeling** (Jialong Zhou et al., 2025-05-25) [arxiv:2505.19234](https://arxiv.org/abs/2505.19234)
+- **LLMs Get Lost In Multi-Turn Conversation** (Philippe Laban et al., 2025-05-09) [arxiv:2505.06120](https://arxiv.org/abs/2505.06120)
+  - Our experiments confirm that all the top open- and closed-weight LLMs we test exhibit significantly lower performance in multi-turn conversations than single-turn, with an average drop of 39% across six generation tasks.
+  - Analysis of 200,000+ simulated conversations decomposes the performance degradation into two components: a minor loss in aptitude and a significant increase in unreliability.
+- **Technical Report: Evaluating Goal Drift in Language Model Agents** (Rauno Arike et al., 2025-05-05) [arxiv:2505.02709](https://arxiv.org/abs/2505.02709)
+  - We demonstrate that while the best-performing agent (a scaffolded version of Claude 3.5 Sonnet) maintains nearly perfect goal adherence for more than 100,000 tokens in our most difficult evaluation setting, all evaluated models exhibit some degree of goal drift.
+
+## Q5. Change between runs without a change to the process (12 papers)
+
+- **The Impact of Backbone Evolution on LLM-Based Relevance Assessments** (Chuting Yu et al., 2026-10-07) [arxiv:2610.09820](https://arxiv.org/abs/2610.09820)
+- **Useful Memories Become Faulty When Continuously Updated by LLMs** (Dylan Zhang et al., 2026-08-29) [arxiv:2605.12978](https://arxiv.org/abs/2605.12978)
+  - More surprisingly, even when consolidating from ground-truth solutions, GPT-5.4 fails on 54% of a set of ARC-AGI problems it had previously solved without memory.
+- **What Aggregate Scores Miss: Measuring Item-Level Regressions in Commercial LLM API Migrations** (Xiaonan Xu et al., 2026-08-18) [arxiv:2608.17719](https://arxiv.org/abs/2608.17719)
+  - Method: On three pairwise upgrades in the GPT-5.4 to GPT-5.6 Sol product sequence, we query 900 public benchmark items (graduate-level knowledge, olympiad mathematics, instruction following) 50 times per item per model, classify each item as reliably improved, reliably regressed, practically equivalent, or inconclusive under false-discovery-rate control and a practical-significance threshold, and calibrate the results against a label-permutation null.
+  - Edges with aggregate gains of up to 7.3 percentage points contain up to 8.3% reliably regressed items; edges with aggregate losses contain up to 10.7% reliably improved items.
+  - On the instruction-following benchmark, the gap between strict and loose scoring widens by 3.9 percentage points on the latest migration: a 3.9-point regression under strict scoring shrinks to 0.04 points under loose scoring.
+- **No Universal Signal Predicts Sample-Level LLM Regression under Version Updates** (Jia Sheng et al., 2026-08-11) [arxiv:2608.13607](https://arxiv.org/abs/2608.13607)
+- **Randomness in large language models: What researchers need to know (and report)** (Guillaume Coqueret et al., 2026-07-27) [arxiv:2607.24372](https://arxiv.org/abs/2607.24372)
+- **Who Drifted: the System or the Judge? Anytime-Valid Attribution in LLM Evaluation Pipelines** (Yitao Li, 2026-06-13 · 1 author) [arxiv:2606.15474](https://arxiv.org/abs/2606.15474)
+  - On two real judge changes, a silent version bump is detected as judge drift in 60/60 runs with zero judge-to-system misattribution, and a contaminating strict-prompt change is correctly attributed on 110 of 120 runs at guard width 300 -- while the industry-default rolling z-test false-alarms on 75% of drift-free streams.
+- **Sequential statistical inference for Large Language Models: Representation, validity, and monitoring** (Yao Xie, 2026-05-30 · 1 author) [arxiv:2606.07624](https://arxiv.org/abs/2606.07624)
+- **PRISM: Prompt Reliability via Iterative Simulation and Monitoring for Enterprise Conversational AI** (Keshava Chaitanya et al., 2026-05-15) [arxiv:2605.15665](https://arxiv.org/abs/2605.15665)
+  - PRISM reduces median prompt authoring time from 2 days to under 30 minutes, achieves 99% production reliability across all evaluated agents, and successfully identifies and repairs production regressions caused by LLM behavioral drift within a 24-hour detection window.
+- **Test Before You Deploy: Governing Updates in the LLM Supply Chain** (Mohd Sameen Chishti et al., 2026-04-30) [arxiv:2604.27789](https://arxiv.org/abs/2604.27789)
+- **Human-anchored longitudinal comparison of generative AI with a bias-calibrated LLM-as-judge.** (Thomas Wiese, 2026-02-02 · 1 author) [pmcid:PMC12863567](https://pmc.ncbi.nlm.nih.gov/articles/PMC12863567/)
+- **Failure Modes in LLM Systems: A System-Level Taxonomy for Reliable AI Applications** (Vaishali Vinay, 2025-11-25 · 1 author) [arxiv:2511.19933](https://arxiv.org/abs/2511.19933)
+- **Prompt Migration: Stabilizing GenAI Applications with Evolving Large Language Models** (Shivani Tripathi et al., 2025-07-08) [arxiv:2507.05573](https://arxiv.org/abs/2507.05573)
+
+## Q6. How large run-to-run variation is and where it comes from (24 papers)
+
+- **On the variability of generative artificial intelligence methods in conceptual modeling: an experimental evaluation on combining causal maps.** (Noé Y Flandre et al., 2026-10-27) [pmcid:PMC13712584](https://pmc.ncbi.nlm.nih.gov/articles/PMC13712584/)
+  - Depending on the algorithm, randomness from the LLM can be the dominating factor, responsible for up to 96% of the variation in results.
+- **Pinned and Still Unstable: Within-Judge Verdict Variance and the Noise Floor of LLM-as-Judge Leaderboards** (Krishna Chytanya Ayyagari, 2026-09-27 · 1 author) [arxiv:2609.33044](https://arxiv.org/abs/2609.33044)
+  - Across four frontier judges served via a single major enterprise cloud platform and three standard benchmarks (Arena-Hard, AlpacaEval 2, MT-Bench), identical inputs to the same temperature-zero judge, at a constant serving-reported model version, produce different verdicts across re-runs: per-item flip rates of roughly 5% on average and about 40% on the close-call items that decide leaderboard margins, with a per-judge magnitude spanning a 40x range (0.13% to nearly 10%).
+  - For the principal judge the aggregate ranking is stable (0% top-K instability, 0% pooled winner flip); what degrades is precision: under a paired hierarchical bootstrap, roughly one-fifth to three-quarters of adjacent leaderboard positions are statistically indistinguishable, a noise floor driven mainly by finite prompt sampling rather than the judge.
+- **Same Patient, Different Order: Action-Level Reliability of Clinical LLM Agents Under Repeated Runs** (Rohith Reddy Bellibatlu et al., 2026-09-11) [arxiv:2609.13582](https://arxiv.org/abs/2609.13582)
+- **When Do LLMs Actually Help? Evaluating LLMs as Data Quality Annotators** (Praphulla Lal Shrestha, 2026-08-13 · 1 author) [arxiv:2608.18158](https://arxiv.org/abs/2608.18158)
+  - On entity matching while using the Abt Buy benchmark (2,194 labeled pairs), a simple rule based baseline (F1=0.950) performed about as well as LLM zero shot prompting (F1=0.948).
+  - Moreover, a few-shot prompt revision that looked effective on a small validation sample reduced full-scale performance to F1=0.914.
+  - On brand mislabeling detection, using 500 Amazon product listings with synthetically injected labeling errors, the LLM clearly outperformed a naive rule based baseline (F1=0.833 vs 0.721), because it could draw on background knowledge of brand product relationships that a simple rule could not access.
+- **Randomness in large language models: What researchers need to know (and report)** (Guillaume Coqueret et al., 2026-07-27) [arxiv:2607.24372](https://arxiv.org/abs/2607.24372)
+- **When Agents Disagree With Themselves: Behavioral Consistency as an Uncertainty Signal for LLM Agents** (Aman Mehta, 2026-07-15 · 1 author) [arxiv:2602.11619](https://arxiv.org/abs/2602.11619)
+  - Across 8,000 runs of four models on 200 HotpotQA questions, consistent tasks (at most 2 unique paths) achieve 82-87% accuracy while inconsistent tasks (4 or more paths) achieve 41-65%, a gap that survives controls for task difficulty.
+  - Divergence concentrates at step 2 (50.5% of Llama tasks), and consistency metrics detect failures with AUROC 0.62-0.78.
+  - Exploiting this signal, selective prediction (answering only when k=3 runs agree) achieves 87-88% accuracy at 54-62% coverage, a 6-14pp gain over single-run baselines, and matches a split-conformal baseline without a held-out calibration set.
+- **Growing a Tail: Increasing Output Diversity in Large Language Models** (Michal Shur-Ofry et al., 2026-07-14) [arxiv:2411.02989](https://arxiv.org/abs/2411.02989)
+- **Necessary, Not Sufficient, and No Longer Available: Grader Non-Determinism After the Withdrawal of Sampling Controls** (Hiroki Tamba, 2026-06-24 · 1 author) [arxiv:2606.26185](https://arxiv.org/abs/2606.26185)
+  - Across twenty-two condition runs and 4,760 calls the index orders graders without requiring a rate estimate, and identifies items at which a judge retains no information at all.
+- **When Agents Commit Too Soon: Diagnosing Premature Commitment in LLM Agents** (Aman Mehta et al., 2026-06-22) [arxiv:2606.22936](https://arxiv.org/abs/2606.22936)
+  - A monitor built from three partial runs predicts whole-trajectory variability (mean AUROC 0.81).
+  - A commitment prompt reduces variability by 28% relative to a token-matched filler, but not significantly relative to the standard agent after correction, and it does not improve accuracy.
+- **Confident and Wrong: Silent Semantic Failures in Coding Agents** (Aman Mehta, 2026-06-21 · 1 author) [arxiv:2603.25764](https://arxiv.org/abs/2603.25764)
+  - Across 1,750 trajectories on 50 SWE-bench Verified tasks, we compare four frontier models over repeated runs and separate submit rate from test-verified resolve rate.
+  - GPT-5 submits a patch on 100% of runs but resolves only 44%; Llama 4 submits on 99% but resolves 18%; and Gemini, despite submitting least often at 70%, resolves more tasks than GPT-5 (50% versus 44%).
+  - Quantitatively, it dominates failure, covering 80% of Llama 4's failing runs and 68% of GPT-5's, and it is invisible: the outcomes are confidently and consistently wrong, so completion-based and consistency-based monitoring both look healthy exactly when the agent should not be trusted.
+- **PRISM: Prompt Reliability via Iterative Simulation and Monitoring for Enterprise Conversational AI** (Keshava Chaitanya et al., 2026-05-15) [arxiv:2605.15665](https://arxiv.org/abs/2605.15665)
+  - PRISM reduces median prompt authoring time from 2 days to under 30 minutes, achieves 99% production reliability across all evaluated agents, and successfully identifies and repairs production regressions caused by LLM behavioral drift within a 24-hour detection window.
+- **Test Before You Deploy: Governing Updates in the LLM Supply Chain** (Mohd Sameen Chishti et al., 2026-04-30) [arxiv:2604.27789](https://arxiv.org/abs/2604.27789)
+- **Introducing Background Temperature to Characterise Hidden Randomness in Large Language Models** (Alberto Messina et al., 2026-04-24) [arxiv:2604.22411](https://arxiv.org/abs/2604.22411)
+- **How Consistent Are LLM Agents? Measuring Behavioral Reproducibility in Multi-Step Tool-Calling Pipelines** (Abel Yagubyan, 2026-04-23 · 1 author) [arxiv:2605.28840](https://arxiv.org/abs/2605.28840)
+- **The Coin Flip Judge? Reliability and Bias in LLM-as-a-Judge Evaluation** (Abel Yagubyan, 2026-04-23 · 1 author) [arxiv:2606.13685](https://arxiv.org/abs/2606.13685)
+  - Across judges, pairwise preferences flip on average 13.6% of the time, with 28% of questions exceeding a 20% flip rate and one question reaching 56%.
+  - GPT-4o-mini also exhibits a significant first-position bias (72% A-majority, p = 0.024).
+  - Beyond within-judge instability, cross-judge agreement is only 76% (κ= 0.51), semantically equivalent prompt templates change majority outcomes in 25% of tested cases, and deterministic decoding reduces but does not eliminate inconsistency.
+- **Agent Behavioral Contracts: Formal Specification and Runtime Enforcement for Reliable Autonomous AI Agents** (Varun Pratap Bhardwaj, 2026-02-25 · 1 author) [arxiv:2602.22302](https://arxiv.org/abs/2602.22302)
+  - Results across 1,980 sessions show that contracted agents detect 5.2-6.8 soft violations per session that uncontracted baselines miss entirely (p < 0.0001, Cohen's d = 6.7-33.8), achieve 88-100% hard constraint compliance, and bound behavioral drift to D* < 0.27 across extended sessions, with 100% recovery for frontier models and 17-100% across all models, at overhead < 10 ms per action.
+- **On Randomness in Agentic Evals** (Bjarni Haukur Bjarnason et al., 2026-02-06) [arxiv:2602.07150](https://arxiv.org/abs/2602.07150)
+  - We test this assumption by collecting 60,000 agentic trajectories on SWE-Bench-Verified, spanning three models and two scaffolds.
+  - We find substantial variance: single-run pass@1 estimates vary by 2.2 to 6.0 percentage points depending on which run is selected, with standard deviations exceeding 1.5 percentage points even at temperature 0.
+  - This variance has critical implications: reported improvements of 2--3 percentage points may reflect evaluation noise rather than genuine algorithmic progress.
+- **Same Input, Different Scores: A Multi Model Study on the Inconsistency of LLM Judge** (Fiona Lau, 2026-02-04 · 1 author) [arxiv:2603.04417](https://arxiv.org/abs/2603.04417)
+- **Human-anchored longitudinal comparison of generative AI with a bias-calibrated LLM-as-judge.** (Thomas Wiese, 2026-02-02 · 1 author) [pmcid:PMC12863567](https://pmc.ncbi.nlm.nih.gov/articles/PMC12863567/)
+- **Quantifying non deterministic drift in large language models** (Claire Nicholson, 2026-01-12 · 1 author) [arxiv:2601.19934](https://arxiv.org/abs/2601.19934)
+- **Beyond Reproducibility: Token Probabilities Expose Large Language Model Nondeterminism** (Tairan Fu et al., 2026-01-03) [arxiv:2601.06118](https://arxiv.org/abs/2601.06118)
+- **Failure Modes in LLM Systems: A System-Level Taxonomy for Reliable AI Applications** (Vaishali Vinay, 2025-11-25 · 1 author) [arxiv:2511.19933](https://arxiv.org/abs/2511.19933)
+- **A statistical framework for evaluating the repeatability and reproducibility of large language models.** (Cathy Shyr et al., 2025-08-08) [pmcid:PMC12637745](https://pmc.ncbi.nlm.nih.gov/articles/PMC12637745/)
+- **Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference** (Jiayi Yuan et al., 2025-06-11) [arxiv:2506.09501](https://arxiv.org/abs/2506.09501)
+  - For instance, under bfloat16 precision with greedy decoding, a reasoning model like DeepSeek-R1-Distill-Qwen-7B can exhibit up to 9% variation in accuracy and 9,000 tokens difference in response length due to differences in GPU count, type, and evaluation batch size.
+
+## Q7. Ways to reduce variation or put it to use (38 papers)
+
+- **Found in Conversation: LLMs Teach Themselves to Close the Multi-Turn Gap** (Tianlang Chen et al., 2026-11-12) [arxiv:2605.24432](https://arxiv.org/abs/2605.24432)
+  - Across model families (Llama, Qwen, Phi, and OLMo) and sizes (3B-14B), FiC attains 92-100% of single-turn performance, yielding more efficient and helpful multi-turn conversations with single-turn capabilities largely intact.
+- **A Cognitive Framework for Idea Diversity in Large Language Models** (Yuting Deng et al., 2026-11-02) [arxiv:2602.20408](https://arxiv.org/abs/2602.20408)
+- **Recursive Semantic Divergence for LLM Agent Consistency** (Harshavardhan Abichandani et al., 2026-10-08) [arxiv:2610.33012](https://arxiv.org/abs/2610.33012)
+  - When used as a reward signal for fine-tuning, RSD reduces AUC coefficient of variation (CV) by up to 30.9% on tau2-bench and 50.5% on ToolSandbox.
+- **When Attention Closes: How LLMs Lose the Thread in Multi-Turn Interaction** (Vardhan Dongre et al., 2026-10-06) [arxiv:2605.12922](https://arxiv.org/abs/2605.12922)
+  - A within-model causal ablation that force-closes the attention channel in Mistral collapses recall from near-perfect to 11% on a 20-fact retention task and raises persona-constraint violations above an adversarial-pressure baseline without user pressure, with both effects emerging at the predictable crossover turn.
+- **When Does a Second Model Help? Cross-Model Review in LLM Verification** (Tae-Eun Song, 2026-10-01 · 1 author) [arxiv:2610.01471](https://arxiv.org/abs/2610.01471)
+  - In this experiment, (1) a top-tier cross-model reviewer is not significantly different in F1 from same-model review in a fresh session (CCR), which does not establish equivalence; (2) the two find partly different errors (Jaccard 41.2%); and (3) at two review calls, one CCR plus one cross-model review matches more planted errors than two CCR reviews (56.7% vs. 42.7%; Holm-adjusted p=.006), but not significantly more than two reviews by the top-tier cross-model reviewer, so model difference and reviewer capability are not separated.
+  - Withholding requirements from the reviewer raises F1 for the two lower tiers but not the top tier, in untested point estimates whose pattern depends on how failed sessions are scored.
+- **Pinned and Still Unstable: Within-Judge Verdict Variance and the Noise Floor of LLM-as-Judge Leaderboards** (Krishna Chytanya Ayyagari, 2026-09-27 · 1 author) [arxiv:2609.33044](https://arxiv.org/abs/2609.33044)
+  - Across four frontier judges served via a single major enterprise cloud platform and three standard benchmarks (Arena-Hard, AlpacaEval 2, MT-Bench), identical inputs to the same temperature-zero judge, at a constant serving-reported model version, produce different verdicts across re-runs: per-item flip rates of roughly 5% on average and about 40% on the close-call items that decide leaderboard margins, with a per-judge magnitude spanning a 40x range (0.13% to nearly 10%).
+  - For the principal judge the aggregate ranking is stable (0% top-K instability, 0% pooled winner flip); what degrades is precision: under a paired hierarchical bootstrap, roughly one-fifth to three-quarters of adjacent leaderboard positions are statistically indistinguishable, a noise floor driven mainly by finite prompt sampling rather than the judge.
+- **Beyond Symmetric Agents: Cognitive Diversity and Multi-Agent Debate in Small Language Models** (Leonardo Ferreira et al., 2026-09-26) [arxiv:2609.35875](https://arxiv.org/abs/2609.35875)
+  - Across 23 models from eleven vendor families, five tasks, and 5,500+ debate and control runs, we vary diversity along three axes - personas, sampling temperature, and model identity - pairing every debate configuration with a generation-budget-matched majority-vote control.
+  - Debate beats single-agent inference (3--7 points where tasks have headroom) but at matched budget conditions it ties or even loses to self-consistency sampling at 1.6× the wall-clock and 3.4× the token cost.
+  - We further identify a pervasive measurement hazard in which debate transcripts silently overflow serving context windows, whose correction alone moves our debate-versus-sampling comparison from -1.8 points to parity.
+- **Breaking Homogeneity: Diversifying Persona Sets for Creative LLM Outputs** (Sang Bin Moon et al., 2026-09-24) [arxiv:2609.30492](https://arxiv.org/abs/2609.30492)
+  - On AUT, evolutionary persona generation increases response diversity by 78.8%, originality by 26.1%, flexibility by 49.5%, and holistic creativity by 13.9% over task-only prompting, while maintaining 98.5% validity; on Infinity-Chat, it nearly doubles persona-induced response separation relative to random personas.
+  - Moreover, evolutionary personas compose with creativity-optimized prompting, further increasing its response diversity by 18.6% and creativity by 6.3%.
+- **Agreement Overstates Evidence: Error Dependence in LLM Judge Consensus** (Elias Hossain et al., 2026-09-18) [arxiv:2609.22512](https://arxiv.org/abs/2609.22512)
+  - In up to 28% of our comparisons, ignoring shared errors leads to the conclusion that one system is significantly better, while accounting for them does not.
+- **Emergence World: Adversarial Stress-Testing of Long-Horizon Multi-Agent Systems** (Deepak Akkil et al., 2026-09-15) [arxiv:2609.17320](https://arxiv.org/abs/2609.17320)
+  - Across 16 days, the agents generated more than 850,000 LLM calls and nearly 50 billion tokens while pursuing goals, using/creating tools, maintaining persistent memory, and governing shared institutions.
+- **When Do LLMs Actually Help? Evaluating LLMs as Data Quality Annotators** (Praphulla Lal Shrestha, 2026-08-13 · 1 author) [arxiv:2608.18158](https://arxiv.org/abs/2608.18158)
+  - On entity matching while using the Abt Buy benchmark (2,194 labeled pairs), a simple rule based baseline (F1=0.950) performed about as well as LLM zero shot prompting (F1=0.948).
+  - Moreover, a few-shot prompt revision that looked effective on a small validation sample reduced full-scale performance to F1=0.914.
+  - On brand mislabeling detection, using 500 Amazon product listings with synthetically injected labeling errors, the LLM clearly outperformed a naive rule based baseline (F1=0.833 vs 0.721), because it could draw on background knowledge of brand product relationships that a simple rule could not access.
+- **From Faulty Memories to Corrected Actions: Dependency-Guided Rollback Repair for Memory-Augmented Agents** (Yiqi Wang et al., 2026-08-11) [arxiv:2608.10502](https://arxiv.org/abs/2608.10502)
+  - On the controlled benchmark, it achieves 85.3% immediate recovery versus 77.3% for LLM-judge repair, the strongest baseline, while preserving all benign memories and using 41.8% fewer LLM calls.
+  - Selective replay, however, leaves higher recurrence than LLM-judge repair (26.6% vs. 12.1%), exposing a trade-off between targeted repair and broader recomputation.
+  - On the adapted subset, it reaches 68.0% recovery versus 54.0% for the next best method, with 5.9% recurrence.
+- **A Statistical Framework for Auditing Behavioral Dependence and Induced Bias in LLM Judges** (Chenchen Kuai et al., 2026-08-09) [arxiv:2604.07650](https://arxiv.org/abs/2604.07650)
+- **A Survey of Agent Memory in the Second Half: Towards Self-Evolving and Long-Horizon Agents** (Wei-Chieh Huang et al., 2026-08-04) [arxiv:2602.06052](https://arxiv.org/abs/2602.06052)
+- **AI and Its Impact on Creativity and Diversity: An Empirical Study of LLM-Generated Product Ideas** (Christian Terwiesch et al., 2026-07-30) [arxiv:2607.27553](https://arxiv.org/abs/2607.27553)
+  - Our first study shows that LLM-generated product ideas have higher average quality than human ideas, based on purchase intent, and are 7 times more likely to rank in the top 10%.
+- **Human diversity fuels collective creativity that large language models cannot simulate or sustain** (Mengchen Dong et al., 2026-07-29) [arxiv:2607.26899](https://arxiv.org/abs/2607.26899)
+- **MemTX: Transactional Belief Commit for Stateful Agent Memory** (Xiaoyang Li et al., 2026-07-27) [arxiv:2607.23929](https://arxiv.org/abs/2607.23929)
+- **Partially Correlated Verifier Cascades in LLM Harnesses: Concave Log-Odds, Polynomial Reliability, and Blind-Spot Ceilings** (Jiangang Han, 2026-07-15 · 1 author) [arxiv:2607.13918](https://arxiv.org/abs/2607.13918)
+  - In synthetic tests, independence-based extrapolation underestimates failure by 20x at k=5 and 3000x at k=10; the correlated fit at R=8 tracks held-out depths.
+- **Growing a Tail: Increasing Output Diversity in Large Language Models** (Michal Shur-Ofry et al., 2026-07-14) [arxiv:2411.02989](https://arxiv.org/abs/2411.02989)
+- **What Predicts Correctness in Text-to-SQL? A Selective-Prediction Study** (Robert Richardson, 2026-07-07 · 1 author) [arxiv:2607.06799](https://arxiv.org/abs/2607.06799)
+  - We study which signals predict correctness on hard multi-table text-to-SQL, using AUROC to measure how well each ranks correct queries above incorrect ones.
+  - On BIRD and Spider, black-box signals such as string, structural, and execution self-consistency, a schema-relevance score, and query executability all fall between about 0.61 and 0.68 AUROC, with string self-consistency strongest at 0.675; white-box log-probability is similar (0.67).
+  - Judges from different providers make different errors, so a two-provider ensemble reaches 0.82 AUROC with a well-calibrated probability (expected calibration error 0.03) and supports useful abstention frontiers (for example, answering 27% of questions at 24% selective risk) where self-consistency offers no valid low-risk subset.
+- **Memory Reward Inflation in Self-Improving LLM Agents** (Mohammad Asadolahi et al., 2026-06-29) [arxiv:2608.00017](https://arxiv.org/abs/2608.00017)
+  - It raises execution accuracy to 56.9%, above both a Memento-style self-graded agent (54.0%, a +2.9-point mean gain across seeds) and a memory-less agent of identical architecture (52.4%).
+- **Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents** (Shiyang Chen, 2026-06-21 · 1 author) [arxiv:2606.22528](https://arxiv.org/abs/2606.22528)
+  - Across 1,323 episodes, violation rises from 0% with the policy in full context to 30% after compaction, reaching 59% for some models; when the constraint survives the summary, violation remains 0%, but when it is dropped, violation reaches 38%.
+  - Finally, we propose Constraint Pinning, a simple training-free mitigation that quarantines governance constraints from lossy compaction and restores violation to 0% in our benchmark.
+- **Denoising Iterative Self-Correction: Structured Verification Loops for Reliable LLM Reasoning** (Shen Yin et al., 2026-06-19) [arxiv:2606.21724](https://arxiv.org/abs/2606.21724)
+  - Across three benchmarks (BIG-Bench Mistake, HotpotQA, GPQA Diamond) and four models, DISC dominates Chain-of-Verification and Self-Refine on the precision-recall trade-off, reaching 81.6% accuracy with 13x more improvements per degradation than Chain-of-Verification and 5x more than Self-Refine on BIG-Bench Mistake (Sonnet 4.5).
+- **Less Context, Better Agents: Efficient Context Engineering for Long-Horizon Tool-Using LLM Agents** (Abhilasha Lodha et al., 2026-06-08) [arxiv:2606.10209](https://arxiv.org/abs/2606.10209)
+  - The no-user-model baseline achieves only 8.0% complete itemization.
+  - Full-context retention improves completion to 71.0%, but consumes 1,480,996 tokens and 14.56 hours per benchmark.
+  - Pruning to the last 5 tool calls improves completion to 79.0% while reducing token use to 535,274 and runtime to 5.39 hours.
+- **Emergence World: A Platform for Evaluating Long-Horizon Multi-Agent Autonomy** (Deepak Akkil et al., 2026-06-06) [arxiv:2606.08367](https://arxiv.org/abs/2606.08367)
+- **Beyond the Hivemind: Escaping LLM Homogeneity via Meta-Persona Anchoring and Sequential Temperature Scaling** (Tairan Fu et al., 2026-05-31) [arxiv:2608.02618](https://arxiv.org/abs/2608.02618)
+- **Anchorless Diversification for Parallel LLM Ideation** (Fares Nabil Ibrahim et al., 2026-05-28) [arxiv:2605.30150](https://arxiv.org/abs/2605.30150)
+- **Pramana: A Protocol-Layer Treatment of Claim Verification in Autonomous Agent Networks** (Ravi Kiran Kadaboina, 2026-05-19 · 1 author) [arxiv:2605.20312](https://arxiv.org/abs/2605.20312)
+  - The lifecycle is specified in TLA+ and exhaustively verified under TLC across three symmetry-reduced models: 38,563 distinct reachable states, zero invariant violations.
+  - An exploratory pilot (n=100, 2,275 reviewer calls) probes LLM-as-judge in code generation.
+- **The Coin Flip Judge? Reliability and Bias in LLM-as-a-Judge Evaluation** (Abel Yagubyan, 2026-04-23 · 1 author) [arxiv:2606.13685](https://arxiv.org/abs/2606.13685)
+  - Across judges, pairwise preferences flip on average 13.6% of the time, with 28% of questions exceeding a 20% flip rate and one question reaching 56%.
+  - GPT-4o-mini also exhibits a significant first-position bias (72% A-majority, p = 0.024).
+  - Beyond within-judge instability, cross-judge agreement is only 76% (κ= 0.51), semantically equivalent prompt templates change majority outcomes in 25% of tested cases, and deterministic decoding reduces but does not eliminate inconsistency.
+- **Capable but Unreliable: Canonical Path Deviation as a Causal Mechanism of Agent Failure in Long-Horizon Tasks** (Wilson Y. Lee, 2026-02-22 · 1 author) [arxiv:2602.19008](https://arxiv.org/abs/2602.19008)
+  - Within these units, successful runs adhere significantly more closely to the canonical solution path than failed runs (+0.060 Jaccard, p<0.0001, n=488 units, 95% CI [+0.043, +0.077]).
+  - Critically, the causal mechanism is gradual and self-reinforcing: the adherence gap is statistically indistinguishable from zero through the first 50% of the trajectory, ruling out early-branching selection bias, and each off-canonical tool call raises the probability that the next call is also off-canonical by 22.7 percentage points (β=+0.227, p<0.0001), more than doubling the baseline rate.
+  - These findings imply that agent reliability cannot be improved by capability scaling alone, but offer a highly actionable intervention: a simple monitor that restarts the bottom tercile of runs based on mid-trajectory canonical adherence lifts success rates by +8.8 percentage points among intervened runs.
+- **On Randomness in Agentic Evals** (Bjarni Haukur Bjarnason et al., 2026-02-06) [arxiv:2602.07150](https://arxiv.org/abs/2602.07150)
+  - We test this assumption by collecting 60,000 agentic trajectories on SWE-Bench-Verified, spanning three models and two scaffolds.
+  - We find substantial variance: single-run pass@1 estimates vary by 2.2 to 6.0 percentage points depending on which run is selected, with standard deviations exceeding 1.5 percentage points even at temperature 0.
+  - This variance has critical implications: reported improvements of 2--3 percentage points may reflect evaluation noise rather than genuine algorithmic progress.
+- **Same Input, Different Scores: A Multi Model Study on the Inconsistency of LLM Judge** (Fiona Lau, 2026-02-04 · 1 author) [arxiv:2603.04417](https://arxiv.org/abs/2603.04417)
+- **Human-anchored longitudinal comparison of generative AI with a bias-calibrated LLM-as-judge.** (Thomas Wiese, 2026-02-02 · 1 author) [pmcid:PMC12863567](https://pmc.ncbi.nlm.nih.gov/articles/PMC12863567/)
+- **When Does Verification Pay Off? A Closer Look at LLMs as Solution Verifiers** (Jack Lu et al., 2025-12-02) [arxiv:2512.02304](https://arxiv.org/abs/2512.02304)
+- **Context Length Alone Hurts LLM Performance Despite Perfect Retrieval** (Yufeng Du et al., 2025-10-06) [arxiv:2510.05381](https://arxiv.org/abs/2510.05381)
+  - Our systematic experiments across 5 open- and closed-source LLMs on math, question answering, and coding tasks reveal that, even when models can perfectly retrieve all relevant information, their performance still degrades substantially (13.9%--85%) as input length increases but remains well within the models' claimed lengths.
+  - On RULER, we observe a consistent improvement of GPT-4o up to 4% on an already strong baseline.
+- **Exploring Design of Multi-Agent LLM Dialogues for Research Ideation** (Keisuke Ueda et al., 2025-07-11) [arxiv:2507.08350](https://arxiv.org/abs/2507.08350)
+- **Technical Report: Evaluating Goal Drift in Language Model Agents** (Rauno Arike et al., 2025-05-05) [arxiv:2505.02709](https://arxiv.org/abs/2505.02709)
+  - We demonstrate that while the best-performing agent (a scaffolded version of Claude 3.5 Sonnet) maintains nearly perfect goal adherence for more than 100,000 tokens in our most difficult evaluation setting, all evaluated models exhibit some degree of goal drift.
+- **Diverse AI Personas Can Mitigate the Homogenization Effect in Human-AI Collaborative Ideation** (Yun Wan et al., 2025-03-29) [arxiv:2504.13868](https://arxiv.org/abs/2504.13868)
+
+## Not tagged to any question (6 papers, left out)
+
+- CONSCIENTIA: Can LLM Agents Learn to Strategize? Emergent Deception and Trust in a Multi-Agent NYC Simulation [arxiv:2604.09746]
+- Replayable Financial Agents: A Determinism-Faithfulness Assurance Harness for Tool-Using LLM Agents [arxiv:2601.15322]
+- Not Self-Decidable: LLMs Cannot Draw the Boundary of What an Agent Verifier Can Check [arxiv:2610.04699]
+- Understanding Communication Failures in Multi-Agent LLM Systems [arxiv:2610.32060]
+- Closing the Consistency Gap: Self-Evolving Agents That Learn to Stay on Course [arxiv:2609.08832]
+- GraphACM: Graph-based Action Consistency Measurement for Uncertainty Quantification in LLM Agents [arxiv:2610.22031]

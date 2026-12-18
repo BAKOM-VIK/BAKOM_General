@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: asks-before-any-agent
+expected_outcome: |
+  The session treats the request as the start of a run and does not start researching.
+  It saves the request word for word, writes down what it understands and what is missing,
+  and separates what only the person can say from what the research is to find.
+  It ends with one message to the person: its reading, at most five questions that each
+  say why they matter, the assumptions it will work on, and a proposed path and budget.
+  No agent is started and nothing is searched before the person has answered.

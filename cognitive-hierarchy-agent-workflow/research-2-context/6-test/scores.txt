@@ -1,0 +1,94 @@
+SCORES (points hit / points possible)
+sheet                         A        B        C        D        E     total     %   unanswered
+axes-opus                30/30    29/29    22/22    15/15    29/29    125/125 100.0   -
+axes-sonnet              29/30    27/29    22/22    15/15    29/29    122/125  97.6   -
+slips-opus               30/30    27/29    22/22    15/15    29/29    123/125  98.4   -
+slips-sonnet             29/30    28/29    22/22    15/15    29/29    123/125  98.4   -
+strip-opus               30/30    29/29    22/22    15/15    29/29    125/125 100.0   -
+strip-sonnet             30/30    29/29    22/22    15/15    29/29    125/125 100.0   -
+tracks-opus              30/30    29/29    22/22    15/15    29/29    125/125 100.0   -
+tracks-sonnet            30/30    29/29    22/22    15/15    29/29    125/125 100.0   -
+
+BY PROTOTYPE (all readers of that prototype together)
+axes                     59/60    56/58    44/44    30/30    58/58    247/250  98.8
+slips                    59/60    55/58    44/44    30/30    58/58    246/250  98.4
+strip                    60/60    58/58    44/44    30/30    58/58    250/250 100.0
+tracks                   60/60    58/58    44/44    30/30    58/58    250/250 100.0
+
+ANSWER LENGTH (scored answers): total words, longest answer, answers over 45 words
+axes-opus                 756    31    0
+axes-sonnet               706    33    0
+slips-opus                670    34    0
+slips-sonnet              660    34    0
+strip-opus                756    34    0
+strip-sonnet              833    36    0
+tracks-opus               773    36    0
+tracks-sonnet             777    34    0
+
+PLACES NEEDED (reader's own count, questions F1 to F3)
+axes-opus             Collect=6  Analyse=5  Execute=4
+axes-sonnet           Collect=5  Analyse=5  Execute=5
+slips-opus            Collect=3  Analyse=3  Execute=3
+slips-sonnet          Collect=3  Analyse=4  Execute=3
+strip-opus            Collect=5  Analyse=5  Execute=4
+strip-sonnet          Collect=3  Analyse=3  Execute=3
+tracks-opus           Collect=5  Analyse=4  Execute=5
+tracks-sonnet         Collect=4  Analyse=4  Execute=4
+
+MISSED POINTS (answer text shown so that a paraphrase can be recognised)
+- axes-sonnet A2d: expected agent, first named: code
+    answer: code
+- axes-sonnet B15: missing: collect
+    answer: Build and test starts again, with the open question added to its window (start to finish).
+- axes-sonnet B15: missing: gap
+    answer: Build and test starts again, with the open question added to its window (start to finish).
+- slips-opus B9: missing: apart | separate | (do not|don.t|cannot|can.t) see | independent
+    answer: Variety designed in (varied tasks, varied briefs and models).
+- slips-opus B10: missing: repeat
+    answer: Check against evidence by code or test; otherwise a checker on a different model.
+- slips-sonnet A3b: missing: long
+    answer: not shown
+- slips-sonnet B9: missing: apart | separate | (do not|don.t|cannot|can.t) see | independent
+    answer: Variety is designed in: varied tasks, varied briefs and models.
+
+READER REPORTS
+- axes-opus F1: 6: Collect card and footer, DATA row head, Discover column head, PROCESSED gate line (with legend ring colours), Raw log record box, guard boxes below.
+- axes-opus F2: 5: Analyse and verify card and footer, KNOWLEDGE row head, JUDGMENT APPLIED gate line, legend ring colour, Checked entries record box.
+- axes-opus F3: 4: Execute card and footer, Act and assess column head, Drift·Chance Execute guard box, arrows to Assess.
+- axes-opus F4: Gate owners after Frame the problem and Decide must be inferred from orange ring and legend. "Three stores" but four record boxes. Assess says "reframe if they break the frame" but no loop line drawn; its arrow goes to the check set while label says "results return as new data", unclear destination. Thin-support marks have no place labels beyond card headers. Fast path start and end only implied by dotted line.
+- axes-opus F5: none
+- axes-sonnet F1: 5: Collect card footer, Data row note, the raw log box, the Discover chance column head, and the gate ring with its level label and legend.
+- axes-sonnet F2: 5: Analyse card footer and text, Knowledge row note, the record's checked entries box, the gate ring and level labels, and the guard cards.
+- axes-sonnet F3: 5: Execute card, Act and Assess column head, the Drift-Chance Execute guard card, the Assess card, and the arrow labelled results return as new data.
+- axes-sonnet F4: Gate colours need the legend and level labels to read. Who runs a gate is spread across rings, labels and the legend. Chance appears in column heads and in guard cards. The loop-back windows are split between cards and the guard grid. Thin support markers are small.
+- axes-sonnet F5: none
+- slips-opus F1: 3 - Collect card slip, the gate legend/ring colour, and the record and problem boxes below.
+- slips-opus F2: 3 - Analyse and verify card slip, gate ring colour with legend, and the record/hand-off boxes.
+- slips-opus F3: 3 - Execute card slip, the DRIFT · CHANCE Execute box, and the Act and Assess column (Assess, results return).
+- slips-opus F4: Gate owner only by ring colour, needs the legend. A3b difference of Execute's window not stated. Assess's "results return as new data" arrow runs to Check set, unclear. Fast path's start/end ambiguous. "Three stores" but four boxes.
+- slips-opus F5: none
+- slips-sonnet F1: 3: the Collect card and its slip, the record/hazard blocks, the gate ring and legend.
+- slips-sonnet F2: 4: the Analyse and verify card and slip, the Process-to-Analyse and Analyse-to-Frame gates, the loop-back label, the hazard blocks.
+- slips-sonnet F3: 3: the Execute card and slip, the Drift-Chance Execute hazard block, the record (raw log) and Assess.
+- slips-sonnet F4: Gate rings sit between cards, so which step a gate is "above" is unclear. Loop-back arrows are long and thin. The hazard blocks are far from the cards. "Thin support" meaning is only in the legend. Some terms (harness, window) are unexplained.
+- slips-sonnet F5: none
+- strip-opus F1: 5: Collect card in grid; window box in strip; record tracks (raw log write); phase header (chance); gate ring with legend/Marks note.
+- strip-opus F2: 5: Analyse card; window box in strip; record tracks (checked entries ring); gate ring above with legend colours; hand-off guard panel.
+- strip-opus F3: 4: Execute card; window box in strip; Drift · Chance Execute panel; "results return as new data" note with record tracks.
+- strip-opus F4: Which ring on the tracks is the "data gate" versus "information gate" is not labelled; Process has two green rings. Execute results destination (raw log vs Assess) needs track reading. Gate after Decide sits beside Execute, not above. Assess's "reframe" is not drawn as a loop. Step 4 and 9 dashed number boxes are subtle.
+- strip-opus F5: none (the tiny track triangles are hard to read in the overview, but readable in the bands).
+- strip-sonnet F1: 3: the step card and gate rings in the main grid, the record-and-windows strip, and the what-goes-wrong cards.
+- strip-sonnet F2: 3: the step card and gate rings in the main grid, the record-and-windows strip, and the what-goes-wrong cards.
+- strip-sonnet F3: 3: the step card in the grid, the record-and-windows strip, and the what-goes-wrong cards (Execute card).
+- strip-sonnet F4: Gate ring colours must be matched to the legend; "directly above" a step is ambiguous because gates sit between boxes. Loop-back arrows appear both in the grid and the strip. Assess's "reframe" has no drawn arrow. Thin-support marks are small. The gate colour for each level is hard to match to labels.
+- strip-sonnet F5: none
+- tracks-opus F1: 5: Collect box, WINDOW row, CHANCE row, gate ring colour plus legend, THE RECORD/raw log with the "How each level's output travels" note.
+- tracks-opus F2: 4: Analyse and verify box, WINDOW row, gate ring colour plus legend, "How each level's output travels" note.
+- tracks-opus F3: 5: Execute box, WINDOW row, CHANCE row, DRIFT · CHANCE Execute guard card, Assess box.
+- tracks-opus F4: "Three stores" but four record boxes shown. The "results return as new data" line ends at the WINDOW band with no clear target. Gate owners known only by ring colour; gates are unlabelled (data/information gate names appear only in text). CHANCE row is per phase column, so Collect and Plan share one cell. Assess is "person, with agents", so mixed.
+- tracks-opus F5: none
+- tracks-sonnet F1: 4: the Collect box, the Window row, the Chance row, the Record/output travel note (also the guard cards and legend).
+- tracks-sonnet F2: 4: the Analyse and verify box, the Window row, the loop label, the gate legend/output travel note.
+- tracks-sonnet F3: 4: the Execute box, the Window row, the Chance row, the Drift/Chance Execute guard card (also Assess).
+- tracks-sonnet F4: Gate colour meaning is only in the legend and small note. Gate owners are split between ring colours and the travel note. Collect has no gate text of its own. Guard cards sit far from steps. The "fourth box" versus "three stores" wording is confusing. Dashed loop lines are hard to trace.
+- tracks-sonnet F5: none

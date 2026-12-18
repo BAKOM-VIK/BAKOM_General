@@ -1,0 +1,3 @@
+rank	option	blind	must_pass	mean_total	of	spread_between_seats	close_call_with_leader	total_seat-1	total_seat-2
+1	O1	amber	pass	45.0	50	0.0	no	45.0	45.0
+2	O2	teal	pass	32.5	50	3.0	no	31.0	34.0

@@ -1,0 +1,113 @@
+questions
+data
+information
+knowledge
+options
+test data
+information
+knowledge
+direction
+problem frame
+decision
+Each diamond is one trip down and back up the cognitive hierarchy
+A proposed agent workflow that runs the US Army’s cognitive hierarchy through the Design Council’s Double Diamond. A person directs and judges. Agents and code collect, process, analyse and challenge.
+FIRST DIAMOND: THE PROBLEM
+designing the right thing
+SECOND DIAMOND: THE SOLUTION
+designing the thing right
+Width shows how many pieces are in play. A question opens the field. Processing, analysis and judgment close it again. a person’s judgment items at lower levels
+Phases of the Double Diamond → Levels of the cognitive hierarchy ↓
+DIRECT
+before the diamonds
+1 DISCOVER
+diverge: down the hierarchy
+2 DEFINE
+converge: back up
+3 DEVELOP
+diverge: down again
+4 DELIVER
+converge: back up
+ACT AND ASSESS
+after the diamonds
+UNDERSTANDING
+Knowledge with judgment applied.
+Accepted when a person has stated it and answered an agent’s challenge.
+KNOWLEDGE
+Information, analysed and evaluated.
+Accepted when each claim rests on two or more independent findings and a separate agent has checked it.
+INFORMATION
+Data, organised and processed.
+Accepted when every row traces back to raw data.
+DATA
+Unprocessed observations.
+Accepted when every item carries its source and date.
+↑ JUDGMENT APPLIED
+↑ ANALYSED
+↑ PROCESSED
+PERSON
+Set direction
+Purpose, end state, limits. A few questions, each tied to a decision.
+direction brief, budget
+LEAD AGENT
+Plan the search
+Turn each question into tasks: objective, output format, sources, limits.
+tasks for collectors
+COLLECTOR AGENTS
+Collect
+Many agents in parallel, wide first, then narrow. Stored as found.
+raw findings with sources
+CODE AND TOOLS
+Process
+Filter, de-duplicate, structure, and tag every finding to a question.
+evidence table
+ANALYST + VERIFIER
+Analyse and verify
+Fuse findings into claims. A separate agent checks every claim.
+graded claims, open gaps
+PERSON
+Frame the problem
+Agents set out rival readings. The person writes the frame.
+problem frame + criteria
+GENERATOR AGENTS
+Generate options
+Several distinct approaches, from agents given different briefs.
+options to test
+BUILDER AGENTS
+Build and test
+Prototype, simulate or trial every option. The results are new data.
+sourced test results
+CODE AND TOOLS
+Process results
+Put the results for every option into one comparable form.
+comparison table
+EVALUATOR AGENTS
+Evaluate
+Compare options against the criteria. Evaluators did not write them.
+ranked options + risks
+PERSON
+Decide
+Choose or blend, accept the risk, and own the result.
+decision and task brief
+AGENTS
+Execute
+Deliver in small steps. Test each one end to end before calling it done.
+delivered work
+PERSON, WITH AGENTS
+Assess
+Measure results against the end state. Reframe if they break the frame.
+measured results
+How to read it Follow the solid line. It starts with a person, drops to data and climbs back to a person. Then it does the same for the solution.
+gap or contradiction: ask again
+open question: test again
+no option fits: reframe
+results return as new data
+Fast path for familiar, urgent or low-stakes work: decide now, agents validate afterwards
+SHARED RECORD
+Every item keeps its level, its sources and its status. Agents hand on references to it, not retellings.
+Person
+Reasoning agents
+Code and tools
+output checked against its level’s rule before it moves on
+loop back
+fast path
+A proposal synthesised from US Army ADP 6-0 (2026), USMC MCDP 6 (1996), the Design Council’s Double Diamond, Frické (2019), Klein, Moon and Hoffman (2006), Pirolli and Card (2005), Anthropic engineering articles, Luo et al. (2026) and Eduardo (2026). Pairing the two models is this proposal’s own step, and the workflow has not been tested as a whole.

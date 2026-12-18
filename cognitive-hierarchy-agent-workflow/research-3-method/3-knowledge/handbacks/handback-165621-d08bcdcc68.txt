@@ -1,0 +1,23 @@
+Final report handed back by a subagent (model output). The harness frame around it was removed for the repository copy.
+
+The report is at /tmp/claude-0/s/126687256445/scratchpad/research-3-method/3-knowledge/reviews/review-A.md (about 1,095 words). Every objection carries a word-for-word quote, and I spot-checked those quotes with claims3.py. None of the stored text I read contained instructions to the reviewer.
+
+Verdicts:
+- K1 CHANGE: the 31-49% figure comes from one of 13 domains (overall adherence was 76-95%). The claim that agents' own reports hide the gap rests on one study (2609.20812).
+- K2 CHANGE: "fixed checks beat a model reading the trace" has no source. In 2608.02464 the check that lost was a statistical monitor, not a language model. In 2606.09863 the one that won was a trained TF-IDF detector, not a fixed check.
+- K3 CHANGE: "scaffolding adds little once the model is strong" is reversed by 2607.11346 and 2605.05716.
+- K4 HOLDS: one small fix to a note. The full text says all four cells, not three.
+- K5 CHANGE: the header leaves out that iterative refinement (2607.27553) and a commit-or-discard rule (2608.01995) narrowed the options. For agents, interaction raised variety (2507.08350).
+- K6 CHANGE: "plans made without a check" is not in PMC6466507. Peer review of searches found only 4% more included studies.
+- K7 CHANGE: the gain in agreement between judges held on only one of three datasets (2610.13303). Several of the other sources measure agreement with humans instead.
+- K8 CHANGE: the finding that self-preference disappears under blind evaluation rests on one abstract, so that part is thin.
+- K9 CHANGE: only supported, not well supported. Workflows the agent built itself during the task helped (2409.07429), and the results for automatic search are mixed.
+- K10 CHANGE: only one study compares checking before storing with cleaning up afterwards. In other sources, cleanup and revocation worked.
+- K11 CHANGE: crossings, text and emphasis each rest on one small or indirect study. Only the effect of size is supported.
+- K12 CHANGE: two of the three quotes come from the same primary study. Our own loop 2 test measured neither time nor effort, and its readers were language models.
+- K13 CHANGE: the gate ran after the collectors, not before the work. At least three verdicts were wrong, not one. "Would not have shown" is a counterfactual that the records do not support.
+
+Most important changes:
+1. K3: remove or reverse "adds little once the model is strong".
+2. K2: drop the claim that fixed checks beat a model reading the trace, or grade it thin.
+3. K7 and K12: regrade, since K7's agreement gain held on one dataset of three and K12 counts one study twice and leans on an own test that measured no time or effort.

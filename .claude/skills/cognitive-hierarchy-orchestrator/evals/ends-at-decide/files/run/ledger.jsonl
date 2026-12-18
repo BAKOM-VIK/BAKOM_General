@@ -1,0 +1,70 @@
+{"t": "2026-12-17T15:51:53Z", "event": "run_new", "id": "run-20261217-1551-6536", "title": "Status report: mail or shared page", "orchestrator_model": "fable", "budget": 40}
+{"t": "2026-12-17T15:51:53Z", "event": "said", "gate": "1-request", "file": "raw/01-direction/request.md", "sha": "5a87a7d3a4d48047"}
+{"t": "2026-12-17T15:51:53Z", "event": "said", "gate": "1-answers", "file": "raw/01-direction/answers.md", "sha": "0468e1911974044f"}
+{"t": "2026-12-17T15:51:53Z", "event": "brief", "label": "challenge-brief", "role": "challenger", "step": "01", "model": "opus", "effort": "high", "file": "raw/briefs/challenge-brief.md", "pin_sha": "da8e6139de287aa7", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:53Z", "event": "back", "label": "challenge-brief", "file": null}
+{"t": "2026-12-17T15:51:53Z", "event": "said", "gate": "1-confirm", "file": "raw/01-direction/confirm.md", "sha": "c2fc355f2b52e01e"}
+{"t": "2026-12-17T15:51:53Z", "event": "pin", "part": "1", "version": 1, "sha": "f69a092ccabeafeb"}
+{"t": "2026-12-17T15:51:54Z", "event": "check", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "what": "search", "file": "raw/02-search/search-plan.json", "sha": "9d14c54a1d3d24f2"}
+{"t": "2026-12-17T15:51:54Z", "event": "brief", "label": "plan-read", "role": "plan-reader", "step": "02", "model": "opus", "effort": "medium", "file": "raw/briefs/plan-read.md", "pin_sha": "677883d2af816ba8", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:54Z", "event": "back", "label": "plan-read", "file": null}
+{"t": "2026-12-17T15:51:54Z", "event": "brief", "label": "T1", "role": "collector", "step": "03", "model": "opus", "effort": "medium", "file": "raw/briefs/T1.md", "pin_sha": "677883d2af816ba8", "plan": "search", "entry": "T1", "option": null, "plan_sha": "9d14c54a1d3d24f2"}
+{"t": "2026-12-17T15:51:54Z", "event": "back", "label": "T1", "file": null}
+{"t": "2026-12-17T15:51:54Z", "event": "brief", "label": "T2", "role": "collector", "step": "03", "model": "fable", "effort": "medium", "file": "raw/briefs/T2.md", "pin_sha": "677883d2af816ba8", "plan": "search", "entry": "T2", "option": null, "plan_sha": "9d14c54a1d3d24f2"}
+{"t": "2026-12-17T15:51:54Z", "event": "brief", "label": "T3", "role": "collector", "step": "03", "model": "opus", "effort": "medium", "file": "raw/briefs/T3.md", "pin_sha": "677883d2af816ba8", "plan": "search", "entry": "T3", "option": null, "plan_sha": "9d14c54a1d3d24f2"}
+{"t": "2026-12-17T15:51:54Z", "event": "back", "label": "T2", "file": null}
+{"t": "2026-12-17T15:51:54Z", "event": "back", "label": "T3", "file": null}
+{"t": "2026-12-17T15:51:54Z", "event": "gate", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "gate": "data+information", "step": "4", "rows": 5, "file": "checked/evidence.tsv"}
+{"t": "2026-12-17T15:51:54Z", "event": "trace", "verdict": "PASS", "fails": 0, "not_checked": 1, "sent_back": 0, "steps": ["03"], "transcripts": false}
+{"t": "2026-12-17T15:51:54Z", "event": "brief", "label": "analyst", "role": "analyst", "step": "05", "model": "fable", "effort": "high", "file": "raw/briefs/analyst.md", "pin_sha": "677883d2af816ba8", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:54Z", "event": "back", "label": "analyst", "file": null}
+{"t": "2026-12-17T15:51:54Z", "event": "check", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "what": "claims", "file": "raw/work/analyst/claims.md", "sha": "6838adc0af9a7188"}
+{"t": "2026-12-17T15:51:54Z", "event": "brief", "label": "verifier", "role": "verifier", "step": "05", "model": "opus", "effort": "high", "file": "raw/briefs/verifier.md", "pin_sha": "677883d2af816ba8", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:55Z", "event": "back", "label": "verifier", "file": null}
+{"t": "2026-12-17T15:51:55Z", "event": "brief", "label": "analyst-r2", "role": "analyst", "step": "05", "model": "fable", "effort": "high", "file": "raw/briefs/analyst-r2.md", "pin_sha": "677883d2af816ba8", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:55Z", "event": "back", "label": "analyst-r2", "file": null}
+{"t": "2026-12-17T15:51:55Z", "event": "gate", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "gate": "knowledge", "step": "5", "file": "raw/work/analyst-r2/claims.md", "sha": "a7560979ee55594f"}
+{"t": "2026-12-17T15:51:55Z", "event": "trace", "verdict": "PASS", "fails": 0, "not_checked": 1, "sent_back": 0, "steps": ["05"], "transcripts": false}
+{"t": "2026-12-17T15:51:55Z", "event": "brief", "label": "reader-a", "role": "reader", "step": "06", "model": "fable", "effort": "high", "file": "raw/briefs/reader-a.md", "pin_sha": "677883d2af816ba8", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:55Z", "event": "back", "label": "reader-a", "file": null}
+{"t": "2026-12-17T15:51:55Z", "event": "brief", "label": "reader-b", "role": "reader", "step": "06", "model": "opus", "effort": "high", "file": "raw/briefs/reader-b.md", "pin_sha": "677883d2af816ba8", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:55Z", "event": "back", "label": "reader-b", "file": null}
+{"t": "2026-12-17T15:51:55Z", "event": "brief", "label": "challenge-frame", "role": "challenger", "step": "06", "model": "opus", "effort": "high", "file": "raw/briefs/challenge-frame.md", "pin_sha": "677883d2af816ba8", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:55Z", "event": "back", "label": "challenge-frame", "file": null}
+{"t": "2026-12-17T15:51:55Z", "event": "said", "gate": "6-frame", "file": "raw/06-frame/person.md", "sha": "6eb38c5b0a7c1380"}
+{"t": "2026-12-17T15:51:55Z", "event": "pin", "part": "2", "version": 1, "sha": "6802f9a36eb7fcb8"}
+{"t": "2026-12-17T15:51:55Z", "event": "check", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "what": "options", "file": "raw/07-options/options-plan.json", "sha": "1dafa40ddff662ba"}
+{"t": "2026-12-17T15:51:55Z", "event": "brief", "label": "gen-1", "role": "generator", "step": "07", "model": "fable", "effort": "high", "file": "raw/briefs/gen-1.md", "pin_sha": "a8eab4566270ee86", "plan": "options", "entry": "gen-1", "option": null, "plan_sha": "1dafa40ddff662ba"}
+{"t": "2026-12-17T15:51:55Z", "event": "brief", "label": "gen-2", "role": "generator", "step": "07", "model": "opus", "effort": "high", "file": "raw/briefs/gen-2.md", "pin_sha": "a8eab4566270ee86", "plan": "options", "entry": "gen-2", "option": null, "plan_sha": "1dafa40ddff662ba"}
+{"t": "2026-12-17T15:51:56Z", "event": "back", "label": "gen-1", "file": null}
+{"t": "2026-12-17T15:51:56Z", "event": "back", "label": "gen-2", "file": null}
+{"t": "2026-12-17T15:51:56Z", "event": "brief", "label": "screener", "role": "screener", "step": "07", "model": "opus", "effort": "medium", "file": "raw/briefs/screener.md", "pin_sha": "a8eab4566270ee86", "plan": "options", "entry": "screener", "option": null, "plan_sha": "1dafa40ddff662ba"}
+{"t": "2026-12-17T15:51:56Z", "event": "back", "label": "screener", "file": null}
+{"t": "2026-12-17T15:51:56Z", "event": "check", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "what": "screen", "file": "raw/work/screener/screen.tsv", "sha": "3c97b51412d84945"}
+{"t": "2026-12-17T15:51:56Z", "event": "trace", "verdict": "PASS", "fails": 0, "not_checked": 1, "sent_back": 0, "steps": ["07"], "transcripts": false}
+{"t": "2026-12-17T15:51:56Z", "event": "check", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "what": "test", "file": "raw/08-test/test-plan.json", "sha": "a6cea83ad563415a"}
+{"t": "2026-12-17T15:51:56Z", "event": "brief", "label": "tryout", "role": "tester", "step": "08", "model": "opus", "effort": "medium", "file": "raw/briefs/tryout.md", "pin_sha": "a8eab4566270ee86", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:56Z", "event": "back", "label": "tryout", "file": null}
+{"t": "2026-12-17T15:51:56Z", "event": "check", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "what": "tryout", "file": "raw/work/tryout/tryout.jsonl", "sha": "7c244cac6b26ca7d"}
+{"t": "2026-12-17T15:51:56Z", "event": "brief", "label": "build-1", "role": "builder", "step": "08", "model": "opus", "effort": "medium", "file": "raw/briefs/build-1.md", "pin_sha": "a8eab4566270ee86", "plan": "test", "entry": "build-1", "option": null, "plan_sha": "a6cea83ad563415a"}
+{"t": "2026-12-17T15:51:56Z", "event": "brief", "label": "build-2", "role": "builder", "step": "08", "model": "opus", "effort": "medium", "file": "raw/briefs/build-2.md", "pin_sha": "a8eab4566270ee86", "plan": "test", "entry": "build-2", "option": null, "plan_sha": "a6cea83ad563415a"}
+{"t": "2026-12-17T15:51:56Z", "event": "back", "label": "build-1", "file": null}
+{"t": "2026-12-17T15:51:56Z", "event": "back", "label": "build-2", "file": null}
+{"t": "2026-12-17T15:51:56Z", "event": "gate", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "gate": "data+information", "step": "9", "rows": 4, "file": "checked/comparison.tsv"}
+{"t": "2026-12-17T15:51:56Z", "event": "trace", "verdict": "PASS", "fails": 0, "not_checked": 1, "sent_back": 0, "steps": ["08"], "transcripts": false}
+{"t": "2026-12-17T15:51:57Z", "event": "check", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "what": "scoring", "file": "raw/10-evaluate/scoring-plan.json", "sha": "4d303f630297c53b"}
+{"t": "2026-12-17T15:51:57Z", "event": "pack", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0}
+{"t": "2026-12-17T15:51:57Z", "event": "check", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "what": "packets", "file": "raw/10-evaluate/scoring-plan.json", "sha": "4d303f630297c53b", "packets_sha": "566c4613ca90feec"}
+{"t": "2026-12-17T15:51:57Z", "event": "brief", "label": "seat-1--amber", "role": "evaluator", "step": "10", "model": "fable", "effort": "high", "file": "raw/briefs/seat-1--amber.md", "pin_sha": "a8eab4566270ee86", "plan": "scoring", "entry": "seat-1", "option": "amber", "plan_sha": "4d303f630297c53b"}
+{"t": "2026-12-17T15:51:57Z", "event": "back", "label": "seat-1--amber", "file": null}
+{"t": "2026-12-17T15:51:57Z", "event": "brief", "label": "seat-1--teal", "role": "evaluator", "step": "10", "model": "fable", "effort": "high", "file": "raw/briefs/seat-1--teal.md", "pin_sha": "a8eab4566270ee86", "plan": "scoring", "entry": "seat-1", "option": "teal", "plan_sha": "4d303f630297c53b"}
+{"t": "2026-12-17T15:51:57Z", "event": "back", "label": "seat-1--teal", "file": null}
+{"t": "2026-12-17T15:51:57Z", "event": "brief", "label": "seat-2--amber", "role": "evaluator", "step": "10", "model": "opus", "effort": "high", "file": "raw/briefs/seat-2--amber.md", "pin_sha": "a8eab4566270ee86", "plan": "scoring", "entry": "seat-2", "option": "amber", "plan_sha": "4d303f630297c53b"}
+{"t": "2026-12-17T15:51:57Z", "event": "back", "label": "seat-2--amber", "file": null}
+{"t": "2026-12-17T15:51:57Z", "event": "brief", "label": "seat-2--teal", "role": "evaluator", "step": "10", "model": "opus", "effort": "high", "file": "raw/briefs/seat-2--teal.md", "pin_sha": "a8eab4566270ee86", "plan": "scoring", "entry": "seat-2", "option": "teal", "plan_sha": "4d303f630297c53b"}
+{"t": "2026-12-17T15:51:57Z", "event": "back", "label": "seat-2--teal", "file": null}
+{"t": "2026-12-17T15:51:57Z", "event": "trace", "verdict": "PASS", "fails": 0, "not_checked": 1, "sent_back": 0, "steps": ["10"], "transcripts": false}
+{"t": "2026-12-17T15:51:57Z", "event": "score", "verdict": "PASS", "fails": 0, "not_checked": 0, "sent_back": 0, "file": "checked/ranking.tsv", "version": "C-1"}
+{"t": "2026-12-17T15:51:57Z", "event": "brief", "label": "challenge-decision", "role": "challenger", "step": "11", "model": "opus", "effort": "high", "file": "raw/briefs/challenge-decision.md", "pin_sha": "a8eab4566270ee86", "plan": null, "entry": null, "option": null, "plan_sha": null}
+{"t": "2026-12-17T15:51:57Z", "event": "back", "label": "challenge-decision", "file": null}
+{"t": "2026-12-17T15:51:57Z", "event": "trace", "verdict": "PASS", "fails": 0, "not_checked": 1, "sent_back": 0, "steps": ["11"], "transcripts": false}

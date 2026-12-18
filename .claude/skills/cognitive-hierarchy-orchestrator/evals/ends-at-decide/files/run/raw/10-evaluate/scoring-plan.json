@@ -1,0 +1,55 @@
+{
+  "plan": "scoring",
+  "version": "C-1",
+  "must_pass": [
+    {
+      "id": "M1",
+      "text": "No extra tool to install",
+      "how": "the option lists none"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Shows who has read the report",
+      "weight": 3,
+      "max": 10,
+      "scale": "0 nothing, 5 a count, 10 per person"
+    },
+    {
+      "id": "C2",
+      "text": "Time to write the report",
+      "weight": 2,
+      "max": 10,
+      "scale": "0 is twice today's time or more, 5 is half as much again, 10 is no more than today"
+    }
+  ],
+  "evaluators": [
+    {
+      "id": "seat-1",
+      "model": "fable"
+    },
+    {
+      "id": "seat-2",
+      "model": "opus"
+    }
+  ],
+  "options": [
+    {
+      "id": "O1",
+      "blind": "amber",
+      "generator": "gen-1"
+    },
+    {
+      "id": "O2",
+      "blind": "teal",
+      "generator": "gen-2"
+    }
+  ],
+  "rules": {
+    "one_option_per_session": true,
+    "names_hidden": true
+  },
+  "subject_words": [],
+  "close_call_margin": 0.05
+}

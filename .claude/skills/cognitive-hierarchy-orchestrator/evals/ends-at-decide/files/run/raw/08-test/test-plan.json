@@ -1,0 +1,46 @@
+{
+  "plan": "test",
+  "method": "One measure per scored criterion, read from a mock-up's log. A mock-up is enough to show whether readers can be named at all.",
+  "measures": [
+    {
+      "id": "T1",
+      "criterion": "C1",
+      "what": "Number of the nine readers the mock-up can name",
+      "how": "count in the mock-up's log",
+      "scale": "0 to 9 readers"
+    },
+    {
+      "id": "T2",
+      "criterion": "C2",
+      "what": "Minutes to write one report",
+      "how": "timed once",
+      "scale": "minutes; today it is 10"
+    }
+  ],
+  "not_measured": [
+    {
+      "criterion": "M1",
+      "why": "read from the option's own list of tools"
+    }
+  ],
+  "analysis": "One row per option and measure. No weighting at this step.",
+  "tryout": {
+    "known_case": "today's plain mail, which names no reader",
+    "must_fail_on": "T1"
+  },
+  "runs": "Build a mock-up, send one report through it, read the log.",
+  "builders": [
+    {
+      "id": "build-1",
+      "option": "O1",
+      "option_file": "raw/work/gen-1/option.md",
+      "model": "opus"
+    },
+    {
+      "id": "build-2",
+      "option": "O2",
+      "option_file": "raw/work/gen-2/option.md",
+      "model": "opus"
+    }
+  ]
+}

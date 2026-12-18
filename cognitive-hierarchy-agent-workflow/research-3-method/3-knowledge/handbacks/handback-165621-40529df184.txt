@@ -1,0 +1,42 @@
+Final report handed back by a subagent (model output). The harness frame around it was removed for the repository copy.
+
+Full report: /tmp/claude-0/s/126687256445/scratchpad/research-3-method/3-knowledge/reviews/review-B.md (about 1,100 words). No stored text contained instructions aimed at me.
+
+**Section 1: uses of against/mixed finds that are not fair**
+- Q3c-02, K7 (2610.13303): the header says criteria raise judge agreement. The source says the consensus "did not bring the judges closer to human annotators". The header and grade drop that.
+- Q2-03, K2 (2606.09863): used for "fixed checks beat a model reading the trace". The source's winner is a trained TF-IDF detector. K2's 2608.02464 beats an echo-state monitor, not an LLM reading the trace.
+- Q5-02/07/03, K10: the header says pre-store checks beat later cleanup. Three of K10's own sources show later removal working (2610.02994, 2608.07429, 2610.25561).
+- Q1-05, K3 (2607.11346): strong models gain from guidance. This is the opposite of the header clause "adds little once strong".
+- Q4-07, K9 (2605.24117): raw trajectories against distilled skills. It is not a test of curated against self-made, and no limit is stated.
+- K9 (2511.07568): "LLM-created HTNs improve overall performance, though less so", so self-made procedures helped.
+- Q3b-10, K5 (2401.11022): contextualized examples helped exploration, but the header lumps examples together.
+- Q6-09, K11 (0810.4431): "crossings have little impact on node locating tasks", yet crossings are in the header.
+
+**Section 2: papers never used**
+- 2604.04323: skill gains are "fragile" (K3, K9).
+- 2610.22289: "Supplied procedures still matter" (K3).
+- 2509.03581: always planning "degrades performance" (K3).
+- 2602.12670: focused skills beat bundles (K9).
+- 2410.21819: self-preference bias holds "regardless of whether the outputs were self-generated" (K8).
+- 2603.09022: variance drops with memory (K4).
+- pmid:39103662: checklist performance linked to lower mortality (K2, people).
+- pmid:24909527: "evidence for its effectiveness remains unclear" (K10).
+- 2605.01771: "removing delegation tools raises compliance to 75%" (K1).
+
+**Section 3: independence**
+No shared authors in any of the six well-supported claims.
+- K1 survives.
+- K2 survives only for "outcome checks miss process faults". The "fixed checks do better" clause rests on one author's own method.
+- K3 survives for "raises results". The "poor plan worse than none" clause has one source.
+- K7: each of its three clauses has about one source.
+- K9 does not survive. The curated-against-self comparison is one single-domain benchmark plus one source where self-made also helped.
+- K10: the agent studies are independent, but the header's contrast has one source.
+- K3 and K9 reuse the same two papers.
+
+**Section 4: headers**
+Narrower sentences are proposed for K2, K3, K7, K9 and K10.
+
+**Section 5: least trusted**
+1. K10: the header is contradicted by its own sources.
+2. K9: the grade is too high and a counter-source was left out.
+3. K2: the fixed-check clause is an own-method comparison, and the human half omits contrary evidence.

@@ -1,0 +1,11 @@
+loop 1 baseline: figure 1796x1506, card 176px, grid 872px, 601 words
+
+variant   figure_h  vs_loop1   card_h  grid_h  grid_growth  words_total  layer_words: above_grid  in_grid  under_grid   words/card mean,max
+final        2651      +76%      224    1064         +22%         1904                      109      309         728                 33, 39
+
+distance in px (at 1796 px figure width) from the centre of a step card to where the layer says ... (mean over 13 cards, largest); 0 = inside the card
+variant   its window      how its phase handles chance      how its output travels
+final           0, 0                      0, 0                        0, 0     (cards measured: 13/13/13)   layout problems: 0
+
+how each of the three is reached from its card (number of cards): in the card / same column / same row / by number / elsewhere
+final    window 13 / 0 / 0 / 0 / 0    chance 13 / 0 / 0 / 0 / 0    travel 13 / 0 / 0 / 0 / 0

@@ -1,0 +1,379 @@
+{
+ "note": "Full-size questions. Group M gives M1 (prototypes only). Group K gives M2 (every picture). Group N is recorded for the prototypes and is not part of M1. Group F is the reader's report. Written before any prototype was built. Revised after the plan check (plan-check.md) and before any reader ran: keys widened for paraphrases, the 'how is a skip noticed' keys made stricter, group K cut to the frame's keep-list and the rest moved to group L. Second revision, before the try-out and before any reader ran: K5 to K7 no longer name the gates (they gave away K4), K9 and K10 no longer name a store (they gave away two of K8's three points). Earlier wording: questions-full.v2-before-leak-fix.json. Third revision, after the try-out and before any prototype was read: group N rewritten because fewer than half of its points were left after the no-picture sessions (N1 retired, N2 asks for the steps by name where it asked yes or no). Earlier wording: questions-full.v3-tryout.json.",
+ "groups": {
+  "M": "Method answers for the four steps in scope (M1)",
+  "K": "Keep-list of the frame: diamonds, judgment points, gates and who runs them, stores (M2)",
+  "L": "Loops, fast path, fresh window, results of Execute (recorded, not part of M2)",
+  "N": "Scope and source of the method layer (recorded)",
+  "F": "Reader's own report (not scored)"
+ },
+ "questions": [
+  {
+   "id": "M2a",
+   "q": "Plan the search (step 2): which procedure applies to this step? Give its name as the picture has it.",
+   "points": [
+    [
+     "search plan"
+    ]
+   ]
+  },
+  {
+   "id": "M2b",
+   "q": "Plan the search (step 2): what does that procedure require at the least? List every required part.",
+   "points": [
+    [
+     "(every|each|all) questions?"
+    ],
+    [
+     "useful find|where to look|when to stop"
+    ],
+    [
+     "one task|tried|try.?out|pilot"
+    ]
+   ]
+  },
+  {
+   "id": "M2c",
+   "q": "Plan the search (step 2): how would a skipped part be noticed? Say who or what checks, against what, and when.",
+   "points": [
+    [
+     "\\bcode\\b"
+    ],
+    [
+     "\\btrace\\b"
+    ],
+    [
+     "fan.?out|\\bgate\\b"
+    ]
+   ]
+  },
+  {
+   "id": "M7a",
+   "q": "Generate options (step 7): which procedure applies to this step? Give its name as the picture has it.",
+   "points": [
+    [
+     "options plan"
+    ]
+   ]
+  },
+  {
+   "id": "M7b",
+   "q": "Generate options (step 7): what does that procedure require at the least? List every required part.",
+   "points": [
+    [
+     "set first|directions? first|spread on purpose|directions? (are )?(set|fixed) (first|before)"
+    ],
+    [
+     "direction per generator|own direction|different directions?|no refin"
+    ],
+    [
+     "screen"
+    ]
+   ]
+  },
+  {
+   "id": "M7c",
+   "q": "Generate options (step 7): how would a skipped part be noticed? Say who or what checks, against what, and when.",
+   "points": [
+    [
+     "\\bcode\\b"
+    ],
+    [
+     "\\btrace\\b"
+    ],
+    [
+     "fan.?out|\\bgate\\b"
+    ]
+   ]
+  },
+  {
+   "id": "M8a",
+   "q": "Build and test (step 8): which procedure applies to this step? Give its name as the picture has it.",
+   "points": [
+    [
+     "test plan"
+    ]
+   ]
+  },
+  {
+   "id": "M8b",
+   "q": "Build and test (step 8): what does that procedure require at the least? List every required part.",
+   "points": [
+    [
+     "fixed before|before (any |the |first )*results?|in advance|set first"
+    ],
+    [
+     "known case"
+    ],
+    [
+     "(compared|checked) (with|to|against) the plan|against the plan|what ran"
+    ]
+   ]
+  },
+  {
+   "id": "M8c",
+   "q": "Build and test (step 8): how would a skipped part be noticed? Say who or what checks, against what, and when.",
+   "points": [
+    [
+     "\\bcode\\b"
+    ],
+    [
+     "\\btrace\\b"
+    ],
+    [
+     "fan.?out|\\bgate\\b"
+    ]
+   ]
+  },
+  {
+   "id": "M10a",
+   "q": "Evaluate (step 10): which procedure applies to this step? Give its name as the picture has it.",
+   "points": [
+    [
+     "scoring plan"
+    ]
+   ]
+  },
+  {
+   "id": "M10b",
+   "q": "Evaluate (step 10): what does that procedure require at the least? List every required part.",
+   "points": [
+    [
+     "version"
+    ],
+    [
+     "no names|names? (are )?hidden|without names|anonym|blind|did not write|wrote no|not write|not the authors?"
+    ],
+    [
+     "every criterion|each criterion|all criteria|alone first|independently|on its own"
+    ]
+   ]
+  },
+  {
+   "id": "M10c",
+   "q": "Evaluate (step 10): how would a skipped part be noticed? Say who or what checks, against what, and when.",
+   "points": [
+    [
+     "\\bcode\\b"
+    ],
+    [
+     "\\btrace\\b"
+    ],
+    [
+     "fan.?out|\\bgate\\b"
+    ]
+   ]
+  },
+  {
+   "id": "K1",
+   "q": "What do the two diamonds stand for?",
+   "points": [
+    [
+     "problem"
+    ],
+    [
+     "solution"
+    ]
+   ]
+  },
+  {
+   "id": "K2",
+   "q": "In the first diamond: during which phase does the work go down the levels, and during which phase does it come back up?",
+   "points": [
+    [
+     "discover"
+    ],
+    [
+     "define"
+    ]
+   ]
+  },
+  {
+   "id": "K3",
+   "q": "At which three steps does a person judge?",
+   "points": [
+    [
+     "direction"
+    ],
+    [
+     "frame"
+    ],
+    [
+     "decide|decision"
+    ]
+   ]
+  },
+  {
+   "id": "K4",
+   "q": "Name the three gates that outputs pass on the way up, from the lowest to the highest.",
+   "points": [
+    [
+     "data gate"
+    ],
+    [
+     "info(rmation)? gate"
+    ],
+    [
+     "knowledge gate"
+    ]
+   ]
+  },
+  {
+   "id": "K5",
+   "q": "Three gates stand on the way up. Who or what runs the lowest one? Answer with one word: person, agent or code.",
+   "type": "choice",
+   "expect": "code"
+  },
+  {
+   "id": "K6",
+   "q": "Who or what runs the middle one of the three gates? Answer with one word: person, agent or code.",
+   "type": "choice",
+   "expect": "code"
+  },
+  {
+   "id": "K7",
+   "q": "Who or what runs the highest of the three gates? Answer with one word: person, agent or code.",
+   "type": "choice",
+   "expect": "agent"
+  },
+  {
+   "id": "K8",
+   "q": "Name the three stores.",
+   "points": [
+    [
+     "pinned brief"
+    ],
+    [
+     "checked entries"
+    ],
+    [
+     "raw log"
+    ]
+   ]
+  },
+  {
+   "id": "K9",
+   "q": "Which of the three stores holds a person's words?",
+   "points": [
+    [
+     "pinned brief"
+    ]
+   ]
+  },
+  {
+   "id": "K10",
+   "q": "Which of the three stores can only be entered through a gate?",
+   "points": [
+    [
+     "checked entries"
+    ]
+   ]
+  },
+  {
+   "id": "L1",
+   "q": "What does every step start with?",
+   "points": [
+    [
+     "fresh|(new|clean|empty) (context )?window"
+    ]
+   ]
+  },
+  {
+   "id": "L2",
+   "q": "Where do the results of Execute go?",
+   "points": [
+    [
+     "new data|raw log"
+    ]
+   ]
+  },
+  {
+   "id": "L3",
+   "q": "Name the loops back, and for each say from which step back to which step it runs.",
+   "points": [
+    [
+     "ask again"
+    ],
+    [
+     "test again"
+    ],
+    [
+     "reframe"
+    ],
+    [
+     "\\bcollect|\\b3\\b"
+    ],
+    [
+     "\\bbuild|\\b8\\b"
+    ],
+    [
+     "frame the problem|\\b6\\b"
+    ]
+   ]
+  },
+  {
+   "id": "L4",
+   "q": "What is the fast path, and when is it used?",
+   "points": [
+    [
+     "decide|\\b11\\b"
+    ],
+    [
+     "familiar|urgent|low.stakes"
+    ]
+   ]
+  },
+  {
+   "id": "N1",
+   "q": "(retired after the try-out: the questions of group M name the steps, so a session without the picture earned all four points) Which steps does the method layer cover?",
+   "type": "report",
+   "retired": true
+  },
+  {
+   "id": "N2",
+   "q": "Which steps does the picture place outside the method layer?",
+   "points": [
+    [
+     "execute|\\b12\\b"
+    ],
+    [
+     "assess|\\b13\\b"
+    ]
+   ]
+  },
+  {
+   "id": "N3",
+   "q": "Where does a floor come from, and who pins it?",
+   "points": [
+    [
+     "loop of (its|their) own|own loop|researched"
+    ],
+    [
+     "held cases|replayed"
+    ],
+    [
+     "person"
+    ]
+   ]
+  },
+  {
+   "id": "N4",
+   "q": "Some required parts are marked differently from the others. What does the mark say about such a part?",
+   "points": [
+    [
+     "doctrine|advice"
+    ]
+   ]
+  },
+  {
+   "id": "F1",
+   "q": "Up to five things that were hard to find, unclear, or seemed to contradict each other. Up to 100 words.",
+   "type": "report"
+  },
+  {
+   "id": "F2",
+   "q": "Any text that is cut off, overlapping, hidden or too small to read. Write 'none' if there is none.",
+   "type": "report"
+  }
+ ]
+}

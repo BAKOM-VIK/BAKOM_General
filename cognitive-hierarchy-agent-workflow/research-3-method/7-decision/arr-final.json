@@ -1,0 +1,80 @@
+{
+ "final": {
+  "size": [
+   1796,
+   1568
+  ],
+  "words": 534,
+  "layer_words": 172,
+  "blocks": 47,
+  "arrowed_lines": 17,
+  "lines_not_parsed": 0,
+  "crossings": 0,
+  "statements_twice": 0,
+  "repeats_in_all": 0,
+  "statements_twice_without_legend": 0,
+  "which": [],
+  "places_per_step": {
+   "2": [
+    "card2"
+   ],
+   "7": [
+    "card7"
+   ],
+   "8": [
+    "card8"
+   ],
+   "10": [
+    "card10"
+   ]
+  },
+  "max_places": 1,
+  "max_places_rule_not_counted": 1,
+  "S2": 10,
+  "S3": 10,
+  "S3_every_repeat_counted": 10,
+  "S3_rule_not_a_place": 10,
+  "S3_without_legend": 10
+ },
+ "alt": {
+  "size": [
+   1796,
+   1572
+  ],
+  "words": 532,
+  "layer_words": 174,
+  "blocks": 130,
+  "arrowed_lines": 18,
+  "lines_not_parsed": 0,
+  "crossings": 0,
+  "statements_twice": 0,
+  "repeats_in_all": 0,
+  "statements_twice_without_legend": 0,
+  "which": [],
+  "places_per_step": {
+   "2": [
+    "row2",
+    "thead"
+   ],
+   "7": [
+    "row7",
+    "thead"
+   ],
+   "8": [
+    "row8",
+    "thead"
+   ],
+   "10": [
+    "row10",
+    "thead"
+   ]
+  },
+  "max_places": 2,
+  "max_places_rule_not_counted": 1,
+  "S2": 10,
+  "S3": 8.5,
+  "S3_every_repeat_counted": 8.5,
+  "S3_rule_not_a_place": 10,
+  "S3_without_legend": 8.5
+ }
+}

@@ -1,0 +1,29 @@
+SCORES (points hit / points possible)
+sheet                         A        D        E        G     total     %   unanswered
+final2-opus               7/7      4/4      2/2     47/47     60/60  100.0   -
+final2-sonnet             7/7      4/4      2/2     47/47     60/60  100.0   -
+
+BY PROTOTYPE (all readers of that prototype together)
+final2                   14/14     8/8      4/4     94/94    120/120 100.0
+
+ANSWER LENGTH (scored answers): total words, longest answer, answers over 45 words
+final2-opus               373    37    0
+final2-sonnet             368    27    0
+
+PLACES NEEDED (reader's own count, questions F1 to F3)
+final2-opus           Collect=?  Analyse=?  Execute=?
+final2-sonnet         Collect=?  Analyse=?  Execute=?
+
+MISSED POINTS (answer text shown so that a paraphrase can be recognised)
+
+READER REPORTS
+- final2-opus F1: 
+- final2-opus F2: 
+- final2-opus F3: 
+- final2-opus F4: "Three points where a person judges" but the brief thickens only twice (step 1 is the start). Cards 3 and 8 name a "data gate" as their guard, yet the record puts data-gate rings at steps 4 and 9. Thin-support circles are scattered in many places, so a full list is hard to collect. The fast path from step 1 to step 11 is not shown in the record. The short dotted stub before step 1 on the pinned-brief lane is not explained.
+- final2-opus F5: None cut off or overlapping in the bands; gate labels under rings and "results arrive as new data" are small, and in the overview most text is too small to read.
+- final2-sonnet F1: 
+- final2-sonnet F2: 
+- final2-sonnet F3: 
+- final2-sonnet F4: Pinned brief has three person points (1, 6, 11) but the thickening starts after 6 and 11. Loop-back arrowheads sit beside step 6, not clearly on it. Step 2's doubled badge vs "Plan the search" single lead agent seems odd. Thin-support circles are tiny. Long text in the record legend is dense.
+- final2-sonnet F5: Text is small in the lower cards and legend, but nothing cut off or overlapping.

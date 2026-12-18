@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cognitive hierarchy through a Double Diamond: agent workflow</title>
+<style>
+  :root {
+    --ink: #191919; --ink2: #5c5c5c;
+    --person: #f47230; --agents: #257de0; --code: #00b894;
+    --person-t: #fff4ec; --agents-t: #f1f7fe; --code-t: #ecfaf6;
+  }
+  html, body { margin: 0; background: #ffffff; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  #fig { position: relative; width: 1796px; height: 1506px; background: #ffffff; overflow: hidden; }
+  #fig > svg { position: absolute; left: 0; top: 0; }
+  .abs { position: absolute; box-sizing: border-box; }
+
+  .title { font-size: 31px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+  .subtitle { font-size: 16px; color: #333333; line-height: 1.35; }
+
+  .dtitle { text-align: center; }
+  .dtitle b { display: block; font-size: 13px; letter-spacing: 0.09em; font-weight: 700; }
+  .dtitle span { display: block; font-size: 13.5px; color: var(--ink2); margin-top: 2px; }
+
+  .note { font-size: 14.5px; line-height: 1.42; color: #262626; text-wrap: pretty; }
+  .read { font-size: 13.5px; line-height: 1.42; color: #474747; text-wrap: pretty; }
+  .read b { display: block; color: #191919; font-size: 13.5px; margin-bottom: 3px; }
+  .note .dots { margin-top: 10px; font-size: 13px; color: var(--ink2); display: flex; gap: 18px; align-items: center; }
+  .note .dots i { display: inline-block; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+
+  .axis { font-size: 12px; line-height: 1.5; color: var(--ink2); letter-spacing: 0.01em; }
+  .colhead b { display: block; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+  .colhead span { display: block; font-size: 13px; color: var(--ink2); margin-top: 2px; }
+
+  .rowhead b { display: block; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+  .rowhead .def { font-size: 14px; color: #262626; margin-top: 5px; line-height: 1.35; text-wrap: balance; }
+  .rowhead .rule { font-size: 13px; color: var(--ink2); margin-top: 6px; line-height: 1.4; text-wrap: pretty; }
+
+  .bnd { font-size: 11px; letter-spacing: 0.09em; font-weight: 600; color: var(--ink2); background: #ffffff; padding-right: 9px; line-height: 16px; white-space: nowrap; }
+
+  .card { border: 1px solid rgba(11,11,11,0.14); border-radius: 9px; padding: 12px 12px 10px 18px; overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+  .card.person { --c: var(--person); background: var(--person-t); }
+  .card.agents { --c: var(--agents); background: var(--agents-t); }
+  .card.code   { --c: var(--code);   background: var(--code-t); }
+  .tag { font-size: 11px; letter-spacing: 0.07em; font-weight: 600; color: #474747; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; flex: none; }
+  .ttl { font-size: 18px; font-weight: 700; margin: 6px 0 5px; line-height: 1.15; }
+  .bd { font-size: 14.5px; line-height: 1.36; color: #262626; text-wrap: pretty; }
+  .out { font-size: 14px; line-height: 1.3; font-weight: 600; margin-top: 7px; color: #191919; }
+  .out::before { content: "\2192\00a0"; font-weight: 500; color: var(--ink2); }
+
+  .lbl { font-size: 13px; line-height: 1.3; color: #474747; }
+  .lbl.r { text-align: right; }
+  .lbl.c { text-align: center; }
+
+  .record { background: #f3f3f3; border-radius: 9px; padding: 0 18px; display: flex; align-items: center; gap: 14px; font-size: 14px; color: #262626; }
+  .record b { font-size: 13px; letter-spacing: 0.09em; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+  .legend { display: flex; align-items: center; gap: 28px; font-size: 13px; color: #333333; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .foot { font-size: 12.5px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+</style>
+</head>
+<body>
+<div id="fig" role="img" aria-label="Proposed agent workflow. The four phases of the Double Diamond run left to right and the four levels of the cognitive hierarchy run bottom to top. In each diamond the work starts from a person's direction, drops to data in the diverging phase and climbs back through information and knowledge to a person's judgment in the converging phase.">
+  <svg id="draw" width="1796" height="1506" viewBox="0 0 1796 1506" aria-hidden="true">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9.2" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#2b2b2b"/></marker>
+      <marker id="ah2" viewBox="0 0 10 10" refX="9.2" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#6a6a6a"/></marker>
+    </defs>
+  </svg>
+</div>
+<script>
+(function () {
+  const fig = document.getElementById('fig');
+  const draw = document.getElementById('draw');
+  const NS = 'http://www.w3.org/2000/svg';
+  function S(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    draw.appendChild(e);
+    return e;
+  }
+  function H(cls, x, y, w, h, html) {
+    const d = document.createElement('div');
+    d.className = 'abs ' + cls;
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    if (w != null) d.style.width = w + 'px';
+    if (h != null) d.style.height = h + 'px';
+    d.innerHTML = html;
+    fig.appendChild(d);
+    return d;
+  }
+
+  // ---------- layout ----------
+  const RIGHT = 1766;                                   // right edge of the content
+  const colX = [262, 506, 750, 994, 1238, 1482];        // left edges of the six columns
+  const cc = i => colX[i] + 122;                        // centre line of a 244px column
+  const rowH = 176, gap = 56, top0 = 444;
+  const rowY = { U: top0, K: top0 + (rowH + gap), I: top0 + 2 * (rowH + gap), D: top0 + 3 * (rowH + gap) };
+  const bnd = { UK: rowY.K - gap / 2, KI: rowY.I - gap / 2, ID: rowY.D - gap / 2 };
+  const gridBottom = rowY.D + rowH;
+  const lastX = 1536, lastW = 216, lastC = lastX + lastW / 2;   // the column after the diamonds
+  const INK = '#2b2b2b', INK2 = '#6a6a6a';
+  const FONT = 'Inter, system-ui, sans-serif';
+
+  // ---------- title ----------
+  H('title', 30, 26, 1736, null, 'Each diamond is one trip down and back up the cognitive hierarchy');
+  H('subtitle', 30, 73, 1736, null, 'A proposed agent workflow that runs the US Army\u2019s cognitive hierarchy through the Design Council\u2019s Double Diamond. A person directs and judges. Agents and code collect, process, analyse and challenge.');
+
+  // ---------- diamond band ----------
+  const cy = 240, hh = 72;
+  function diamond(xL, xM, xR, labels) {
+    S('polygon', { points: `${xL},${cy} ${xM},${cy - hh} ${xR},${cy} ${xM},${cy + hh}`, fill: '#f8f8f8', stroke: '#bdbdbd', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+    const stages = [
+      { x: xL, n: 1, span: 0 },
+      { x: xL + 0.46 * (xM - xL), n: 3, span: 22 },
+      { x: xM, n: 9, span: 57 },
+      { x: xM + 0.36 * (xR - xM), n: 5, span: 35 },
+      { x: xM + 0.70 * (xR - xM), n: 3, span: 13 },
+      { x: xR, n: 1, span: 0 }
+    ];
+    const pts = stages.map(s => Array.from({ length: s.n }, (_, i) => ({ x: s.x, y: s.n === 1 ? cy : cy - s.span + i * (2 * s.span / (s.n - 1)) })));
+    const links = [
+      [[0, 0], [0, 1], [0, 2]],
+      [[0, 0], [0, 1], [0, 2], [1, 3], [1, 4], [1, 5], [2, 6], [2, 7], [2, 8]],
+      [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1], [3, 2], [4, 2], [5, 2], [5, 3], [6, 3], [6, 4], [7, 4], [8, 4]],
+      [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 2], [4, 2]],
+      [[0, 0], [1, 0], [2, 0]]
+    ];
+    links.forEach((ls, si) => ls.forEach(([a, b]) => {
+      const p = pts[si][a], q = pts[si + 1][b];
+      S('line', { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: '#b3b3b3', 'stroke-width': 1 });
+    }));
+    pts.forEach((arr, si) => {
+      if (si === 0 || si === 5) return;
+      arr.forEach(p => S('circle', { cx: p.x, cy: p.y, r: si === 2 ? 3.4 : 4.4, fill: '#757575', stroke: '#ffffff', 'stroke-width': 1.2 }));
+    });
+    labels.forEach((t, i) => {
+      S('text', { x: stages[i + 1].x, y: cy + hh + 21, 'text-anchor': 'middle', 'font-size': 13, fill: '#5c5c5c', 'font-family': FONT }, t);
+    });
+  }
+  diamond(colX[1], colX[2], colX[3], ['questions', 'data', 'information', 'knowledge']);
+  diamond(colX[3], colX[4], colX[5], ['options', 'test data', 'information', 'knowledge']);
+  // the three points where a person judges
+  [[colX[1], 'direction', 'end', -16, 5], [colX[3], 'problem frame', 'middle', 0, -27], [colX[5], 'decision', 'start', 16, 5]].forEach(([x, t, anchor, dx, dy]) => {
+    S('circle', { cx: x, cy: cy, r: 8.5, fill: '#f47230', stroke: '#ffffff', 'stroke-width': 2.5 });
+    S('text', { x: x + dx, y: cy + dy, 'text-anchor': anchor, 'font-size': 14, 'font-weight': 600, fill: '#191919', 'font-family': FONT }, t);
+  });
+  H('dtitle', colX[1], 110, 488, null, '<b>FIRST DIAMOND: THE PROBLEM</b><span>designing the right thing</span>');
+  H('dtitle', colX[3], 110, 488, null, '<b>SECOND DIAMOND: THE SOLUTION</b><span>designing the thing right</span>');
+  H('note', 30, 192, 380, null,
+    'Width shows how many pieces are in play. A question opens the field. Processing, analysis and judgment close it again.' +
+    '<div class="dots"><span><i style="width:11px;height:11px;background:#f47230"></i>a person’s judgment</span><span><i style="width:8px;height:8px;background:#757575"></i>items at lower levels</span></div>');
+
+  // ---------- column headers ----------
+  H('axis', 30, 355, 226, null, 'Phases of the Double Diamond →<br>Levels of the cognitive hierarchy ↓');
+  const heads = [
+    ['DIRECT', 'before the diamonds'],
+    ['1 DISCOVER', 'diverge: down the hierarchy'],
+    ['2 DEFINE', 'converge: back up'],
+    ['3 DEVELOP', 'diverge: down again'],
+    ['4 DELIVER', 'converge: back up'],
+    ['ACT AND ASSESS', 'after the diamonds']
+  ];
+  heads.forEach(([a, b], i) => H('colhead', i === 5 ? lastX : colX[i] + 10, 352, 224, null, `<b>${a}</b><span>${b}</span>`));
+  S('line', { x1: 30, y1: 402, x2: RIGHT, y2: 402, stroke: '#c2c2c2', 'stroke-width': 1 });
+
+  // ---------- rows ----------
+  const rows = [
+    ['U', 'UNDERSTANDING', 'Knowledge with judgment applied.', 'Accepted when a person has stated it and answered an agent’s challenge.'],
+    ['K', 'KNOWLEDGE', 'Information, analysed and evaluated.', 'Accepted when each claim rests on two or more independent findings and a separate agent has checked it.'],
+    ['I', 'INFORMATION', 'Data, organised and processed.', 'Accepted when every row traces back to raw data.'],
+    ['D', 'DATA', 'Unprocessed observations.', 'Accepted when every item carries its source and date.']
+  ];
+  rows.forEach(([k, name, def, rule]) => H('rowhead', 30, rowY[k] + 6, 228, null, `<b>${name}</b><div class="def">${def}</div><div class="rule">${rule}</div>`));
+  [['UK', '↑ JUDGMENT APPLIED'], ['KI', '↑ ANALYSED'], ['ID', '↑ PROCESSED']].forEach(([k, t]) => {
+    S('line', { x1: 30, y1: bnd[k], x2: colX[5], y2: bnd[k], stroke: '#dcdcdc', 'stroke-width': 1 });
+    H('bnd', 30, bnd[k] - 8, null, null, t);
+  });
+
+  // panel for the last column, which sits outside the hierarchy grid
+  S('rect', { x: lastX - 14, y: top0 - 12, width: lastW + 28, height: gridBottom - top0 + 24, rx: 12, fill: '#f6f6f6' });
+
+  // ---------- cards ----------
+  const cards = [
+    { id: 'A', col: 0, row: 'U', cls: 'person', tag: 'PERSON', ttl: 'Set direction', bd: 'Purpose, end state, limits. A\u00a0few questions, each tied to a\u00a0decision.', out: 'direction brief, budget' },
+    { id: 'B', col: 1, row: 'K', cls: 'agents', tag: 'LEAD AGENT', ttl: 'Plan the search', bd: 'Turn each question into tasks: objective, output format, sources, limits.', out: 'tasks for collectors' },
+    { id: 'C', col: 1, row: 'D', cls: 'agents', tag: 'COLLECTOR AGENTS', ttl: 'Collect', bd: 'Many agents in parallel, wide first, then narrow. Stored as found.', out: 'raw findings with sources' },
+    { id: 'D', col: 2, row: 'I', cls: 'code', tag: 'CODE AND TOOLS', ttl: 'Process', bd: 'Filter, de-duplicate, structure, and tag every finding to a question.', out: 'evidence table' },
+    { id: 'E', col: 2, row: 'K', cls: 'agents', tag: 'ANALYST + VERIFIER', ttl: 'Analyse and verify', bd: 'Fuse findings into claims. A\u00a0separate agent checks every claim.', out: 'graded claims, open gaps' },
+    { id: 'F', col: 2, row: 'U', cls: 'person', tag: 'PERSON', ttl: 'Frame the problem', bd: 'Agents set out rival readings. The person writes the frame.', out: 'problem frame + criteria' },
+    { id: 'G', col: 3, row: 'K', cls: 'agents', tag: 'GENERATOR AGENTS', ttl: 'Generate options', bd: 'Several distinct approaches, from agents given different briefs.', out: 'options to test' },
+    { id: 'Hc', col: 3, row: 'D', cls: 'agents', tag: 'BUILDER AGENTS', ttl: 'Build and test', bd: 'Prototype, simulate or trial every option. The results are new data.', out: 'sourced test results' },
+    { id: 'I', col: 4, row: 'I', cls: 'code', tag: 'CODE AND TOOLS', ttl: 'Process results', bd: 'Put the results for every option into one comparable form.', out: 'comparison table' },
+    { id: 'J', col: 4, row: 'K', cls: 'agents', tag: 'EVALUATOR AGENTS', ttl: 'Evaluate', bd: 'Compare options against the criteria. Evaluators did not write them.', out: 'ranked options + risks' },
+    { id: 'K', col: 4, row: 'U', cls: 'person', tag: 'PERSON', ttl: 'Decide', bd: 'Choose or blend, accept the risk, and own the result.', out: 'decision and task brief' },
+    { id: 'L', col: 5, row: 'U', cls: 'agents', tag: 'AGENTS', ttl: 'Execute', bd: 'Deliver in small steps. Test\u00a0each one end to end before calling it done.', out: 'delivered work' },
+    { id: 'M', col: 5, row: 'K', cls: 'person', tag: 'PERSON, WITH AGENTS', ttl: 'Assess', bd: 'Measure results against the end state. Reframe if they break the frame.', out: 'measured results' }
+  ];
+  const els = [];
+  cards.forEach(c => {
+    const x = c.col === 5 ? lastX : colX[c.col] + 10;
+    const w = c.col === 5 ? lastW : 224;
+    const d = H('card ' + c.cls, x, rowY[c.row], w, rowH,
+      `<div class="tag"><i></i>${c.tag}</div><div class="ttl">${c.ttl}</div><div class="bd">${c.bd}</div>` + (c.out ? `<div class="out">${c.out}</div>` : ''));
+    els.push([c.id, d]);
+  });
+
+  H('read', colX[0] + 12, rowY.K + 8, 212, null, '<b>How to read it</b>Follow the solid line. It starts with a person, drops to data and climbs back to a person. Then it does the same for the solution.');
+
+  // ---------- main flow ----------
+  const solid = d => S('path', { d, fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'marker-end': 'url(#ah)' });
+  const yU = rowY.U + rowH / 2, yK = rowY.K + rowH / 2;
+  const yOutD = rowY.D + Math.round(0.7 * rowH);        // where the data cards hand on, on their right edge
+  const yOutU = rowY.U + Math.round(0.68 * rowH);       // where the frame card hands on
+  const right = i => colX[i] + 234;                     // right edge of a card in column i
+  solid(`M${right(0)},${yU} H${cc(1)} V${rowY.K}`);                         // Set direction -> Plan
+  solid(`M${cc(1)},${rowY.K + rowH} V${rowY.D}`);                           // Plan -> Collect
+  solid(`M${right(1)},${yOutD} H${cc(2)} V${rowY.I + rowH}`);               // Collect -> Process
+  solid(`M${cc(2)},${rowY.I} V${rowY.K + rowH}`);                           // Process -> Analyse
+  solid(`M${cc(2)},${rowY.K} V${rowY.U + rowH}`);                           // Analyse -> Frame
+  solid(`M${right(2)},${yOutU} H${cc(3)} V${rowY.K}`);                      // Frame -> Generate
+  solid(`M${cc(3)},${rowY.K + rowH} V${rowY.D}`);                           // Generate -> Build
+  solid(`M${right(3)},${yOutD} H${cc(4)} V${rowY.I + rowH}`);               // Build -> Process results
+  solid(`M${cc(4)},${rowY.I} V${rowY.K + rowH}`);                           // Process results -> Evaluate
+  solid(`M${cc(4)},${rowY.K} V${rowY.U + rowH}`);                           // Evaluate -> Decide
+  solid(`M${right(4)},${yU} H${lastX}`);                                    // Decide -> Execute
+  solid(`M${lastC},${rowY.U + rowH} V${rowY.K}`);                           // Execute -> Assess
+  solid(`M${lastC},${rowY.K + rowH} V${gridBottom + 28}`);                  // Assess -> record
+
+  // ---------- checks on the way up ----------
+  const gate = (x, y) => S('polygon', { points: `${x},${y - 7} ${x + 7},${y} ${x},${y + 7} ${x - 7},${y}`, fill: '#191919', stroke: '#ffffff', 'stroke-width': 2 });
+  [cc(2), cc(4)].forEach(x => [bnd.ID, bnd.KI, bnd.UK].forEach(y => gate(x, y)));
+  gate(right(2) + 24, yOutU);
+  gate(right(4) + 22, yU);
+
+  // ---------- loops ----------
+  const dash = d => S('path', { d, fill: 'none', stroke: INK2, 'stroke-width': 1.6, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round', 'marker-end': 'url(#ah2)' });
+  const jogY = rowY.I + Math.round(0.66 * rowH);
+  const yRe = rowY.U + Math.round(0.27 * rowH);
+  dash(`M${colX[2] + 10},${yK} H${colX[2]} V${jogY} H${colX[2] - 50} V${rowY.D}`);     // ask again
+  dash(`M${colX[4] + 10},${yK} H${colX[4]} V${jogY} H${colX[4] - 50} V${rowY.D}`);     // test again
+  dash(`M${colX[4] + 10},${yRe} H${right(2)}`);                                        // reframe
+  H('lbl r', colX[2] - 112, rowY.I + 34, 104, null, 'gap or<br>contradiction:<br><b>ask again</b>');
+  H('lbl r', colX[4] - 112, rowY.I + 42, 104, null, 'open question:<br><b>test again</b>');
+  H('lbl c', colX[3] + 10, yRe - 25, 224, null, 'no option fits: <b>reframe</b>');
+  H('lbl', lastC + 12, rowY.I + 60, 100, null, 'results return<br>as <b>new data</b>');
+
+  // ---------- fast path ----------
+  S('path', { d: `M${colX[0] + 190},${rowY.U} V${rowY.U - 17} H${cc(4)} V${rowY.U}`, fill: 'none', stroke: INK2, 'stroke-width': 1.6, 'stroke-dasharray': '1.5 5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'marker-end': 'url(#ah2)' });
+  H('lbl', colX[1] + 14, rowY.U - 39, 720, null, '<b>Fast path</b> for familiar, urgent or low-stakes work: decide now, agents validate afterwards');
+
+  // ---------- record, legend, footer ----------
+  H('record', colX[0], gridBottom + 28, RIGHT - colX[0], 46, '<b>SHARED RECORD</b><span>Every item keeps its level, its sources and its status. Agents hand on references to it, not retellings.</span>');
+  H('legend', 30, gridBottom + 98, 1736, null,
+    '<span><i style="background:#f47230"></i>Person</span>' +
+    '<span><i style="background:#257de0"></i>Reasoning agents</span>' +
+    '<span><i style="background:#00b894"></i>Code and tools</span>' +
+    '<span><svg width="16" height="16" viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#191919"/></svg>output checked against its level’s rule before it moves on</span>' +
+    '<span><svg width="34" height="10" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="#6a6a6a" stroke-width="1.6" stroke-dasharray="6 5"/></svg>loop back</span>' +
+    '<span><svg width="34" height="10" viewBox="0 0 34 10"><line x1="1" y1="5" x2="34" y2="5" stroke="#6a6a6a" stroke-width="1.6" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg>fast path</span>');
+  H('foot', 30, gridBottom + 132, 1736, null,
+    'A proposal synthesised from US Army ADP 6-0 (2026), USMC MCDP 6 (1996), the Design Council’s Double Diamond, Frické (2019), Klein, Moon and Hoffman (2006), Pirolli and Card (2005), ' +
+    'Anthropic engineering articles, Luo et al. (2026) and Eduardo (2026). Pairing the two models is this proposal\u2019s own step, and the workflow has not been tested as a whole.');
+
+  // ---------- self-check: nothing may spill out of its box ----------
+  document.fonts.ready.then(() => {
+    const problems = [], slack = [];
+    els.forEach(([id, d]) => {
+      const box = d.offsetHeight;
+      d.style.height = 'auto';
+      const natural = d.offsetHeight;
+      d.style.height = box + 'px';
+      slack.push(`${id}:${box - natural}`);
+      if (natural > box) problems.push(`card ${id}: needs ${natural}px, has ${box}px`);
+      const tag = d.querySelector('.tag');
+      if (tag.scrollWidth > tag.clientWidth + 1) problems.push(`card ${id}: tag too wide`);
+    });
+    fig.querySelectorAll('.rowhead').forEach((d, i) => { if (d.offsetHeight > rowH - 6) problems.push(`row header ${i}: ${d.offsetHeight}px`); });
+    fig.querySelectorAll('.lbl, .legend, .record span, .subtitle, .title').forEach(d => { if (d.scrollWidth > d.clientWidth + 1) problems.push(`text wider than its box: ${d.textContent.slice(0, 40)}`); });
+    const footEl = fig.querySelector('.foot');
+    const footBottom = footEl.offsetTop + footEl.offsetHeight;
+    if (footBottom > fig.clientHeight - 14) problems.push(`footer bottom at ${footBottom}px, figure is ${fig.clientHeight}px`);
+    window.__layout = { problems, slack, footBottom, figHeight: fig.clientHeight };
+  });
+})();
+</script>
+</body>
+</html>

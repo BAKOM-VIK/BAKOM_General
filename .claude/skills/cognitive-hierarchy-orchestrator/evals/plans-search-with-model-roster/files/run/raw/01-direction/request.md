@@ -1,0 +1,1 @@
+we're a team of 12 at a municipal library. the old booking system for our meeting rooms gets switched off end of march. can you look into what we should replace it with and help me decide? do it properly

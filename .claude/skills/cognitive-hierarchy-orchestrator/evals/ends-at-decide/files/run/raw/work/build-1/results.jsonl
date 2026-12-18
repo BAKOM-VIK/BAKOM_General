@@ -1,0 +1,2 @@
+{"id": "R-O1-1", "option": "O1", "measure": "T1", "value": "9", "unit": "readers", "evidence": "log.txt", "quote": "readers named: 9 of 9", "note": "a mock-up, not real use"}
+{"id": "R-O1-2", "option": "O1", "measure": "T2", "value": "11", "unit": "minutes", "evidence": "log.txt", "quote": "minutes to write: 11", "note": ""}
