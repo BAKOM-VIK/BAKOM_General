@@ -5,7 +5,7 @@ Hier hinein gehören für einen Lauf genau diese Dateien:
 
   1. der Export des Ordnungssystems aus Acta Nova GEVER   (z. B. AN_GEVER_TTMMJJJJ_HHMMSS.xlsx)
   2. der Export des Ordnungssystems aus Acta Nova E-Gov   (z. B. AN_EGOV_TTMMJJJJ_HHMMSS.xlsx)
-  3. freiwillig: die Exporte der Gruppen aus GEVER und aus E-Gov (immer beide) – dann wird auch die
+  3. empfohlen: die Exporte der Gruppen aus GEVER und aus E-Gov (immer beide) – dann wird auch die
      federführende Organisationseinheit aus GEVER übernommen
   4. freiwillig: ein Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide» bzw. «Gruppen»
 

@@ -34,6 +34,8 @@ SPALTEN_GEVER = [
     ("Ordnungspositionshierarchie", SA + "TopLevelSubjectArea"),
     ("Vorangestelltes Trennzeichen", SA + "LeadingShortNameSeparator"),
     ("Trennzeichen nach Ordnungsposition", SA + "DelimiterPrefixForFile"),
+    ("Maximale Dossier-Verschachtelungstiefe", SA + "MaxSubFileNestingLevelForFile"),
+    ("Vorlage für Anlage \"Kopieempfänger\"", SA + "CopyRecipientsAttachmentTemplate"),
     ("Federführende Organisationseinheit", SA + "LeadingGroup"),
     ("Zusatzkomponentenart", SA + "ReferenceNumberCreationModeFile"),
     ("Beschreibung Position", SA + "Remark"),
@@ -46,6 +48,7 @@ SPALTEN_GEVER = [
     ("Kurzbezeichnung", "ActaNova.Domain.Classifications.HierarchicalClassificationType.ShortName"),
     ("Aktiv", BC + "IsActive"),
     ("Gültig von", BC + "ValidFrom"),
+    ("Gültig bis", BC + "ValidTo"),
     ("Bezeichnung:de", BC + "Name:de"),
     ("Bezeichnung:fr", BC + "Name:fr"),
     ("Versteckt", BC + "IsHidden"),
@@ -58,6 +61,8 @@ SPALTEN_EGOV = [
     ("Ordnungspositionshierarchie", SA + "TopLevelSubjectArea"),
     ("Vorangestelltes Trennzeichen", SA + "LeadingShortNameSeparator"),
     ("Trennzeichen nach Ordnungsposition", SA + "DelimiterPrefixForFile"),
+    ("Maximale Dossier-Verschachtelungstiefe", SA + "MaxSubFileNestingLevelForFile"),
+    ("Vorlage für Anlage \"Kopieempfänger\"", SA + "CopyRecipientsAttachmentTemplate"),
     ("Federführende Organisationseinheit", SA + "LeadingGroup"),
     ("Geschäftszeichenbildung Dossier", SA + "ReferenceNumberCreationModeFile"),
     ("Bemerkung", SA + "Remark"),
@@ -68,6 +73,7 @@ SPALTEN_EGOV = [
     ("Kurzbezeichnung", "ActaNova.Domain.Classifications.HierarchicalClassificationType.ShortName"),
     ("Aktiv", BC + "IsActive"),
     ("Gültig von", BC + "ValidFrom"),
+    ("Gültig bis", BC + "ValidTo"),
     ("Bezeichnung:de", BC + "Name:de"),
     ("Bezeichnung:fr", BC + "Name:fr"),
     ("Versteckt", BC + "IsHidden"),
@@ -87,6 +93,7 @@ HINWEIS_EGOV = ("Dossiers werden in der Fachapplikation E-Gov geführt.\nLes dos
                 "I dossier vengono gestiti nell'applicazione E-Gov.")
 HINWEIS_GEVER = "Dossiers werden in GEVER geführt.\nLes dossiers sont gérés dans GEVER.\nI dossier vengono gestiti in GEVER."
 DATUM = dt.datetime(2012, 5, 11)
+VORLAGE = "B79B3ED9-0000-0000-0000-00000000CCCC:AuxiliaryTemplate"   # Vorlage, die es nur in GEVER gibt
 
 
 def eigenschaft(technisch, bezeichnung):
@@ -395,6 +402,7 @@ def g(tid, eltern, kurz, titel, auswahl=True, trenner=None, **weitere):
     zeile = {
         "TransportID": tid, "CanBeSelected": auswahl, "TopLevelSubjectArea": HIER_GEVER + ":TopLevelSubjectArea",
         "LeadingShortNameSeparator": trenner, "DelimiterPrefixForFile": STERN, "LeadingGroup": STERN,
+        "MaxSubFileNestingLevelForFile": STERN, "CopyRecipientsAttachmentTemplate": STERN, "ValidTo": None,
         "ReferenceNumberCreationModeFile": STERN, "Remark": None,
         "ParentSubjectArea": (HIER_GEVER + ":TopLevelSubjectArea") if eltern is None else eltern + ":SubjectArea",
         "DataProtection": STERN, "PublicDisclosureIntention": STERN, "DefaultDeletionBackupYears": STERN,
@@ -411,6 +419,7 @@ def e(tid, eltern, kurz, titel, aktiv=False, auswahl=True, trenner=None, **weite
     zeile = {
         "TransportID": tid, "CanBeSelected": auswahl, "TopLevelSubjectArea": HIER_EGOV + ":TopLevelSubjectArea",
         "LeadingShortNameSeparator": trenner, "DelimiterPrefixForFile": "-", "LeadingGroup": "BAKOM-DIR:TenantGroup",
+        "MaxSubFileNestingLevelForFile": STERN, "CopyRecipientsAttachmentTemplate": STERN, "ValidTo": None,
         "ReferenceNumberCreationModeFile": "Numerator", "Remark": None,
         "ParentSubjectArea": (HIER_EGOV + ":TopLevelSubjectArea") if eltern is None else eltern + ":SubjectArea",
         "PublicDisclosureIntention": ZUPRUEFEN, "DefaultDeletionBackupYears": 10, "DataProtection": DS_OFFEN,
@@ -476,34 +485,51 @@ def beispiel_egov():
     ]
 
 
-def hierarchie(gever):
+def hierarchie(gever, **weitere):
     hid = HIER_GEVER if gever else HIER_EGOV
     zeile = {"TransportID": hid, "ApplicationContext": "D218C573-0000-0000-0000-000000000000:ApplicationContext",
              "CanBeSelected": False, "ShortName": "BAKOM", "IsActive": True, "Name:de": "BAKOM", "IsHidden": False,
              "ParentSubjectArea": STANDARD + ":DefaultSubjectArea"}
     for name in ("LeadingShortNameSeparator", "DelimiterPrefixForFile", "LeadingGroup", "ReferenceNumberCreationModeFile",
                  "DataProtection", "PublicDisclosureIntention", "DefaultDeletionBackupYears", "DefaultDeletionModeCH",
-                 "ArchivalValueReasonOptional", "FileMappingDescription"):
+                 "ArchivalValueReasonOptional", "FileMappingDescription", "MaxSubFileNestingLevelForFile",
+                 "CopyRecipientsAttachmentTemplate"):
         zeile[name] = STERN
+    zeile.update(weitere)
     return zeile
 
 
-def standard(gever):
+def standard(gever, **weitere):
     zeile = {"TransportID": STANDARD, "CanBeSelected": False, "IsActive": True, "Name:de": "Standardordnungsposition",
              "IsHidden": True, "ReferenceNumberCreationModeFile": "Numerator", "DataProtection": DS_OFFEN}
     if gever:
         zeile.update({"DelimiterPrefixForFile": "-", "PublicDisclosureIntention": ZUPRUEFEN,
                       "DefaultDeletionBackupYears": 10, "DefaultDeletionModeCH": OFFEN})
+    zeile.update(weitere)
     return zeile
 
 
 def schreibe_beispiel(ordner, gever_zeilen=None, egov_zeilen=None,
-                      gever_titel="Acta Nova UVEK TEST 4.8", egov_titel="EGov 4.8 Test"):
-    """Schreibt beide Beispiel-Exporte in den Ordner und liefert (GEVER-Pfad, E-Gov-Pfad)."""
+                      gever_titel="Acta Nova UVEK TEST 4.8", egov_titel="EGov 4.8 Test",
+                      gever_hierarchie=None, gever_standard=None, egov_hierarchie=None, egov_standard=None):
+    """Schreibt beide Beispiel-Exporte in den Ordner und liefert (GEVER-Pfad, E-Gov-Pfad).
+
+    Mit gever_hierarchie/gever_standard/egov_hierarchie/egov_standard (dict Eigenschaft -> Wert) lassen sich
+    einzelne Werte des Ordnungssystems bzw. der Standardeinstellung abweichend setzen."""
     gever_pfad = schreibe_export(ordner / "AN_GEVER_test.xlsx", gever_titel, SPALTEN_GEVER,
                                  beispiel_gever() if gever_zeilen is None else gever_zeilen,
-                                 hierarchie(True), standard(True), name="AN_GEVER_test")
+                                 hierarchie(True, **(gever_hierarchie or {})), standard(True, **(gever_standard or {})),
+                                 name="AN_GEVER_test")
     egov_pfad = schreibe_export(ordner / "AN_EGOV_test.xlsx", egov_titel, SPALTEN_EGOV,
                                 beispiel_egov() if egov_zeilen is None else egov_zeilen,
-                                hierarchie(False), standard(False), name="AN_EGOV_test")
+                                hierarchie(False, **(egov_hierarchie or {})), standard(False, **(egov_standard or {})),
+                                name="AN_EGOV_test")
     return gever_pfad, egov_pfad
+
+
+def aendere(zeilen, tid, **werte):
+    """Setzt in der Zeile mit dieser TransportID einzelne Werte und liefert die Liste zurück."""
+    treffer = [zeile for zeile in zeilen if zeile["TransportID"] == tid]
+    assert len(treffer) == 1, tid
+    treffer[0].update(werte)
+    return zeilen

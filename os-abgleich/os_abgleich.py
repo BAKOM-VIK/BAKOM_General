@@ -13,8 +13,14 @@ aber mit *invertiertem* aktenführendem System:
   * Positionen, die GEVER an E-Gov abgetreten hat (in GEVER «Auswahl möglich =
     Nein» plus Markierung «E-Gov»), sind in E-Gov aktiv und wählbar.
   * Positionen, die GEVER selbst führt, sind in E-Gov inaktiv.
-  * Die Aktenführungs-Metadaten (Titel, Archivwürdigkeit, Fristen, Datenschutz,
-    Klassifizierung, Öffentlichkeitsstatus ...) werden aus GEVER übernommen.
+  * Alles Übrige kommt, wo immer E-Gov den Wert aufnehmen kann, aus GEVER:
+    die Aktenführungs-Metadaten (Titel, Archivwürdigkeit, Fristen, Datenschutz,
+    Klassifizierung, Öffentlichkeitsstatus ...) ebenso wie die technischen
+    Einstellungen (Aktenzeichenbildung, Verschachtelungstiefe, Gültigkeit ...)
+    und - mit den Gruppen-Exporten - die federführende Organisationseinheit.
+  * In E-Gov bleibt nur, was GEVER nicht liefern kann: TransportID und
+    Struktur, Verweise auf Objekte, die es in E-Gov nicht gibt, und Werte, die
+    eine in E-Gov aktive Position einschränken würden (Schutzregel).
   * Widersprechen sich GEVER und der heutige Zustand von E-Gov, wird nichts
     automatisch abgeschaltet: Der Fall kommt auf eine Entscheidliste.
 
@@ -58,7 +64,7 @@ from collections import Counter, OrderedDict
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-VERSION = "0.2.0 (Prototyp)"
+VERSION = "0.3.0 (Prototyp)"
 
 # =============================================================================
 # 1. Fachliche Regeln (hier wird festgelegt, WAS das Skript macht)
@@ -70,7 +76,8 @@ STERN = "*"  # Acta Nova: «Wert wird von der übergeordneten Position geerbt»
 SCHLUESSEL = "Schlüssel/Struktur"
 INVERTIEREN = "Invertierung"
 BEMERKUNG = "Bemerkung"
-UEBERNEHMEN = "Übernehmen"
+UEBERNEHMEN = "Übernehmen"            # Aktenführungs-Metadaten
+TECHNIK = "Übernehmen (Technik)"      # technische Einstellungen: ebenfalls aus GEVER, wo E-Gov den Wert aufnehmen kann
 BELASSEN = "Belassen"
 FEDERFUEHRUNG = "Federführung"   # nur wenn die Gruppen-Exporte beider Systeme vorliegen
 
@@ -78,7 +85,8 @@ FEDERFUEHRUNG = "Federführung"   # nur wenn die Gruppen-Exporte beider Systeme 
 # Spaltennamens (zweite Zeile der Spaltenüberschrift im Export), weil sich die
 # Namensräume zwischen GEVER und E-Gov unterscheiden
 # (z. B. ...Bund.Domain.Mixins... gegenüber ...Bund.Deletion.Domain.Mixins...).
-# Alles, was hier nicht aufgeführt ist, wird in E-Gov BELASSEN.
+# Grundsatz: Alles kommt aus GEVER, wo E-Gov den Wert aufnehmen kann. Eine Spalte, die hier (noch) nicht
+# aufgeführt ist, wird in E-Gov BELASSEN und im Prüfbericht gemeldet, bis ihre Regel festgelegt ist.
 SPALTENREGELN = OrderedDict([
     # -- Identität und Struktur: bei bestehenden Positionen bleibt E-Gov unverändert
     ("TransportID", SCHLUESSEL),
@@ -104,6 +112,27 @@ SPALTENREGELN = OrderedDict([
     ("PublicDisclosureReason", UEBERNEHMEN),         # Öffentlichkeitsstatus Begründung
     ("DataProtection", UEBERNEHMEN),                 # Datenschutz
     ("ClassificationCategory", UEBERNEHMEN),         # Klassifizierungskategorie
+    # -- Technische Einstellungen: ebenfalls der wirksame GEVER-Wert
+    ("DelimiterPrefixForFile", TECHNIK),             # Trennzeichen nach Ordnungsposition
+    ("DelimiterPrefixForSubFile", TECHNIK),          # Trennzeichen zwischen Subdossiers
+    ("ReferenceNumberCreationModeFile", TECHNIK),    # Geschäftszeichenbildung Dossier
+    ("MaxSubFileNestingLevelForFile", TECHNIK),      # Maximale Dossier-Verschachtelungstiefe
+    ("DefaultHasClosingNote", TECHNIK),              # Standard-Verschlussvermerk
+    ("KeepSubjectAreaWhenRecording", TECHNIK),       # Ordnungsposition beim Registrieren behalten
+    ("AllowUserFolderEdit", TECHNIK),                # Bearbeitung von Ordnern erlauben
+    ("IsDocumentPreviewInitiallyVisible", TECHNIK),  # Dokumentvorschau initial anzeigen
+    ("AdditionalComponentClassificationType", TECHNIK),  # Zusatzkomponentenkategorie
+    ("IsHidden", TECHNIK),                           # Versteckt (Schutzregel, siehe EINSCHRAENKUNGEN)
+    ("Protection", TECHNIK),                         # Schutz
+    ("Code", TECHNIK),                               # Code
+    ("CopyRecipientsAttachmentTemplate", TECHNIK),   # Vorlage für Anlage «Kopieempfänger»
+    ("CoverSheetAttachmentTemplate", TECHNIK),       # Vorlage für Deckblatt
+    ("AttachedDocumentsAttachmentTemplate", TECHNIK),  # Vorlage für Anlage «Auflistung der Anlagen»
+    ("ValidFrom", TECHNIK),                          # Gültig von (Schutzregel)
+    ("ValidTo", TECHNIK),                            # Gültig bis (Schutzregel)
+    # -- Federführende Organisationseinheit: aus GEVER, sobald die Gruppen-Exporte beider Systeme vorliegen
+    #    (dann gilt FEDERFUEHRUNG); ohne Gruppen-Exporte lässt sich die Gruppe nicht prüfen, der E-Gov-Wert bleibt.
+    ("LeadingGroup", BELASSEN),
 ])
 
 # Eigenschaften, deren Werte Verweise/Wertelisten sind. Ein GEVER-Wert wird nur
@@ -112,11 +141,57 @@ SPALTENREGELN = OrderedDict([
 REFERENZ_EIGENSCHAFTEN = {
     "DefaultDeletionModeCH", "RetentionPeriodCategory", "PublicDisclosureIntention",
     "DataProtection", "ClassificationCategory", "LeadingGroup",
+    # technische Einstellungen mit Verweis (Vorlagen, Kategorien) oder fester Werteliste
+    "CopyRecipientsAttachmentTemplate", "CoverSheetAttachmentTemplate", "AttachedDocumentsAttachmentTemplate",
+    "AdditionalComponentClassificationType", "ReferenceNumberCreationModeFile", "Protection",
 }
 
-# Spalten, die bestimmen, wie das Aktenzeichen (Geschäftszeichen) eines Dossiers gebildet wird. Sie bleiben in
-# E-Gov unverändert. Weicht der wirksame GEVER-Wert ab, wird das im Prüfbericht ausdrücklich gemeldet.
+# Spalten, die bestimmen, wie das Aktenzeichen (Geschäftszeichen) eines Dossiers gebildet wird. Auch sie kommen
+# aus GEVER (wirksamer Wert, nie der Rohwert «*»). Jede Änderung und jede verbleibende Abweichung wird im
+# Prüfbericht ausdrücklich gemeldet.
 AKTENZEICHEN_EIGENSCHAFTEN = ["DelimiterPrefixForFile", "DelimiterPrefixForSubFile", "ReferenceNumberCreationModeFile"]
+
+# Schutzregel: Aus GEVER wird nichts übernommen, was eine in E-Gov aktive Position einschränkt. Solche Fälle
+# werden gemeldet statt geschrieben (gleicher Grundsatz wie bei «Aktiv»: im Zweifel nichts abschalten).
+EINSCHRAENKUNGEN = {
+    "IsHidden": "die Position würde in E-Gov versteckt",
+    "ValidFrom": "die Gültigkeit würde in E-Gov später beginnen",
+    "ValidTo": "die Gültigkeit würde in E-Gov früher enden",
+}
+
+# Gründe, weshalb ein GEVER-Wert an einer Position nicht geschrieben wird (Pos.gesperrt)
+G_VERWEIS = "Verweis oder Listenwert in E-Gov nicht nachgewiesen"
+G_SCHUTZ = "Schutzregel: würde eine in E-Gov aktive Position einschränken"
+G_OHNE_GRUPPE = "Gruppe hat in E-Gov keine Entsprechung"
+G_GRUPPE_INAKTIV = "Gruppe ist in E-Gov inaktiv"
+G_UNTERGRUPPE = "E-Gov-eigene Untergruppe bleibt"
+G_LEER = "GEVER leer – E-Gov-Wert bleibt"
+G_REGEL = "Spalte bleibt gemäss Regel in E-Gov"
+
+# Hinweise, die ein Mensch bei der Prüfung ausdrücklich beurteilen soll («Bitte prüfen»). Alle übrigen
+# Hinweise dienen der Kenntnisnahme.
+PRUEF_ARTEN = {
+    "Prüfvermerk: E-Gov-eigene Untergruppe bleibt",
+    "Federführung ändert an aktiver E-Gov-Position",
+    "Federführung: Gruppe ohne Entsprechung",
+    "Federführung: Gruppe in E-Gov inaktiv",
+    "Titeländerung an aktiver E-Gov-Position",
+    "Einstellung aus GEVER ändert E-Gov",
+    "Aktenzeichenbildung ändert sich in E-Gov",
+    "Aktenzeichenbildung: neue Position mit abweichendem Wert",
+    "Aktenzeichenbildung weicht ab",
+    "Schutzregel: Einschränkung nicht übernommen",
+    "Referenz nicht nachgewiesen",
+    "Hierarchie abweichend",
+    "TransportID-Kollision",
+    "Position nicht angelegt",
+    "Nacharbeit in GEVER",
+    "GEVER-Stammdaten prüfen",
+    "Nur in E-Gov",
+    "Spalte ohne Regel",
+    "E-Gov-Export verändert",
+    "Entscheid nicht verwendet",
+}
 
 # Woran wird erkannt, dass GEVER eine Position an die Fachapplikation abgetreten hat?
 # a) Text in «Beschreibung Position» (heutiger Stand der Daten)
@@ -989,7 +1064,7 @@ class Pos:
         self.grund = ""
         self.neu_werte = {}      # Eigenschaft -> neuer Rohwert
         self.regel = {}          # Eigenschaft -> Begründung der Änderung
-        self.gesperrt = set()    # Eigenschaften, deren GEVER-Wert nicht geschrieben werden durfte
+        self.gesperrt = {}       # Eigenschaft -> Grund, weshalb der GEVER-Wert nicht geschrieben wird
         self.zeile_neu = None    # Zeilennummer in der Importdatei
 
     @property
@@ -1019,7 +1094,7 @@ class Abgleich:
         self.entscheide = dict(entscheide or {})
         self.erlaubte_referenzen = set(erlaubte_referenzen or ())
         self.belassen = set(belassen or ())   # Eigenschaften, die ausnahmsweise NICHT übernommen werden
-        moeglich = [e for e, r in SPALTENREGELN.items() if r == UEBERNEHMEN] + ["LeadingGroup"]
+        moeglich = [e for e, r in SPALTENREGELN.items() if r in (UEBERNEHMEN, TECHNIK)] + ["LeadingGroup"]
         unbekannt = [e for e in self.belassen if e not in moeglich]
         if unbekannt:
             raise Abbruch("--belassen: «%s» ist keine Eigenschaft, die übernommen wird. Möglich sind: %s"
@@ -1036,6 +1111,7 @@ class Abgleich:
             self.uebersetzung = Gruppenuebersetzung(gruppen_gever, gruppen_egov, gruppen_von_hand)
         self.ziel_wirksam = {}   # (Nummer, Eigenschaft) -> Zielwert (für die Selbsttests)
         self.ffoe = Counter()    # Kennzahlen zur federführenden Organisationseinheit
+        self.untergruppen = OrderedDict()   # E-Gov-eigene Untergruppe -> [(Position, GEVER-Gruppe)] (bleibt erhalten)
         self.hinweise = []       # (Art, Position, Titel, Spalte, Text)
         self.pos = OrderedDict()
         self.markierungsquellen = Counter()
@@ -1067,7 +1143,8 @@ class Abgleich:
         self._berechne_bemerkung()
         self._uebernehme_metadaten()
         self._uebernehme_federfuehrung()
-        self._vergleiche_belassene_spalten()
+        self._vergleiche_mit_gever()
+        self._melde_einstellungen()
         self._sammle_hinweise()
         self._sammle_aenderungen()
 
@@ -1224,6 +1301,11 @@ class Abgleich:
                     wert = None if leer(wert) else wert
                 elif regel in (UEBERNEHMEN, INVERTIEREN, BEMERKUNG, FEDERFUEHRUNG):
                     wert = None  # wird in den folgenden Schritten gesetzt
+                elif regel == TECHNIK and eig in self.gever.spalte:
+                    # Ausgangslage ist der in E-Gov übliche Wert (meist «*» = erben). Der wirksame GEVER-Wert wird
+                    # danach nur dort ausdrücklich gesetzt, wo diese Ausgangslage nicht stimmt. Kann E-Gov den
+                    # GEVER-Wert nicht aufnehmen, bleibt es beim Üblichen.
+                    wert = self._standard_neu(eig)
                 elif eig == "LeadingGroup":
                     wert = self.gever.wirksam(p.gever_tid, eig) if eig in self.gever.spalte else None
                     if not leer(wert) and not self._referenz_bekannt(eig, wert):
@@ -1419,33 +1501,54 @@ class Abgleich:
             return None
         return self.egov.wirksam(p.egov_tid, eigenschaft)
 
+    def _einschraenkung(self, p, eig, bisher, wert):
+        """Schutzregel: Text, wenn der GEVER-Wert eine in E-Gov aktive Position einschränken würde (sonst None)."""
+        if eig not in EINSCHRAENKUNGEN or not p.aktiv_neu:
+            return None
+        if eig == "IsHidden":
+            trifft = wert is True and bisher is not True
+        elif p.neu or not isinstance(wert, dt.datetime):
+            trifft = False   # eine neue Position hat noch keine Gültigkeit, die verkürzt werden könnte
+        elif eig == "ValidFrom":
+            trifft = not isinstance(bisher, dt.datetime) or wert > bisher
+        else:
+            trifft = not isinstance(bisher, dt.datetime) or wert < bisher
+        return EINSCHRAENKUNGEN[eig] if trifft else None
+
     def _uebernehme_metadaten(self):
-        """Überträgt die Aktenführungs-Metadaten.
+        """Überträgt die Aktenführungs-Metadaten und die technischen Einstellungen.
 
         Je Position und Spalte gilt als Ziel:
-          * der wirksame GEVER-Wert, wenn er nicht leer und in E-Gov bekannt ist;
+          * der wirksame GEVER-Wert, wenn er nicht leer ist, E-Gov ihn aufnehmen kann (Verweise und Listenwerte
+            müssen in E-Gov nachgewiesen sein) und er keine in E-Gov aktive Position einschränkt (Schutzregel);
           * sonst der bisher in E-Gov wirksame Wert (nichts löschen, nichts verändern).
         Geschrieben wird nur, wenn der in E-Gov wirksame Wert sonst vom Ziel abweichen würde. Dabei wird von
         oben nach unten gearbeitet, damit Zellen mit '*' (geerbt) korrekt beurteilt werden: Ändert sich eine
         übergeordnete Position, wird bei erbenden Unterpositionen der richtige Wert ausdrücklich gesetzt.
+        Neue Positionen: Ist der GEVER-Wert leer, bleibt die Zelle leer (wie in GEVER); kann E-Gov den
+        GEVER-Wert nicht aufnehmen, gilt der in E-Gov übliche Wert (siehe _lege_neue_positionen_an).
         """
         self.eig_uebernehmen = [s.eigenschaft for s in self.egov.spalten
-                                if self.regel_fuer(s.eigenschaft) == UEBERNEHMEN and s.eigenschaft in self.gever.spalte]
+                                if self.regel_fuer(s.eigenschaft) in (UEBERNEHMEN, TECHNIK)
+                                and s.eigenschaft in self.gever.spalte]
         self.egov_wert_bleibt = Counter()   # Eigenschaft -> Anzahl (GEVER leer, E-Gov hat Wert)
         gemeldet = set()
         for nr in self.von_oben:  # Eltern vor Kindern
             p = self.pos[nr]
             for eig in self.eig_uebernehmen:
-                bisher = self.wirksam_alt(p, eig)
+                technik = self.regel_fuer(eig) == TECHNIK
+                bisher = self.wirksam_neu(nr, eig) if p.neu else self.wirksam_alt(p, eig)
                 ziel, aus_gever = bisher, False
                 if p.gever is not None:
                     wert = self.gever.wirksam(p.gever_tid, eig)
                     if leer(wert):
-                        if not leer(bisher):
+                        if p.neu:
+                            ziel = None
+                        elif not leer(bisher):
                             self.egov_wert_bleibt[eig] += 1
                     elif (eig in REFERENZ_EIGENSCHAFTEN and not gleich(wert, bisher)
                           and not self._referenz_bekannt(eig, wert)):
-                        p.gesperrt.add(eig)
+                        p.gesperrt[eig] = G_VERWEIS
                         if (eig, wert) not in gemeldet:
                             gemeldet.add((eig, wert))
                             betroffen = [n for n in self.von_oben if self.pos[n].gever is not None
@@ -1456,6 +1559,13 @@ class Abgleich:
                                 "übernommen (betroffen: %d Positionen, z. B. %s). Wenn der Wert in E-Gov existiert, "
                                 "kann er mit --referenz-erlauben freigegeben werden. Technischer Wert: %s"
                                 % (kurz(wert), len(betroffen), ", ".join(betroffen[:8]), wert)))
+                    elif not gleich(wert, bisher) and self._einschraenkung(p, eig, bisher, wert):
+                        p.gesperrt[eig] = G_SCHUTZ
+                        self.hinweis("Schutzregel: Einschränkung nicht übernommen", p, self.bezeichnung(eig),
+                                     "GEVER: «%s», E-Gov: «%s». Der GEVER-Wert wird nicht übernommen, denn %s, und die "
+                                     "Position ist in E-Gov aktiv. Ist die Einschränkung gewollt, den Wert in E-Gov von "
+                                     "Hand setzen." % (kurz(wert), kurz(bisher) or "(leer)",
+                                                       self._einschraenkung(p, eig, bisher, wert)))
                     else:
                         ziel, aus_gever = wert, True
                 self.ziel_wirksam[(nr, eig)] = ziel
@@ -1465,7 +1575,7 @@ class Abgleich:
                 if p.neu:
                     continue
                 if aus_gever and not gleich(bisher, ziel):
-                    p.regel[eig] = "Wirksamer GEVER-Wert übernommen"
+                    p.regel[eig] = "Wirksamer GEVER-Wert übernommen" + (" (technische Einstellung)" if technik else "")
                 elif aus_gever:
                     p.regel[eig] = ("Wirksamer Wert bleibt gleich: Die Zelle erbte bisher («*») und wird fest gesetzt, "
                                     "weil sich die übergeordnete Position ändert")
@@ -1502,18 +1612,26 @@ class Abgleich:
                     egov_tid = u.ziel(gever_tid)
                     if egov_tid is None:
                         ohne.setdefault(gever_tid, []).append(nr)
-                        p.gesperrt.add(eig)
+                        p.gesperrt[eig] = G_OHNE_GRUPPE
                         self.ffoe["nicht übernommen: Gruppe ohne Entsprechung in E-Gov"] += 1
                     elif not u.egov.aktiv(egov_tid):
                         inaktiv.setdefault(egov_tid, []).append(nr)
-                        p.gesperrt.add(eig)
+                        p.gesperrt[eig] = G_GRUPPE_INAKTIV
                         self.ffoe["nicht übernommen: Gruppe in E-Gov inaktiv"] += 1
                     elif bisher_tid and bisher_tid != egov_tid and u.ist_egov_verfeinerung(bisher_tid, egov_tid):
-                        p.gesperrt.add(eig)
-                        self.ffoe["nicht übernommen: E-Gov-eigene Untergruppe bleibt"] += 1
-                        self.hinweis("Federführung: E-Gov-eigene Untergruppe bleibt", p, spaltenname,
-                                     "GEVER: «%s». E-Gov verwendet «%s» – eine nur in E-Gov vorhandene Untergruppe davon. "
-                                     "Sie bleibt erhalten." % (u.gever.kurz(gever_tid), u.egov.kurz(bisher_tid)))
+                        p.gesperrt[eig] = G_UNTERGRUPPE
+                        self.untergruppen.setdefault(bisher_tid, []).append((nr, gever_tid))
+                        self.ffoe["nicht übernommen: E-Gov-eigene Untergruppe bleibt (Prüfvermerk)"] += 1
+                        self.hinweis("Prüfvermerk: E-Gov-eigene Untergruppe bleibt", p, spaltenname,
+                                     "GEVER nennt «%s». E-Gov verwendet «%s»%s – eine Untergruppe davon, die es nur in "
+                                     "E-Gov gibt. Sie bleibt erhalten; die Position ist in E-Gov nach dem Abgleich %s. "
+                                     "Bitte bei der Prüfung bestätigen, dass die Untergruppe richtig ist. Soll "
+                                     "stattdessen die GEVER-Gruppe gelten: die federführende Organisationseinheit dieser "
+                                     "Position in E-Gov von Hand auf «%s» setzen."
+                                     % (u.gever.kurz(gever_tid), u.egov.kurz(bisher_tid),
+                                        " (%s)" % u.egov.bezeichnung(bisher_tid)
+                                        if u.egov.bezeichnung(bisher_tid) not in ("", None, u.egov.kurz(bisher_tid)) else "",
+                                        "aktiv" if p.aktiv_neu else "inaktiv", u.egov.kurz(egov_tid)))
                     else:
                         ziel, art = "%s:%s" % (egov_tid, alias), u.eintraege[gever_tid]["art"]
             self.ziel_wirksam[(nr, eig)] = ziel
@@ -1540,7 +1658,7 @@ class Abgleich:
             vorschlag = (u.eintraege.get(gever_tid) or {}).get("vorschlag")
             self.hinweise.append((
                 "Federführung: Gruppe ohne Entsprechung", "", "", spaltenname,
-                "Die GEVER-Gruppe «%s» (%s) gibt es in E-Gov nicht. An %d Positionen (%s) bleibt deshalb der bisherige "
+                "Die GEVER-Gruppe «%s» (%s) gibt es in E-Gov nicht. An %d Position(en) (%s) bleibt deshalb der bisherige "
                 "E-Gov-Wert. Abhilfe: im Blatt «Gruppen» die entsprechende E-Gov-Gruppe von Hand eintragen%s – oder die "
                 "Gruppe in E-Gov anlegen lassen."
                 % (u.gever.kurz(gever_tid), u.gever.bezeichnung(gever_tid) or gever_tid, len(nummern),
@@ -1552,43 +1670,114 @@ class Abgleich:
                 "Die E-Gov-Gruppe «%s» ist inaktiv und wird deshalb nicht zugewiesen. An %d Positionen (%s) bleibt der "
                 "bisherige E-Gov-Wert." % (u.egov.kurz(egov_tid), len(nummern), ", ".join(nummern[:8]))))
 
-    # -- Spalten, die in E-Gov unverändert bleiben: Vergleich mit GEVER (nur Information) ---------
-    def _vergleiche_belassene_spalten(self):
-        """Stellt für jede Spalte, die in E-Gov unverändert bleibt, den wirksamen GEVER-Wert dem wirksamen
-        Wert der Importdatei gegenüber. Es wird nichts geändert; weicht eine Spalte der Aktenzeichenbildung
-        ab, entsteht ein Hinweis."""
-        self.belassen_vergleich = []
+    # -- Bilanz je Spalte: Stimmt E-Gov nach dem Abgleich mit GEVER überein? --------------------
+    def _entspricht(self, eig, wert_gever, wert_egov):
+        if gleich(wert_gever, wert_egov):
+            return True
+        if eig == "LeadingGroup" and self.uebersetzung is not None and not leer(wert_gever) and not leer(wert_egov):
+            return self.uebersetzung.ziel(Export.verweis(wert_gever)[0]) == Export.verweis(wert_egov)[0]
+        return False
+
+    def _lesbar(self, eig, wert, aus_gever):
+        """Kurzform eines Werts; Gruppen werden mit ihrer Kurzbezeichnung statt der TransportID genannt."""
+        if eig == "LeadingGroup" and self.uebersetzung is not None and not leer(wert) and wert != STERN:
+            gruppen = self.uebersetzung.gever if aus_gever else self.uebersetzung.egov
+            return gruppen.kurz(Export.verweis(wert)[0])
+        return kurz(wert)
+
+    def _vergleiche_mit_gever(self):
+        """Stellt je Spalte den wirksamen GEVER-Wert dem wirksamen Wert der Importdatei gegenüber und hält fest,
+        weshalb eine Position (noch) abweicht. Es wird nichts geändert."""
+        self.vergleich = []
         for spalte in self.egov.spalten:
             eig = spalte.eigenschaft
-            if (self.regel_fuer(eig) not in (BELASSEN, SCHLUESSEL)
-                    or eig in ("TransportID", "TopLevelSubjectArea", "ParentSubjectArea")):
+            regel = self.regel_fuer(eig)
+            if regel in (INVERTIEREN, BEMERKUNG) or eig in ("TransportID", "TopLevelSubjectArea", "ParentSubjectArea"):
                 continue
-            eintrag = {"spalte": spalte, "in_gever": eig in self.gever.spalte, "gleich": 0, "abweichend": 0,
-                       "aktiv": 0, "paare": Counter(), "beispiele": {}}
+            eintrag = {"spalte": spalte, "regel": regel, "in_gever": eig in self.gever.spalte, "gleich": 0,
+                       "abweichend": 0, "aktiv": 0, "gruende": Counter(), "paare": Counter(), "beispiele": {}}
             if eintrag["in_gever"]:
                 for nr, p in self.pos.items():
                     if p.gever is None:
                         continue
                     wert_gever, wert_egov = self.gever.wirksam(p.gever_tid, eig), self.wirksam_neu(nr, eig)
-                    if gleich(wert_gever, wert_egov):
+                    if self._entspricht(eig, wert_gever, wert_egov):
                         eintrag["gleich"] += 1
                         continue
                     eintrag["abweichend"] += 1
                     if p.aktiv_neu:
                         eintrag["aktiv"] += 1
-                    paar = (kurz(wert_gever) or "(leer)", kurz(wert_egov) or "(leer)")
+                    if eig in p.gesperrt:
+                        grund = p.gesperrt[eig]
+                    elif regel in (BELASSEN, SCHLUESSEL):
+                        grund = G_REGEL
+                    elif leer(wert_gever):
+                        grund = G_LEER
+                    else:
+                        grund = "ungeklärt"
+                    eintrag["gruende"][grund] += 1
+                    paar = (self._lesbar(eig, wert_gever, True) or "(leer)", self._lesbar(eig, wert_egov, False) or "(leer)")
                     eintrag["paare"][paar] += 1
                     eintrag["beispiele"].setdefault(paar, []).append(nr)
-            self.belassen_vergleich.append(eintrag)
-            if eig in AKTENZEICHEN_EIGENSCHAFTEN and eintrag["abweichend"]:
+            self.vergleich.append(eintrag)
+
+    def _melde_einstellungen(self):
+        """Hinweise zu den technischen Einstellungen: Was ändert sich in E-Gov, weil der Wert neu aus GEVER
+        kommt, und wo weicht die Aktenzeichenbildung (weiterhin) ab?"""
+        for eintrag in self.vergleich:
+            eig = eintrag["spalte"].eigenschaft
+            spaltenname = eintrag["spalte"].bezeichnung
+            aktenzeichen = eig in AKTENZEICHEN_EIGENSCHAFTEN
+            if eintrag["regel"] == TECHNIK and eintrag["in_gever"]:
+                muster, beispiele, aktiv = Counter(), {}, 0
+                for nr, p in self.pos.items():
+                    if p.neu:
+                        continue
+                    alt, neu = self.wirksam_alt(p, eig), self.wirksam_neu(nr, eig)
+                    if gleich(alt, neu):
+                        continue
+                    paar = (kurz(alt) or "(leer)", kurz(neu) or "(leer)")
+                    muster[paar] += 1
+                    aktiv += 1 if p.aktiv_neu else 0
+                    beispiele.setdefault(paar, ([], []))[0 if p.aktiv_neu else 1].append(nr)
+                if muster:
+                    paar, anzahl = muster.most_common(1)[0]
+                    beispiele = dict((schluessel, erste + rest) for schluessel, (erste, rest) in beispiele.items())
+                    zellen = sum(1 for p in self.pos.values() if not p.neu and eig in p.neu_werte)
+                    self.hinweise.append((
+                        "Aktenzeichenbildung ändert sich in E-Gov" if aktenzeichen else "Einstellung aus GEVER ändert E-Gov",
+                        "", "", spaltenname,
+                        "Der wirksame Wert ändert sich an %d bestehenden Positionen (%d davon in E-Gov aktiv), weil er neu "
+                        "aus GEVER kommt; am häufigsten «%s» → «%s» (%d Positionen, z. B. %s). %sSoll E-Gov hier seine "
+                        "eigenen Werte behalten: den Lauf mit --belassen %s wiederholen."
+                        % (sum(muster.values()), aktiv, paar[0], paar[1], anzahl, ", ".join(beispiele[paar][:6]),
+                           "Geschrieben werden dafür nur %d Zellen, die übrigen Positionen erben den Wert. " % zellen
+                           if zellen != sum(muster.values()) else "", eig)))
+            if not aktenzeichen or not eintrag["in_gever"]:
+                continue
+            if eintrag["abweichend"]:
                 paar, anzahl = eintrag["paare"].most_common(1)[0]
                 self.hinweise.append((
-                    "Aktenzeichenbildung weicht ab", "", "", spalte.bezeichnung,
+                    "Aktenzeichenbildung weicht ab", "", "", spaltenname,
                     "Bei %d Positionen (%d davon in E-Gov aktiv) ist der wirksame Wert in GEVER ein anderer als in E-Gov, "
-                    "am häufigsten GEVER «%s» gegenüber E-Gov «%s» (z. B. %s). Die Spalte bestimmt die Bildung des "
-                    "Aktenzeichens und wird bewusst nicht automatisch übernommen – bitte fachlich klären."
+                    "am häufigsten GEVER «%s» gegenüber E-Gov «%s» (z. B. %s). Grund: %s. Die Spalte bestimmt die Bildung "
+                    "des Aktenzeichens – bitte fachlich klären."
                     % (eintrag["abweichend"], eintrag["aktiv"], paar[0], paar[1],
-                       ", ".join(eintrag["beispiele"][paar][:6]))))
+                       ", ".join(eintrag["beispiele"][paar][:6]),
+                       "; ".join("%s (%d)" % (grund, n) for grund, n in eintrag["gruende"].most_common()))))
+            if eintrag["regel"] == TECHNIK:
+                werte = Counter(anzeige(self.wirksam_neu(nr, eig)) for nr in self.pos)
+                ueblich = werte.most_common(1)[0][0]
+                auffaellig = [nr for nr, p in self.pos.items()
+                              if p.neu and anzeige(self.wirksam_neu(nr, eig)) != ueblich]
+                if auffaellig:
+                    self.hinweise.append((
+                        "Aktenzeichenbildung: neue Position mit abweichendem Wert", "", "", spaltenname,
+                        "%d neue Positionen (%s) erhalten wie in GEVER den Wert «%s»; üblich ist in E-Gov «%s». Dossiers "
+                        "an diesen Positionen bekämen ein anders gebildetes Aktenzeichen. Bitte in GEVER prüfen, ob der "
+                        "Wert dort gewollt ist; eine Korrektur in GEVER wird beim nächsten Abgleich übernommen."
+                        % (len(auffaellig), ", ".join(auffaellig[:8]) + (" …" if len(auffaellig) > 8 else ""),
+                           anzeige(self.wirksam_neu(auffaellig[0], eig)) or "(leer)", ueblich or "(leer)")))
 
     # -- Hinweise ---------------------------------------------------------------
     def _sammle_hinweise(self):
@@ -1616,8 +1805,15 @@ class Abgleich:
                     ffoe_e = self.egov.wirksam(p.egov_tid, "LeadingGroup")
                     if not leer(ffoe_g) and not leer(ffoe_e) and not gleich(ffoe_g, ffoe_e) and not p.kinder:
                         self.hinweis("Abweichung (nicht übernommen)", p, self.bezeichnung("LeadingGroup"),
-                                     "GEVER: «%s», E-Gov: «%s». Die federführende Organisationseinheit ist "
-                                     "systemspezifisch und wird nicht übernommen." % (kurz(ffoe_g), kurz(ffoe_e)))
+                                     "GEVER: «%s», E-Gov: «%s». Ohne Gruppen-Exporte wird die federführende "
+                                     "Organisationseinheit nicht übernommen." % (kurz(ffoe_g), kurz(ffoe_e)))
+        for spalte in self.egov.spalten:
+            if spalte.eigenschaft not in SPALTENREGELN:
+                self.hinweise.append((
+                    "Spalte ohne Regel", "", "", spalte.bezeichnung,
+                    "Für diese Spalte des E-Gov-Exports (%s) ist im Werkzeug noch keine Regel festgelegt. Sie bleibt in "
+                    "E-Gov unverändert; neue Positionen erhalten den dort üblichen Wert. Bitte melden, damit die Regel "
+                    "ergänzt wird." % spalte.technisch))
         # Informationen, die E-Gov nicht aufnehmen kann
         for spalte in g.spalten:
             if spalte.eigenschaft in self.egov.spalte:
@@ -2034,7 +2230,7 @@ def selbsttests(abgleich, import_pfad, geaenderte_teile):
     fehler = ["%s fehlt" % nr for nr in g.tid_von_nummer if nr not in aus.tid_von_nummer and nr not in abgleich.nicht_angelegt]
     test("Alle GEVER-Positionen sind in der Importdatei vorhanden", fehler)
 
-    # T6 Metadaten: wirksamer Wert = GEVER (bzw. unverändert, wo GEVER nichts vorgibt)
+    # T6 Metadaten und technische Einstellungen: wirksamer Wert = GEVER (bzw. unverändert, wo GEVER nichts vorgibt)
     fehler, fehler_bleibt = [], []
     for nr, p in abgleich.pos.items():
         for eig in abgleich.eig_uebernehmen:
@@ -2043,10 +2239,12 @@ def selbsttests(abgleich, import_pfad, geaenderte_teile):
             if p.gever is not None and not leer(gever_wert) and eig not in p.gesperrt:
                 if not gleich(ist, gever_wert):
                     fehler.append("%s/%s: «%s» statt «%s»" % (nr, eig, kurz(ist), kurz(gever_wert)))
-            else:
-                bisher = e.wirksam(p.egov_tid, eig) if p.egov is not None else None
+            elif p.egov is not None:
+                bisher = e.wirksam(p.egov_tid, eig)
                 if not gleich(ist, bisher):
                     fehler_bleibt.append("%s/%s: «%s» statt bisher «%s»" % (nr, eig, kurz(ist), kurz(bisher)))
+            elif leer(gever_wert) and not leer(ist):
+                fehler_bleibt.append("%s/%s: neue Position, in GEVER leer, in der Importdatei «%s»" % (nr, eig, kurz(ist)))
             if not gleich(ist, abgleich.ziel_wirksam.get((nr, eig))):
                 fehler.append("%s/%s: weicht vom berechneten Ziel ab" % (nr, eig))
     if abgleich.regel_fuer("LeadingGroup") == FEDERFUEHRUNG and "LeadingGroup" in e.spalte:
@@ -2068,8 +2266,8 @@ def selbsttests(abgleich, import_pfad, geaenderte_teile):
             if not leer(geschrieben) and geschrieben != STERN and "LeadingGroup" in p.neu_werte:
                 if Export.verweis(geschrieben)[0] not in u.egov.gruppen or not u.egov.aktiv(Export.verweis(geschrieben)[0]):
                     fehler.append("%s/LeadingGroup: Gruppe «%s» gibt es in E-Gov nicht oder sie ist inaktiv" % (nr, kurz(geschrieben)))
-    test("Aktenführungs-Metadaten: wirksamer Wert in der Importdatei = wirksamer GEVER-Wert", fehler)
-    test("Wo GEVER nichts vorgibt (leer, nur in E-Gov, unbekannter Verweis), bleibt der wirksame E-Gov-Wert gleich",
+    test("Metadaten und technische Einstellungen: wirksamer Wert in der Importdatei = wirksamer GEVER-Wert", fehler)
+    test("Wo GEVER nichts vorgibt oder E-Gov den Wert nicht aufnehmen kann, bleibt der wirksame E-Gov-Wert gleich",
          fehler_bleibt)
     if abgleich.uebersetzung is not None:
         ergebnisse.append(("Federführende Organisationseinheit: nur Gruppen, die es in E-Gov gibt und die dort aktiv sind",
@@ -2091,7 +2289,30 @@ def selbsttests(abgleich, import_pfad, geaenderte_teile):
             eig = spalte.eigenschaft
             if abgleich.regel_fuer(eig) == BELASSEN and not gleich(e.wirksam(p.egov_tid, eig), aus.wirksam(p.egov_tid, eig)):
                 fehler.append("%s/%s wirksam verändert" % (nr, eig))
-    test("Systemspezifische Spalten bestehender Positionen sind unverändert", fehler)
+    test("Spalten, die in E-Gov bleiben (Identität, Struktur, ausgenommene Spalten), sind unverändert", fehler)
+
+    # T7b Schutzregel: nichts aus GEVER schränkt eine in E-Gov aktive Position ein
+    fehler = []
+    for nr, p in abgleich.pos.items():
+        zeile = aus.zeile_von_tid.get(p.egov_tid)
+        if zeile is None or zeile.get("IsActive") is not True:
+            continue
+        if "IsHidden" in e.spalte:
+            vorher = e.wirksam(p.egov_tid, "IsHidden") if p.egov is not None else None
+            if aus.wirksam(p.egov_tid, "IsHidden") is True and vorher is not True:
+                fehler.append("%s: aktiv, aber neu versteckt" % nr)
+        if p.egov is None:
+            continue
+        for eig, spaeter in (("ValidFrom", True), ("ValidTo", False)):
+            if eig not in e.spalte:
+                continue
+            vorher, nachher = e.wirksam(p.egov_tid, eig), aus.wirksam(p.egov_tid, eig)
+            if gleich(vorher, nachher) or not isinstance(nachher, dt.datetime):
+                continue
+            if not isinstance(vorher, dt.datetime) or (nachher > vorher if spaeter else nachher < vorher):
+                fehler.append("%s: «%s» verkürzt die Gültigkeit (%s statt %s)"
+                              % (nr, e.spalte[eig].bezeichnung, anzeige(nachher), anzeige(vorher) or "leer"))
+    test("Schutzregel: Keine in E-Gov aktive Position wird versteckt oder in ihrer Gültigkeit verkürzt", fehler)
 
     # T8 Genau die geplanten Zellen wurden geändert
     fehler = []
@@ -2144,19 +2365,30 @@ def selbsttests(abgleich, import_pfad, geaenderte_teile):
             fehler.append("Zeile %d" % zeile["_zeile"])
     test("Keine Bemerkung «… in der Fachapplikation E-Gov geführt» in der Importdatei", fehler)
 
-    # T11 Datentypen je Spalte
+    # T11 Datentypen je Spalte (massgebend ist E-Gov; hat E-Gov in einer Spalte noch nie einen Wert, dann GEVER)
+    def echte_typen(export, eig):
+        typen = set()
+        for quelle in (export.positionen, [export.hierarchie], [export.standard]):
+            for zeile in quelle:
+                wert = zeile.get(eig) if zeile else None
+                if wert is not None and wert != STERN:
+                    typen.add(type(wert))
+        return typen
+
     fehler = []
     for spalte in e.spalten:
         eig = spalte.eigenschaft
-        erlaubt = set(type(z.get(eig)) for z in alt_liste) | set([type(None)])
+        erlaubt = echte_typen(e, eig) or (echte_typen(g, eig) if eig in g.spalte else set())
         if int in erlaubt or float in erlaubt:
             erlaubt |= set([int, float])
         for zeile in neu_liste:
             wert = zeile.get(eig)
+            if wert is None or wert == STERN:
+                continue
             if type(wert) not in erlaubt:
                 fehler.append("Zeile %d/%s: Typ %s" % (zeile["_zeile"], eig, type(wert).__name__))
                 break
-    test("Datentypen je Spalte entsprechen dem E-Gov-Export (Ja/Nein, Zahl, Datum, Text)", fehler)
+    test("Datentypen je Spalte entsprechen dem Export (Ja/Nein, Zahl, Datum, Text)", fehler)
 
     return ergebnisse
 
@@ -2375,6 +2607,10 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
     else:
         u.append(["Gruppen-Exporte (für die federführende OE)",
                   "nicht angegeben – die federführende Organisationseinheit bleibt, wie sie in E-Gov ist"])
+    u.append(["Grundsatz", "Alles kommt aus GEVER, wo E-Gov den Wert aufnehmen kann. In E-Gov bleiben TransportID und "
+                           "Struktur; «Aktiv» und «Auswahl möglich» werden invertiert."])
+    u.append(["Beim Start ausgenommene Spalten (--belassen)",
+              ", ".join(a.bezeichnung(eig) for eig in sorted(a.belassen)) or "keine"])
     u.append(["Berücksichtigte Entscheide", "%d" % len([p for p in a.konflikte if p.entscheid])])
     u.append(["Erzeugt am", zeitpunkt.strftime("%d.%m.%Y %H:%M")])
     u.append(["Importdatei", import_name if alle_tests_ok else "– (nicht erzeugt)"])
@@ -2398,7 +2634,9 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
     for text, anzahl in sorted(a.ffoe.items()):
         u.append(["Federführende OE – " + text, anzahl])
     u.append(["Offene Entscheide (Konflikte)", Z(len(a.offene_konflikte), S_WARNUNG if a.offene_konflikte else S_GUT)])
+    zu_pruefen = sum(1 for h in a.hinweise if h[0] in PRUEF_ARTEN)
     u.append(["Hinweise", len(a.hinweise)])
+    u.append(["davon «Bitte prüfen» (Blatt «Hinweise», zuoberst)", Z(zu_pruefen, S_WARNUNG if zu_pruefen else S_GUT)])
     u.append([])
     u.append([Z("Selbsttests der erzeugten Importdatei", S_FETT)])
     for name, ok, detail in tests:
@@ -2409,15 +2647,18 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
         ("Entscheide", "Konfliktfälle, die das Werkzeug nicht selbst entscheiden darf. In der gelben Spalte «Entscheid» "
                        "auswählen, speichern und das Werkzeug mit diesem Bericht erneut starten."),
         ("Gruppen", "Übersetzung der Organisationseinheiten GEVER → E-Gov (nur mit Gruppen-Exporten). Fehlende "
-                    "Entsprechungen in der gelben Spalte von Hand eintragen."),
+                    "Entsprechungen in der gelben Spalte von Hand eintragen. E-Gov-eigene Untergruppen, die erhalten "
+                    "bleiben, tragen einen Prüfvermerk."),
         ("Statusänderungen", "Alle Positionen, bei denen sich «Aktiv» oder «Auswahl möglich» in E-Gov ändert, sowie neue Positionen."),
         ("Positionen", "Alle Positionen mit GEVER-Zustand, E-Gov-Zustand vorher/nachher und Begründung."),
         ("Änderungsmuster", "Verdichtete Sicht: welche Wertänderung kommt wie oft vor (zum schnellen Plausibilisieren)."),
         ("Zelländerungen", "Jede einzelne Zelle, die sich gegenüber dem E-Gov-Export ändert (vorher → nachher)."),
         ("Neue Positionen", "Zeilen, die in E-Gov neu angelegt werden."),
         ("Nur in E-Gov", "Positionen, die es im GEVER-OS nicht gibt. Sie bleiben unverändert."),
-        ("Hinweise", "Auffälligkeiten und Informationen, die nicht automatisch übertragen werden."),
-        ("Systemspezifisch", "Spalten, die in E-Gov unverändert bleiben: Wo weicht GEVER wirksam ab? (nur Information)"),
+        ("Hinweise", "Auffälligkeiten. Zeilen mit «Bitte prüfen» soll ein Mensch ausdrücklich beurteilen (z. B. die "
+                     "Prüfvermerke zur federführenden Organisationseinheit); die übrigen dienen der Kenntnisnahme."),
+        ("Vergleich mit GEVER", "Je Spalte: An wie vielen Positionen stimmt E-Gov nach dem Abgleich mit GEVER überein – "
+                                "und weshalb an den übrigen nicht?"),
         ("Spaltenregeln", "Welche Spalte wie behandelt wird."),
     ]:
         u.append([titel, text])
@@ -2474,9 +2715,17 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
         for tid in sorted(ueb.egov.gruppen, key=lambda t: ueb.egov.kurz(t).lower()):
             if tid in ueb.ziele:
                 continue
-            zeilen.append(["", "", "", "", "", Z("nur in E-Gov", S_GRAU), ueb.egov.kurz(tid), ueb.egov.bezeichnung(tid), tid,
-                           ja_nein(ueb.egov.aktiv(tid)), "", "",
-                           "Im E-Gov-OS federführend an %d Positionen." % im_os_egov[tid] if im_os_egov.get(tid) else ""])
+            bemerkung = "Im E-Gov-OS federführend an %d Positionen." % im_os_egov[tid] if im_os_egov.get(tid) else ""
+            art = Z("nur in E-Gov", S_GRAU)
+            if tid in a.untergruppen:
+                faelle = a.untergruppen[tid]
+                art = Z("nur in E-Gov – Prüfvermerk", S_WARNUNG)
+                bemerkung = ("Prüfvermerk: Diese E-Gov-eigene Untergruppe bleibt an %d Position(en) federführend (%s), "
+                             "obwohl GEVER dort «%s» nennt. Bitte bestätigen (Einzelheiten im Blatt «Hinweise»)."
+                             % (len(faelle), ", ".join(nr for nr, _g in faelle),
+                                ", ".join(sorted(set(ueb.gever.kurz(g_tid) for _nr, g_tid in faelle)))))
+            zeilen.append(["", "", "", "", "", art, ueb.egov.kurz(tid), ueb.egov.bezeichnung(tid), tid,
+                           ja_nein(ueb.egov.aktiv(tid)), "", "", bemerkung])
         mappe.blatt("Gruppen", zeilen, [24, 44, 40, 10, 14, 34, 24, 44, 40, 10, 22, 24, 60], textspalten=(2, 8, 11))
 
     # ---- Statusänderungen -------------------------------------------------------
@@ -2531,16 +2780,17 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
                           "%s – fest gesetzt (wirksamer Wert bleibt gleich)" % (kurz(x["wirksam_neu"]) or "(leer)"))
         else:
             schluessel = (x["eig"], kurz(x["wirksam_alt"]) or "(leer)", kurz(x["wirksam_neu"]) or "(leer)")
-        eintrag = muster.setdefault(schluessel, {"anzahl": 0, "aktiv": 0, "beispiele": []})
+        eintrag = muster.setdefault(schluessel, {"anzahl": 0, "aktiv": 0, "beispiele": [], "inaktive": []})
         eintrag["anzahl"] += 1
         if x["pos"].aktiv_neu:
             eintrag["aktiv"] += 1
-            eintrag["beispiele"].insert(0, x["pos"].nr)
-        else:
             eintrag["beispiele"].append(x["pos"].nr)
+        else:
+            eintrag["inaktive"].append(x["pos"].nr)
     zeilen = [["Spalte", "Spaltenname (E-Gov)", "Wert vorher (wirksam)", "Wert nachher (wirksam)", "Anzahl Zellen",
                "davon an in E-Gov aktiven Positionen", "Beispiele (aktive zuerst)"]]
     for (eig, alt, neu), eintrag in muster.items():
+        eintrag["beispiele"] += eintrag["inaktive"]
         zeilen.append([e.spalte[eig].buchstabe, e.spalte[eig].bezeichnung, alt, neu, eintrag["anzahl"],
                        Z(eintrag["aktiv"], S_WARNUNG if eintrag["aktiv"] else S_NORMAL),
                        ", ".join(eintrag["beispiele"][:12]) + (" …" if len(eintrag["beispiele"]) > 12 else "")])
@@ -2575,30 +2825,33 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
     mappe.blatt("Nur in E-Gov", zeilen, [11, 60, 40, 9, 12, 9, 40], textspalten=(0, 2))
 
     # ---- Hinweise ---------------------------------------------------------------
-    zeilen = [["Art", "Position", "Titel", "Spalte", "Hinweis"]]
-    for art, nr, titel, spalte, text in sorted(a.hinweise, key=lambda h: (h[0], nummernschluessel(h[1]))):
-        zeilen.append([art, nr, titel, spalte, text])
-    mappe.blatt("Hinweise", zeilen, [32, 11, 40, 28, 120], textspalten=(1,))
+    zeilen = [["Prüfung", "Art", "Position", "Titel", "Spalte", "Hinweis"]]
+    for art, nr, titel, spalte, text in sorted(a.hinweise, key=lambda h: (h[0] not in PRUEF_ARTEN, h[0],
+                                                                         nummernschluessel(h[1]))):
+        zeilen.append([Z("Bitte prüfen", S_WARNUNG) if art in PRUEF_ARTEN else Z("zur Kenntnis", S_GRAU),
+                       art, nr, titel, spalte, text])
+    mappe.blatt("Hinweise", zeilen, [14, 36, 11, 40, 28, 120], textspalten=(2,))
 
-    # ---- Systemspezifisch (Spalten, die in E-Gov unverändert bleiben) -------------
+    # ---- Vergleich mit GEVER (Bilanz je Spalte nach dem Abgleich) ------------------
     zeilen = [["Spalte", "Bezeichnung in E-Gov", "Bezeichnung in GEVER", "Regel", "Bestimmt das Aktenzeichen",
-               "Positionen wirksam gleich", "Positionen wirksam abweichend", "davon in E-Gov aktiv",
-               "Häufigste Abweichungen (GEVER → E-Gov: Anzahl)", "Beispiele"]]
-    for eintrag in a.belassen_vergleich:
+               "Positionen wirksam gleich wie GEVER", "Positionen wirksam abweichend", "davon in E-Gov aktiv",
+               "Grund der Abweichung (Anzahl)", "Häufigste Abweichungen (GEVER → E-Gov: Anzahl)", "Beispiele"]]
+    for eintrag in a.vergleich:
         spalte = eintrag["spalte"]
         eig = spalte.eigenschaft
         if not eintrag["in_gever"]:
-            zeilen.append([spalte.buchstabe, spalte.bezeichnung, "– (in GEVER nicht vorhanden)", a.regel_fuer(eig), "", "", "",
-                           "", "", ""])
+            zeilen.append([spalte.buchstabe, spalte.bezeichnung, "– (in GEVER nicht vorhanden)", eintrag["regel"], "", "", "",
+                           "", "", "", ""])
             continue
         paare = eintrag["paare"].most_common(4)
-        zeilen.append([spalte.buchstabe, spalte.bezeichnung, g.spalte[eig].bezeichnung, a.regel_fuer(eig),
+        zeilen.append([spalte.buchstabe, spalte.bezeichnung, g.spalte[eig].bezeichnung, eintrag["regel"],
                        "Ja" if eig in AKTENZEICHEN_EIGENSCHAFTEN else "", eintrag["gleich"],
                        Z(eintrag["abweichend"], S_WARNUNG if eintrag["abweichend"] else S_GUT), eintrag["aktiv"],
+                       "\n".join("%s: %d" % (grund, n) for grund, n in eintrag["gruende"].most_common()),
                        "\n".join("%s → %s: %d" % (paar[0], paar[1], n) for paar, n in paare)
                        + ("\n…" if len(eintrag["paare"]) > 4 else ""),
                        ", ".join(eintrag["beispiele"][paare[0][0]][:8]) if paare else ""])
-    mappe.blatt("Systemspezifisch", zeilen, [8, 40, 40, 18, 12, 12, 12, 10, 70, 50])
+    mappe.blatt("Vergleich mit GEVER", zeilen, [8, 40, 40, 20, 12, 12, 12, 10, 52, 60, 50])
 
     # ---- Spaltenregeln ----------------------------------------------------------
     erklaerung = {
@@ -2606,9 +2859,12 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
         INVERTIEREN: "Wird berechnet (Invertierung des aktenführenden Systems).",
         BEMERKUNG: "«Beschreibung Position» aus GEVER, ohne den Hinweis auf die Fachapplikation E-Gov.",
         UEBERNEHMEN: "Aktenführungs-Metadatum: wirksamer GEVER-Wert wird übernommen (leerer GEVER-Wert löscht nichts).",
-        BELASSEN: "Systemspezifisch: E-Gov-Wert bleibt unverändert; neue Positionen erhalten den E-Gov-Standard.",
+        TECHNIK: "Technische Einstellung: wirksamer GEVER-Wert wird übernommen (leerer GEVER-Wert löscht nichts; Verweise "
+                 "und Listenwerte nur, wenn sie in E-Gov nachgewiesen sind; nichts, was eine in E-Gov aktive Position "
+                 "einschränkt).",
+        BELASSEN: "E-Gov-Wert bleibt unverändert; neue Positionen erhalten den in E-Gov üblichen Wert.",
         FEDERFUEHRUNG: "Aus GEVER, übersetzt über das Blatt «Gruppen». Der E-Gov-Wert bleibt, wenn die Gruppe in E-Gov "
-                       "fehlt oder E-Gov eine eigene Untergruppe verwendet.",
+                       "fehlt oder inaktiv ist oder wenn E-Gov eine eigene Untergruppe verwendet (dann mit Prüfvermerk).",
     }
     je_spalte = Counter(x["eig"] for x in a.aenderungen)
     zeilen = [["Spalte", "Bezeichnung in E-Gov", "Bezeichnung in GEVER", "Technischer Name (E-Gov)", "Regel", "Erklärung",
@@ -2616,8 +2872,15 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
     for s in e.spalten:
         regel = a.regel_fuer(s.eigenschaft)
         erkl = erklaerung[regel]
-        if regel == UEBERNEHMEN and s.eigenschaft not in g.spalte:
+        if regel in (UEBERNEHMEN, TECHNIK) and s.eigenschaft not in g.spalte:
             regel, erkl = BELASSEN, "In GEVER nicht vorhanden – E-Gov-Wert bleibt."
+        elif regel == BELASSEN and s.eigenschaft in a.belassen:
+            erkl = "Beim Start ausgenommen (--belassen): E-Gov-Wert bleibt unverändert."
+        elif regel == BELASSEN and s.eigenschaft == "LeadingGroup":
+            erkl = ("Ohne Gruppen-Exporte lässt sich die Gruppe nicht prüfen: E-Gov-Wert bleibt. Mit den Gruppen-Exporten "
+                    "beider Systeme kommt der Wert aus GEVER.")
+        elif regel == BELASSEN and s.eigenschaft not in SPALTENREGELN:
+            erkl = "Für diese Spalte ist noch keine Regel festgelegt: E-Gov-Wert bleibt unverändert (siehe Hinweise)."
         zeilen.append([s.buchstabe, s.bezeichnung, g.spalte[s.eigenschaft].bezeichnung if s.eigenschaft in g.spalte else "–",
                        s.technisch, regel, erkl, je_spalte.get(s.eigenschaft, 0)])
     for s in g.spalten:
@@ -2719,6 +2982,15 @@ def lauf(gever_pfad, egov_pfad, ausgabe, entscheide_pfad=None, erlaubte_referenz
             "import": import_pfad if alle_ok else None, "bericht": bericht_pfad}
 
 
+def _warte_auf_enter():
+    """Hält das Fenster nach einem Start per Doppelklick offen. Ohne Tastatur (Eingabe umgeleitet) wird nicht gewartet."""
+    try:
+        if sys.stdin is not None and sys.stdin.isatty():
+            input("\nEnter-Taste drücken zum Beenden ...")
+    except (EOFError, OSError, ValueError):
+        pass
+
+
 def hauptprogramm(argumente=None):
     parser = argparse.ArgumentParser(
         description="OS-Abgleich: erzeugt aus einem GEVER-Export und einem E-Gov-Export eine Importdatei für "
@@ -2734,8 +3006,8 @@ def hauptprogramm(argumente=None):
     parser.add_argument("--referenz-erlauben", action="append", default=[], metavar="WERT",
                         help="Technischen GEVER-Wert freigeben, der im E-Gov-Export nicht vorkommt (mehrfach möglich)")
     parser.add_argument("--belassen", action="append", default=[], metavar="EIGENSCHAFT",
-                        help="Eigenschaft ausnahmsweise NICHT aus GEVER übernehmen, z. B. PublicDisclosureIntention "
-                             "oder LeadingGroup (mehrfach möglich)")
+                        help="Eigenschaft ausnahmsweise NICHT aus GEVER übernehmen, z. B. PublicDisclosureIntention, "
+                             "MaxSubFileNestingLevelForFile, ValidFrom oder LeadingGroup (mehrfach möglich)")
     parser.add_argument("--version", action="version", version="os_abgleich.py " + VERSION)
     args = parser.parse_args(argumente)
     for strom in (sys.stdout, sys.stderr):   # Umlaute/Sonderzeichen dürfen die Ausgabe nie abbrechen lassen
@@ -2763,7 +3035,7 @@ def hauptprogramm(argumente=None):
     except Abbruch as fehler:
         print("\nABBRUCH: %s" % fehler, file=sys.stderr)
         if interaktiv:
-            input("\nEnter-Taste drücken zum Beenden ...")
+            _warte_auf_enter()
         return 1
     a = ergebnis["abgleich"]
     print()
@@ -2777,7 +3049,8 @@ def hauptprogramm(argumente=None):
         offen = sum(1 for eintrag in a.uebersetzung.eintraege.values() if eintrag["ziel"] is None)
         print("Federführende OE:                aus GEVER; %d von %d GEVER-Gruppen in E-Gov zugeordnet"
               % (len(a.uebersetzung.eintraege) - offen, len(a.uebersetzung.eintraege)))
-    print("Hinweise:                        %d" % len(a.hinweise))
+    print("Hinweise:                        %d (davon «Bitte prüfen»: %d)"
+          % (len(a.hinweise), sum(1 for h in a.hinweise if h[0] in PRUEF_ARTEN)))
     print()
     for name, ok, detail in ergebnis["tests"]:
         print("  [%s] %s%s" % ("OK" if ok else "FEHLER", name, "" if ok else " – " + detail))
@@ -2789,7 +3062,7 @@ def hauptprogramm(argumente=None):
     else:
         print("\nACHTUNG: Selbsttests fehlgeschlagen – es wurde KEINE Importdatei erzeugt.")
     if interaktiv:
-        input("\nEnter-Taste drücken zum Beenden ...")
+        _warte_auf_enter()
     return 0 if ergebnis["ok"] else 2
 
 

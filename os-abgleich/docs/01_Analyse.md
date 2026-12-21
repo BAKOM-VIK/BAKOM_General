@@ -153,17 +153,20 @@ Aufbewahrungsfrist, Aussonderungsfrist, Archivwürdigkeit (+ Begründung, Method
 
 | Gruppe | Spalten (Anzeigename E-Gov) | Behandlung im Abgleich |
 |---|---|---|
-| **Identität / Struktur** | TransportID, Ordnungspositionshierarchie, Übergeordnete Ordnungsposition, Kurzbezeichnung, Vorangestelltes Trennzeichen | bleibt wie in E-Gov (TransportID erhalten) |
+| **Identität / Struktur** (5) | TransportID, Ordnungspositionshierarchie, Übergeordnete Ordnungsposition, Kurzbezeichnung, Vorangestelltes Trennzeichen | bleibt wie in E-Gov (TransportID erhalten) |
 | **Aktenführendes System** | Aktiv, Auswahl möglich, Bemerkung | wird berechnet (Invertierung) |
 | **Aktenführungs-Metadaten** | Bezeichnung de/en/fr/it, Archivwürdigkeit, Archivwürdigkeit Begründung, Aufbewahrungsfrist, Aussonderungsfrist, Schutzfristkategorie, Öffentlichkeitsstatus Zugangsgesuch, Öffentlichkeitsstatus Begründung, Datenschutz, Klassifizierungskategorie | aus GEVER übernehmen |
-| **Systemspezifische Technik** | Trennzeichen zwischen Subdossiers / nach Ordnungsposition, Maximale Dossier-Verschachtelungstiefe, Standard-Verschlussvermerk, drei Vorlagen, Geschäftszeichenbildung Dossier, Federführende Organisationseinheit, «beim Registrieren behalten», Ordner-Bearbeitung, Dokumentvorschau, Zusatzkomponentenkategorie, Gültig von/bis, Versteckt, Schutz, Code | bleibt wie in E-Gov |
+| **Technische Einstellungen** (17) | Trennzeichen zwischen Subdossiers / nach Ordnungsposition, Geschäftszeichenbildung Dossier, Maximale Dossier-Verschachtelungstiefe, Standard-Verschlussvermerk, drei Vorlagen, «beim Registrieren behalten», Ordner-Bearbeitung, Dokumentvorschau, Zusatzkomponentenkategorie, Gültig von/bis, Versteckt, Schutz, Code | aus GEVER übernehmen, wo E-Gov den Wert aufnehmen kann (seit Version 0.3.0; zuerst: bleibt wie in E-Gov) |
+| **Federführende Organisationseinheit** (1) | Federführende Organisationseinheit | aus GEVER übernehmen, übersetzt über die Gruppen-Exporte; ohne diese bleibt sie wie in E-Gov |
 | **Nur in GEVER vorhanden** | Methode Sampling / Selektion, Status, Standort, Beschreibung Dossierbildung | kann E-Gov nicht aufnehmen |
 
 Die **federführende Organisationseinheit** ist ein OS-Attribut, verweist aber auf Gruppen des jeweiligen Systems.
 Ohne Kenntnis der Gruppen bleibt sie deshalb, wie sie in E-Gov ist. Mit den Gruppen-Exporten beider Systeme lässt
-sie sich aus GEVER übernehmen – die Gruppen tragen überwiegend dieselbe TransportID. Diese und alle übrigen
-«systemspezifischen» Spalten sind in [04_Systemspezifische_Technik.md](04_Systemspezifische_Technik.md) einzeln
-untersucht.
+sie sich aus GEVER übernehmen – die Gruppen tragen überwiegend dieselbe TransportID.
+
+Die 18 Spalten der beiden letzten Gruppen galten in der ersten Fassung als «systemspezifische Technik» und blieben
+in E-Gov unverändert. Sie sind in [04_Systemspezifische_Technik.md](04_Systemspezifische_Technik.md) einzeln
+untersucht; seither gilt der Grundsatz «alles, wo möglich, aus GEVER».
 
 ### Abweichungen der wirksamen Werte (1318 gemeinsame Positionen)
 

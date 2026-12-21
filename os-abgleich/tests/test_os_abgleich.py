@@ -33,8 +33,8 @@ class Basis(unittest.TestCase):
         self.ordner = Path(self._tmp.name)
         self.addCleanup(self._tmp.cleanup)
 
-    def lauf(self, gever_zeilen=None, egov_zeilen=None, entscheide=None, gruppen=False, **optionen):
-        gever, egov = hilfe.schreibe_beispiel(self.ordner, gever_zeilen, egov_zeilen)
+    def lauf(self, gever_zeilen=None, egov_zeilen=None, entscheide=None, gruppen=False, beispiel=None, **optionen):
+        gever, egov = hilfe.schreibe_beispiel(self.ordner, gever_zeilen, egov_zeilen, **(beispiel or {}))
         self.gever_pfad, self.egov_pfad = gever, egov
         if gruppen:
             paar = gruppen if isinstance(gruppen, tuple) else (None, None)
@@ -121,9 +121,11 @@ class TestAbgleich(Basis):
             for eig in ("TransportID", "ParentSubjectArea", "TopLevelSubjectArea", "ShortName", "LeadingShortNameSeparator"):
                 self.assertEqual(alt[eig], neu[eig])
             self.assertEqual(alt["_zeile"], neu["_zeile"])
-        # systemspezifische Spalten unverändert
+        # Technische Einstellungen stimmen im Beispiel bereits mit GEVER überein: keine Zelle ändert sich.
+        # Die federführende OE bleibt ohne Gruppen-Exporte, wie sie ist.
         for alt, neu in zip(vorher.positionen, self.aus.positionen):
-            for eig in ("DelimiterPrefixForFile", "LeadingGroup", "ReferenceNumberCreationModeFile", "ValidFrom", "IsHidden"):
+            for eig in ("DelimiterPrefixForFile", "LeadingGroup", "ReferenceNumberCreationModeFile", "ValidFrom", "IsHidden",
+                        "MaxSubFileNestingLevelForFile", "CopyRecipientsAttachmentTemplate", "ValidTo"):
                 self.assertEqual(alt[eig], neu[eig], eig)
 
     def test_invertierung(self):
@@ -215,6 +217,10 @@ class TestAbgleich(Basis):
         self.assertEqual(neu["DefaultDeletionBackupYears"], 5)
         self.assertEqual(neu["ValidFrom"], dt.datetime(2026, 3, 1))
         self.assertEqual(neu["ReferenceNumberCreationModeFile"], "Numerator")
+        self.assertEqual(neu["DelimiterPrefixForFile"], "-")              # wirksamer GEVER-Wert, nie der Rohwert «*»
+        self.assertEqual(neu["MaxSubFileNestingLevelForFile"], "*")       # erbt, wo das Geerbte stimmt
+        self.assertIs(neu["IsHidden"], False)
+        self.assertIsNone(neu["ValidTo"])
         self.assertIsNone(neu["LeadingGroup"])  # «BAKOM-TP» ist in E-Gov nicht nachgewiesen
         # steht als letzte Zeile, nach allen bestehenden
         self.assertEqual(self.aus.positionen[-1]["TransportID"], neu["TransportID"])
@@ -365,12 +371,20 @@ class TestGruppen(Basis):
         arten = [h[0] for h in a.hinweise]
         self.assertIn("Federführung: Gruppe ohne Entsprechung", arten)
         self.assertIn("Federführung: Gruppe in E-Gov inaktiv", arten)
-        self.assertIn("Federführung: E-Gov-eigene Untergruppe bleibt", arten)
         self.assertIn("Federführung ändert an aktiver E-Gov-Position", arten)   # 451.1 wird aktiv und wechselt DIR -> TP
+        # E-Gov-eigene Untergruppe: bleibt, aber mit Prüfvermerk für die Kontrolle durch einen Menschen
+        vermerke = [h for h in a.hinweise if h[0] == "Prüfvermerk: E-Gov-eigene Untergruppe bleibt"]
+        self.assertEqual([h[1] for h in vermerke], ["451.0"])
+        self.assertIn("Prüfvermerk: E-Gov-eigene Untergruppe bleibt", oa.PRUEF_ARTEN)
+        self.assertIn("BAKOM-TP", vermerke[0][4])
+        self.assertIn("TP-NA-Numbering", vermerke[0][4])
+        self.assertIn("bestätigen", vermerke[0][4])
+        self.assertEqual(a.untergruppen, {hilfe.E_NUM: [("451.0", "BAKOM-TP")]})
+        self.assertEqual(a.pos["451.0"].gesperrt["LeadingGroup"], oa.G_UNTERGRUPPE)
         self.assertNotIn("Federführung nicht übernommen", arten)
         self.assertEqual(a.ffoe["nicht übernommen: Gruppe ohne Entsprechung in E-Gov"], 1)
         self.assertEqual(a.ffoe["nicht übernommen: Gruppe in E-Gov inaktiv"], 1)
-        self.assertEqual(a.ffoe["nicht übernommen: E-Gov-eigene Untergruppe bleibt"], 1)
+        self.assertEqual(a.ffoe["nicht übernommen: E-Gov-eigene Untergruppe bleibt (Prüfvermerk)"], 1)
         self.assertEqual(a.ffoe["übernommen: neue Position"], 1)
         self.assertEqual(a.ffoe["übernommen: in E-Gov bisher leer"], 1)
         # zweiter Lauf auf dem Ergebnis ändert nichts mehr
@@ -456,31 +470,207 @@ class TestGruppen(Basis):
         self.assertEqual(zuordnung[hilfe.G_DO], "keine Entsprechung")
         self.assertEqual(zuordnung["BAKOM-TP"], "gleiche TransportID")
         # nur in E-Gov vorhandene Gruppen sind als Auswahlhilfe aufgeführt
-        self.assertIn("TP-NA-Numbering", [z[6] for z in zeilen if z[5] == "nur in E-Gov"])
+        self.assertIn("BAKOM-GDS", [z[6] for z in zeilen if z[5] == "nur in E-Gov"])
+        # die E-Gov-eigene Untergruppe, die erhalten bleibt, trägt einen Prüfvermerk mit den betroffenen Positionen
+        vermerk = [z for z in zeilen if z[5] == "nur in E-Gov – Prüfvermerk"]
+        self.assertEqual([z[6] for z in vermerk], ["TP-NA-Numbering"])
+        self.assertIn("451.0", vermerk[0][12])
+        self.assertIn("BAKOM-TP", vermerk[0][12])
+        # im Blatt «Hinweise» stehen die Prüfvermerke zuoberst und sind als «Bitte prüfen» gekennzeichnet
+        hinweise = [[zelle.value for zelle in zeile] for zeile in mappe["Hinweise"].iter_rows()]
+        self.assertEqual(hinweise[0][:3], ["Prüfung", "Art", "Position"])
+        pruefen = [z for z in hinweise[1:] if z[0] == "Bitte prüfen"]
+        self.assertEqual(hinweise[1:1 + len(pruefen)], pruefen)
+        self.assertIn(("Prüfvermerk: E-Gov-eigene Untergruppe bleibt", "451.0"), [(z[1], z[2]) for z in pruefen])
+        self.assertTrue(all(z[0] == "zur Kenntnis" for z in hinweise[1 + len(pruefen):]))
 
 
-class TestSystemspezifisch(Basis):
-    """Spalten, die in E-Gov unverändert bleiben, werden mit GEVER verglichen (nur Information)."""
+class TestTechnik(Basis):
+    """Grundsatz «alles, wo möglich, aus GEVER»: auch die technischen Einstellungen kommen aus GEVER."""
 
-    def test_vergleich_und_hinweis_zur_aktenzeichenbildung(self):
+    def hinweise(self, art):
+        return [h for h in self.abgleich.hinweise if h[0] == art]
+
+    def test_regeln(self):
+        self.lauf()
+        a = self.abgleich
+        for eig in ("DelimiterPrefixForFile", "ReferenceNumberCreationModeFile", "MaxSubFileNestingLevelForFile",
+                    "CopyRecipientsAttachmentTemplate", "ValidFrom", "ValidTo", "IsHidden"):
+            self.assertEqual(a.regel_fuer(eig), oa.TECHNIK, eig)
+            self.assertIn(eig, a.eig_uebernehmen)
+        for eig in ("TransportID", "ParentSubjectArea", "ShortName", "LeadingShortNameSeparator"):
+            self.assertEqual(a.regel_fuer(eig), oa.SCHLUESSEL, eig)
+        # jede Spalte des echten E-Gov-Exports hat eine ausdrückliche Regel
+        self.assertEqual(len(oa.SPALTENREGELN), 39)
+        self.assertEqual(self.hinweise("Spalte ohne Regel"), [])
+
+    def test_verschachtelungstiefe_kommt_aus_gever(self):
+        """In GEVER sitzt der Wert am Ordnungssystem. In E-Gov wird er an den obersten Positionen gesetzt
+        (die Blätter «Hierarchie» und «Standard» bleiben unverändert), alles darunter erbt."""
+        self.lauf(beispiel={"gever_hierarchie": {"MaxSubFileNestingLevelForFile": 5}})
+        for nummer in ("0", "4", "9"):
+            self.assertEqual(self.zeile(nummer)["MaxSubFileNestingLevelForFile"], 5, nummer)
+        for nummer in ("01", "011", "45", "451.0", "452"):
+            self.assertEqual(self.zeile(nummer)["MaxSubFileNestingLevelForFile"], "*", nummer)
+            self.assertEqual(self.wirksam(nummer, "MaxSubFileNestingLevelForFile"), 5, nummer)
+        # «92» gibt es nur in E-Gov: der bisher wirksame Wert (leer) wird fest gesetzt
+        self.assertIsNone(self.zeile("92")["MaxSubFileNestingLevelForFile"])
+        hinweis = self.hinweise("Einstellung aus GEVER ändert E-Gov")
+        self.assertEqual(len(hinweis), 1)
+        self.assertIn("--belassen MaxSubFileNestingLevelForFile", hinweis[0][4])
+        self.assertIn("«(leer)» → «5»", hinweis[0][4])
+        # zweiter Lauf auf dem Ergebnis ändert nichts mehr
+        zweiter = oa.Abgleich(oa.Export(self.gever_pfad), oa.Export(self.ergebnis["import"]))
+        self.assertEqual(zweiter.aenderungen, [])
+
+    @unittest.skipIf(openpyxl is None, "openpyxl nicht installiert")
+    def test_zahl_in_bisher_leerer_spalte_wird_als_zahl_geschrieben(self):
+        self.lauf(beispiel={"gever_hierarchie": {"MaxSubFileNestingLevelForFile": 5}})
+        blatt = openpyxl.load_workbook(self.ergebnis["import"])["Ordnungsposition"]
+        kopf = [str(z.value).split("\n")[-1].rsplit(".", 1)[-1] for z in blatt[1]]
+        zelle = blatt.cell(self.zeile("0")["_zeile"], kopf.index("MaxSubFileNestingLevelForFile") + 1)
+        self.assertEqual((zelle.value, zelle.data_type), (5, "n"))
+
+    def test_gueltigkeit_wird_uebernommen_aber_nie_verkuerzt(self):
+        spaeter, ende = dt.datetime(2025, 1, 1), dt.datetime(2026, 6, 30)
         gever = hilfe.beispiel_gever()
-        for zeile in gever:
-            if zeile["TransportID"] == "ActaNova-91-BAKOM":
-                zeile["DelimiterPrefixForFile"] = None      # GEVER: kein Trennzeichen, E-Gov: «-»
-        self.lauf(gever_zeilen=gever)
-        vergleich = dict((x["spalte"].eigenschaft, x) for x in self.abgleich.belassen_vergleich)
+        hilfe.aendere(gever, "ActaNova-91-BAKOM", ValidFrom=spaeter, ValidTo=ende)        # in E-Gov inaktiv
+        hilfe.aendere(gever, "ActaNova-451.0-BAKOM", ValidFrom=spaeter, ValidTo=ende)     # in E-Gov aktiv
+        egov = hilfe.beispiel_egov()
+        hilfe.aendere(egov, "CCCCCCCC-0000-0000-0000-000000000002", ValidFrom=dt.datetime(2023, 11, 19))   # 451.1
+        hilfe.aendere(egov, "451.2", ValidTo=dt.datetime(2025, 11, 3))
+        hilfe.aendere(egov, "011", ValidFrom=None)
+        self.lauf(gever, egov)
+        # inaktive Position: GEVER gilt, auch wenn die Gültigkeit dadurch kürzer wird
+        self.assertEqual(self.zeile("91")["ValidFrom"], spaeter)
+        self.assertEqual(self.zeile("91")["ValidTo"], ende)
+        # in E-Gov aktive Position: Einschränkung wird gemeldet, nicht geschrieben
+        self.assertEqual(self.zeile("451.0")["ValidFrom"], hilfe.DATUM)
+        self.assertIsNone(self.zeile("451.0")["ValidTo"])
+        self.assertEqual(self.abgleich.pos["451.0"].gesperrt, {"ValidFrom": oa.G_SCHUTZ, "ValidTo": oa.G_SCHUTZ})
+        schutz = self.hinweise("Schutzregel: Einschränkung nicht übernommen")
+        self.assertEqual(sorted((h[1], h[3]) for h in schutz), [("451.0", "Gültig bis"), ("451.0", "Gültig von")])
+        self.assertIn("Schutzregel: Einschränkung nicht übernommen", oa.PRUEF_ARTEN)
+        # früherer Beginn aus GEVER erweitert die Gültigkeit: wird auch an der aktiven Position übernommen
+        self.assertIs(self.zeile("451.1")["IsActive"], True)
+        self.assertEqual(self.zeile("451.1")["ValidFrom"], hilfe.DATUM)
+        # bisher leer, Position inaktiv: Datum aus GEVER
+        self.assertEqual(self.zeile("011")["ValidFrom"], hilfe.DATUM)
+        # leerer GEVER-Wert löscht nichts: das «Gültig bis» von E-Gov bleibt
+        self.assertEqual(self.zeile("451.2")["ValidTo"], dt.datetime(2025, 11, 3))
+
+    def test_verstecken_nie_an_aktiver_e_gov_position(self):
+        gever = hilfe.beispiel_gever()
+        hilfe.aendere(gever, "ActaNova-91-BAKOM", IsHidden=True)       # in E-Gov inaktiv
+        hilfe.aendere(gever, "ActaNova-451.0-BAKOM", IsHidden=True)    # von E-Gov geführt, dort aktiv
+        self.lauf(gever)
+        self.assertIs(self.zeile("91")["IsHidden"], True)
+        self.assertIs(self.zeile("451.0")["IsHidden"], False)
+        self.assertEqual([h[1] for h in self.hinweise("Schutzregel: Einschränkung nicht übernommen")], ["451.0"])
+
+    def test_neue_aktive_position_wird_nicht_versteckt(self):
+        """Eine neue Position, die E-Gov führt und die GEVER bei sich versteckt, wird in E-Gov sichtbar angelegt."""
+        gever = hilfe.beispiel_gever()
+        gever.append(hilfe.g("ActaNova-451.3-BAKOM", "ActaNova-451-BAKOM", "3", "Kurznummern", auswahl=False, trenner=".",
+                             Remark=hilfe.HINWEIS_EGOV, IsHidden=True))
+        self.lauf(gever)
+        neu = self.zeile("451.3")
+        self.assertIs(neu["IsActive"], True)
+        self.assertIs(neu["IsHidden"], False)
+        self.assertEqual([h[1] for h in self.hinweise("Schutzregel: Einschränkung nicht übernommen")], ["451.3"])
+
+    def test_vorlage_ohne_entsprechung_bleibt(self):
+        self.lauf(beispiel={"gever_standard": {"CopyRecipientsAttachmentTemplate": hilfe.VORLAGE}})
+        for zeile in self.aus.positionen:
+            self.assertEqual(zeile["CopyRecipientsAttachmentTemplate"], "*")
+        self.assertIsNone(self.wirksam("0", "CopyRecipientsAttachmentTemplate"))
+        gemeldet = [h for h in self.hinweise("Referenz nicht nachgewiesen") if "Kopieempfänger" in h[3]]
+        self.assertEqual(len(gemeldet), 1)
+        self.assertEqual(self.abgleich.pos["0"].gesperrt["CopyRecipientsAttachmentTemplate"], oa.G_VERWEIS)
+        # Gibt es die Vorlage in E-Gov doch, kann sie freigegeben werden
+        self.lauf(beispiel={"gever_standard": {"CopyRecipientsAttachmentTemplate": hilfe.VORLAGE}},
+                  erlaubte_referenzen=[hilfe.VORLAGE])
+        self.assertEqual(self.zeile("0")["CopyRecipientsAttachmentTemplate"], hilfe.VORLAGE)
+        self.assertEqual(self.wirksam("451.0", "CopyRecipientsAttachmentTemplate"), hilfe.VORLAGE)
+
+    def test_aktenzeichenbildung(self):
+        gever = hilfe.beispiel_gever()
+        hilfe.aendere(gever, "ActaNova-91-BAKOM", DelimiterPrefixForFile=None)      # GEVER leer, E-Gov «-»
+        hilfe.aendere(gever, "ActaNova-011-BAKOM", DelimiterPrefixForFile=".")      # GEVER anders als E-Gov
+        hilfe.aendere(gever, "11111111-2222-3333-4444-555555555555", DelimiterPrefixForFile=None)   # neue Position 452
+        self.lauf(gever)
+        # leerer GEVER-Wert löscht nichts; die Abweichung wird gemeldet
+        self.assertEqual(self.zeile("91")["DelimiterPrefixForFile"], "-")
+        vergleich = dict((x["spalte"].eigenschaft, x) for x in self.abgleich.vergleich)
         self.assertEqual(vergleich["DelimiterPrefixForFile"]["abweichend"], 1)
         self.assertEqual(vergleich["DelimiterPrefixForFile"]["beispiele"][("(leer)", "-")], ["91"])
+        self.assertEqual(dict(vergleich["DelimiterPrefixForFile"]["gruende"]), {oa.G_LEER: 1})
+        self.assertEqual(len(self.hinweise("Aktenzeichenbildung weicht ab")), 1)
+        # abweichender GEVER-Wert wird übernommen und ausdrücklich gemeldet
+        self.assertEqual(self.zeile("011")["DelimiterPrefixForFile"], ".")
+        aendert = self.hinweise("Aktenzeichenbildung ändert sich in E-Gov")
+        self.assertEqual(len(aendert), 1)
+        self.assertIn("«-» → «.»", aendert[0][4])
+        # neue Position: wie in GEVER leer – mit Hinweis, weil das Aktenzeichen anders gebildet würde
+        self.assertIsNone(self.zeile("452")["DelimiterPrefixForFile"])
+        neu = self.hinweise("Aktenzeichenbildung: neue Position mit abweichendem Wert")
+        self.assertEqual(len(neu), 1)
+        self.assertIn("452", neu[0][4])
         self.assertEqual(vergleich["ReferenceNumberCreationModeFile"]["abweichend"], 0)
-        self.assertNotIn("TransportID", vergleich)
-        self.assertNotIn("Name:de", vergleich)              # wird übernommen, gehört nicht in diesen Vergleich
-        self.assertIn("Aktenzeichenbildung weicht ab", [h[0] for h in self.abgleich.hinweise])
-        # die Importdatei selbst bleibt in dieser Spalte unverändert
-        self.assertEqual(self.zeile("91")["DelimiterPrefixForFile"], "-")
 
     def test_kein_hinweis_wenn_alles_gleich(self):
         self.lauf()
-        self.assertNotIn("Aktenzeichenbildung weicht ab", [h[0] for h in self.abgleich.hinweise])
+        arten = set(h[0] for h in self.abgleich.hinweise)
+        for art in ("Aktenzeichenbildung weicht ab", "Aktenzeichenbildung ändert sich in E-Gov",
+                    "Einstellung aus GEVER ändert E-Gov", "Schutzregel: Einschränkung nicht übernommen"):
+            self.assertNotIn(art, arten)
+
+    def test_technische_spalte_ausnehmen(self):
+        gever = hilfe.aendere(hilfe.beispiel_gever(), "ActaNova-91-BAKOM", ValidFrom=dt.datetime(2025, 1, 1),
+                              DelimiterPrefixForFile=".")
+        self.lauf(gever, belassen=["ValidFrom", "DelimiterPrefixForFile", "MaxSubFileNestingLevelForFile"],
+                  beispiel={"gever_hierarchie": {"MaxSubFileNestingLevelForFile": 5}})
+        a = self.abgleich
+        self.assertEqual(a.regel_fuer("ValidFrom"), oa.BELASSEN)
+        self.assertEqual(self.zeile("91")["ValidFrom"], hilfe.DATUM)
+        self.assertEqual(self.zeile("91")["DelimiterPrefixForFile"], "-")
+        self.assertEqual(self.zeile("0")["MaxSubFileNestingLevelForFile"], "*")
+        self.assertIsNone(self.wirksam("0", "MaxSubFileNestingLevelForFile"))
+        # die Abweichung bleibt sichtbar: Vergleich und Hinweis zur Aktenzeichenbildung
+        vergleich = dict((x["spalte"].eigenschaft, x) for x in a.vergleich)
+        self.assertEqual(dict(vergleich["ValidFrom"]["gruende"]), {oa.G_REGEL: 1})
+        self.assertEqual(len(self.hinweise("Aktenzeichenbildung weicht ab")), 1)
+
+    def test_vergleich_mit_gever_ist_vollstaendig_begruendet(self):
+        gever, egov = hilfe.beispiel_mit_gruppen()
+        self.lauf(gever, egov, gruppen=True)
+        vergleich = dict((x["spalte"].eigenschaft, x) for x in self.abgleich.vergleich)
+        for eig in ("TransportID", "TopLevelSubjectArea", "ParentSubjectArea", "IsActive", "CanBeSelected", "Remark"):
+            self.assertNotIn(eig, vergleich)       # Identität bzw. berechnete Spalten gehören nicht in den Vergleich
+        for eig in ("Name:de", "DefaultDeletionModeCH", "ValidFrom", "LeadingGroup", "ShortName"):
+            self.assertIn(eig, vergleich)
+        for eig, eintrag in vergleich.items():
+            self.assertEqual(eintrag["gleich"] + eintrag["abweichend"], len(self.abgleich.gever.positionen), eig)
+            self.assertNotIn("ungeklärt", eintrag["gruende"], eig)
+            self.assertEqual(sum(eintrag["gruende"].values()), eintrag["abweichend"], eig)
+        self.assertEqual(dict(vergleich["LeadingGroup"]["gruende"]),
+                         {oa.G_OHNE_GRUPPE: 1, oa.G_GRUPPE_INAKTIV: 1, oa.G_UNTERGRUPPE: 1, oa.G_LEER: 2})   # 9, 91: GEVER leer
+        # gleiche Bezeichnung, andere TransportID: gilt als übereinstimmend (45 und 452)
+        self.assertNotIn(("BAKOM-TP-SND", "BAKOM-TP-SND"), vergleich["LeadingGroup"]["paare"])
+
+    def test_spalte_ohne_regel_wird_gemeldet_und_bleibt(self):
+        neu = ("Ganz neue Einstellung", hilfe.SA + "BrandNewSetting")
+        hilfe.SPALTEN_GEVER.append(neu)
+        hilfe.SPALTEN_EGOV.append(neu)
+        try:
+            gever = hilfe.aendere(hilfe.beispiel_gever(), "ActaNova-91-BAKOM", BrandNewSetting="aus GEVER")
+            egov = hilfe.aendere(hilfe.beispiel_egov(), "91", BrandNewSetting="aus E-Gov")
+            self.lauf(gever, egov)
+        finally:
+            hilfe.SPALTEN_GEVER.remove(neu)
+            hilfe.SPALTEN_EGOV.remove(neu)
+        self.assertEqual(self.zeile("91")["BrandNewSetting"], "aus E-Gov")
+        self.assertEqual([h[3] for h in self.hinweise("Spalte ohne Regel")], ["Ganz neue Einstellung"])
 
 
 class TestDateien(Basis):
@@ -505,9 +695,10 @@ class TestDateien(Basis):
         self.assertEqual(len(zeilen_neu), len(zeilen_alt) + 1)
         # Bereichsangaben wurden auf die neue letzte Zeile erweitert
         letzte = len(zeilen_neu)
-        self.assertIn('<x:dimension ref="A1:T%d" />' % letzte, blatt_neu)
-        self.assertIn('<x:autoFilter ref="A1:T%d" />' % letzte, blatt_neu)
-        self.assertIn("'Ordnungsposition'!$A$1:$T$%d<" % letzte, mappe_neu)
+        spalte = oa.spalten_buchstabe(len(hilfe.SPALTEN_EGOV) - 1)
+        self.assertIn('<x:dimension ref="A1:%s%d" />' % (spalte, letzte), blatt_neu)
+        self.assertIn('<x:autoFilter ref="A1:%s%d" />' % (spalte, letzte), blatt_neu)
+        self.assertIn("'Ordnungsposition'!$A$1:$%s$%d<" % (spalte, letzte), mappe_neu)
         # Zeichenkettentabelle: bisherige Einträge unverändert, neue nur angehängt
         self.assertTrue(sst_neu.startswith(sst_alt[:sst_alt.index(">", sst_alt.index("<x:sst")) - 40][:50]))
         self.assertTrue(sst_neu.endswith("</x:sst>"))
@@ -538,7 +729,7 @@ class TestDateien(Basis):
         mappe = openpyxl.load_workbook(self.ergebnis["bericht"])
         self.assertEqual(mappe.sheetnames, ["Übersicht", "Entscheide", "Statusänderungen", "Positionen", "Änderungsmuster",
                                             "Zelländerungen", "Neue Positionen", "Nur in E-Gov", "Hinweise",
-                                            "Systemspezifisch", "Spaltenregeln"])
+                                            "Vergleich mit GEVER", "Spaltenregeln"])
         entscheide = mappe["Entscheide"]
         self.assertEqual([z.value for z in entscheide[1]][:3], ["Position", "Titel", "Konflikt"])
         self.assertEqual(sorted(entscheide.cell(nr, 1).value for nr in range(2, entscheide.max_row + 1)), ["012", "451.2", "92"])

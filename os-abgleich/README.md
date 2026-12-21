@@ -9,10 +9,13 @@ synchronisiert mit StrucTool) und der Fachapplikation **Acta Nova E-Gov**.
 
 Aus einem GEVER-Export und einem E-Gov-Export des Ordnungssystems erzeugt `os_abgleich.py`
 
-1. eine **Importdatei für E-Gov** – mit den TransportIDs von E-Gov, den Aktenführungs-Metadaten aus GEVER
-   (Archivwürdigkeit, Fristen, Datenschutz …) und **invertiertem aktenführendem System** (was GEVER an E-Gov
-   abgetreten hat, ist in E-Gov aktiv; alles andere inaktiv);
-2. einen **Prüfbericht** (Excel) mit jeder geplanten Änderung und einer Entscheidliste für Konfliktfälle.
+1. eine **Importdatei für E-Gov** – mit den TransportIDs von E-Gov, **invertiertem aktenführendem System** (was GEVER
+   an E-Gov abgetreten hat, ist in E-Gov aktiv; alles andere inaktiv) und allem Übrigen aus GEVER, soweit E-Gov den
+   Wert aufnehmen kann: Aktenführungs-Metadaten (Archivwürdigkeit, Fristen, Datenschutz …), technische Einstellungen
+   (Aktenzeichenbildung, Verschachtelungstiefe, Gültigkeit …) und – mit den Gruppen-Exporten – die federführende
+   Organisationseinheit;
+2. einen **Prüfbericht** (Excel) mit jeder geplanten Änderung, einer Entscheidliste für Konfliktfälle und den
+   Punkten, die ein Mensch ausdrücklich prüfen soll («Bitte prüfen»).
 
 Das Werkzeug ändert nichts in Acta Nova. Importiert wird von Hand, nach Kontrolle des Prüfberichts.
 
@@ -23,14 +26,14 @@ Das Werkzeug ändert nichts in Acta Nova. Importiert wird von Hand, nach Kontrol
 | [docs/01_Analyse.md](docs/01_Analyse.md) | Was in den Exporten steckt: Aufbau, TransportIDs, Metadaten, Unstimmigkeiten |
 | [docs/02_Loesungsvorschlag.md](docs/02_Loesungsvorschlag.md) | Vorgeschlagene Regeln, Ergebnis, offene Entscheide, Annahmen, Betriebsvarianten |
 | [docs/03_Anleitung_Schritt_fuer_Schritt.md](docs/03_Anleitung_Schritt_fuer_Schritt.md) | Anleitung für Anwenderinnen und Anwender (Entwurf) |
-| [docs/04_Systemspezifische_Technik.md](docs/04_Systemspezifische_Technik.md) | Welche Spalten in E-Gov bleiben und warum; Übersetzung der Gruppen für die federführende Organisationseinheit |
+| [docs/04_Systemspezifische_Technik.md](docs/04_Systemspezifische_Technik.md) | Was aus GEVER kommt und was in E-Gov bleiben muss (Spalte für Spalte); Schutzregel; Übersetzung der Gruppen für die federführende Organisationseinheit |
 
 ## Schnellstart
 
 Voraussetzung: Python 3.8 oder neuer. Es werden keine Zusatzpakete benötigt.
 
-1. Die beiden Exporte des Ordnungssystems **unverändert** in den Ordner `eingang` legen (freiwillig zusätzlich die
-   Gruppen-Exporte beider Systeme, dann wird auch die federführende Organisationseinheit übernommen).
+1. Die beiden Exporte des Ordnungssystems **unverändert** in den Ordner `eingang` legen – am besten zusammen mit
+   den Gruppen-Exporten beider Systeme, dann wird auch die federführende Organisationseinheit übernommen.
 2. Unter Windows `OS-Abgleich starten.cmd` doppelklicken – oder:
 
 ```bash
@@ -51,7 +54,7 @@ python os_abgleich.py --gever GEVER.xlsx --egov EGOV.xlsx --gruppen-gever GRUPPE
 | `--gruppen-gever`, `--gruppen-egov` | Exporte der Gruppen beider Systeme (freiwillig, nur gemeinsam): die federführende Organisationseinheit wird aus GEVER übernommen |
 | `--entscheide` | Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide» (und von Hand zugeordneten Gruppen im Blatt «Gruppen») |
 | `--ausgabe` | Zielordner (Standard: `ausgabe`) |
-| `--belassen EIGENSCHAFT` | eine Eigenschaft ausnahmsweise nicht übernehmen, z. B. `PublicDisclosureIntention` oder `LeadingGroup` |
+| `--belassen EIGENSCHAFT` | eine Eigenschaft ausnahmsweise nicht aus GEVER übernehmen, z. B. `PublicDisclosureIntention`, `MaxSubFileNestingLevelForFile`, `ValidFrom` oder `LeadingGroup` (mehrfach möglich) |
 | `--referenz-erlauben WERT` | technischen GEVER-Wert freigeben, der im E-Gov-Export nicht vorkommt |
 
 ## Aufbau

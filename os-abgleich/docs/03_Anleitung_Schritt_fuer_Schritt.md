@@ -11,6 +11,7 @@ ergänzt werden.
 
 Das Ordnungssystem (OS) wird in **Acta Nova GEVER** gepflegt. **Acta Nova E-Gov** muss dasselbe OS haben – aber
 «umgekehrt»: Was GEVER an E-Gov abgetreten hat, ist in E-Gov aktiv; alles andere ist in E-Gov ausgeschaltet.
+Alle übrigen Angaben zu den Positionen kommen aus GEVER, soweit E-Gov sie aufnehmen kann.
 
 Das Werkzeug rechnet das aus. **Es ändert selbst nichts in Acta Nova.** Es erzeugt nur zwei Excel-Dateien:
 
@@ -23,7 +24,7 @@ Das Werkzeug rechnet das aus. **Es ändert selbst nichts in Acta Nova.** Es erze
 |---|---|---|
 | 1 | OS aus GEVER exportieren | ISCeco / BAKOM |
 | 2 | OS aus E-Gov exportieren | BIT / BAKOM |
-| 2a | freiwillig: Gruppen aus GEVER und E-Gov exportieren (für die federführende Organisationseinheit) | ISCeco / BIT / BAKOM |
+| 2a | empfohlen: Gruppen aus GEVER und E-Gov exportieren (für die federführende Organisationseinheit) | ISCeco / BIT / BAKOM |
 | 3 | Die Dateien in den Ordner `eingang` legen | BAKOM |
 | 4 | Werkzeug starten | BAKOM |
 | 5 | Prüfbericht kontrollieren | BAKOM (Records Management) |
@@ -74,10 +75,11 @@ Stunden, später – wenn nur wenige Positionen geändert wurden – einige Minu
 
 Beide Exporte sollten vom **selben Tag** stammen.
 
-## Schritt 2a – Gruppen exportieren (freiwillig)
+## Schritt 2a – Gruppen exportieren (empfohlen)
 
-Dieser Schritt ist nur nötig, wenn auch die **federführende Organisationseinheit** der Positionen aus GEVER nach E-Gov
-übernommen werden soll. Ohne diesen Schritt bleibt sie in E-Gov, wie sie ist.
+Mit diesem Schritt wird auch die **federführende Organisationseinheit** der Positionen aus GEVER nach E-Gov
+übernommen. Ohne ihn kann das Werkzeug nicht prüfen, ob es eine Gruppe in E-Gov gibt; dann bleibt die federführende
+Organisationseinheit in E-Gov, wie sie ist.
 
 1. In Acta Nova **GEVER** die Gruppen des BAKOM über den Transportkanal «Gruppen» exportieren. **[noch zu ergänzen]**
 2. Dasselbe in Acta Nova **E-Gov**.
@@ -113,20 +115,20 @@ Sie müssen nicht angeben, welche Datei welche ist. Das Werkzeug erkennt es selb
    ```
    Positionen GEVER / E-Gov:        1345 / 1333
    Neue Positionen für E-Gov:       27
-   Geänderte Zellen:                971
+   Geänderte Zellen:                1050
    Offene Entscheide (Konflikte):   16
    Federführende OE:                aus GEVER; 106 von 117 GEVER-Gruppen in E-Gov zugeordnet
-   Hinweise:                        23
+   Hinweise:                        27 (davon «Bitte prüfen»: 20)
 
      [OK] Importdatei lässt sich wieder einlesen
      [OK] ...
-   Prüfbericht: ...\ausgabe\Pruefbericht_20261221_143332.xlsx
-   Importdatei: ...\ausgabe\AN_EGOV_IMPORT_20261221_143332.xlsx
+   Prüfbericht: ...\ausgabe\Pruefbericht_20261221_151816.xlsx
+   Importdatei: ...\ausgabe\AN_EGOV_IMPORT_20261221_151816.xlsx
    ```
 
    Die Zahlen hängen von Ihren Exporten ab. Ohne die beiden Gruppen-Exporte (Schritt 2a) steht in der Zeile
    «Federführende OE» stattdessen `bleibt wie in E-Gov (keine Gruppen-Exporte angegeben)`, und es sind weniger
-   geänderte Zellen (mit den Exporten vom 30.11.2026: 729 statt 971).
+   geänderte Zellen (mit den Exporten vom 30.11.2026: 808 statt 1050).
 
 3. Kontrollieren: Steht vor **jeder** Zeile `[OK]`? Dann Enter drücken; das Fenster schliesst sich.
 
@@ -154,16 +156,26 @@ Reihenfolge durch:
 3. **Änderungsmuster** – zeigt verdichtet, welche Werte sich wie oft ändern (z. B. «Aufbewahrungsfrist 10 → 5:
    17 Zellen, davon 16 an aktiven Positionen»). Achten Sie besonders auf die Spalte «davon an in E-Gov aktiven
    Positionen»: Diese Änderungen wirken sich auf neu eröffnete Dossiers in E-Gov aus.
-4. **Hinweise** – jede Zeile lesen. Typische Hinweise:
+4. **Hinweise** – zuoberst stehen die Zeilen mit **«Bitte prüfen»** (Spalte «Prüfung»). Jede davon lesen und
+   beurteilen; die Zeilen «zur Kenntnis» darunter genügt es zu überfliegen. Typische Hinweise:
+   - «Prüfvermerk: E-Gov-eigene Untergruppe bleibt»: E-Gov verwendet eine feinere Organisationseinheit, als GEVER
+     nennt. Sie bleibt stehen. Ist sie richtig? Wenn nicht: die federführende Organisationseinheit dieser Position in
+     E-Gov von Hand umstellen.
+   - «Federführung ändert an aktiver E-Gov-Position»: Ist die neue Organisationseinheit richtig?
    - «Titeländerung an aktiver E-Gov-Position»: Ist der neue Titel richtig?
+   - «Einstellung aus GEVER ändert E-Gov»: Eine technische Einstellung (z. B. Verschachtelungstiefe, Gültig von)
+     kommt neu aus GEVER. Ist das gewollt?
+   - «Aktenzeichenbildung …»: Aktenzeichen würden anders gebildet als bisher bzw. als in GEVER – melden.
+   - «Schutzregel: Einschränkung nicht übernommen»: GEVER würde eine in E-Gov aktive Position verstecken oder ihre
+     Gültigkeit verkürzen. Das Werkzeug hat das **nicht** übernommen. Ist die Einschränkung gewollt, in E-Gov von
+     Hand setzen.
    - «Referenz nicht nachgewiesen»: Ein GEVER-Wert wurde vorsichtshalber nicht übernommen.
    - «GEVER-Stammdaten prüfen»: Die Angaben in GEVER sind widersprüchlich.
-   - «Federführung ändert an aktiver E-Gov-Position»: Ist die neue Organisationseinheit richtig?
-   - «Aktenzeichenbildung weicht ab»: GEVER und E-Gov würden Aktenzeichen unterschiedlich bilden – melden.
 5. **Entscheide** und – falls vorhanden – **Gruppen**: siehe Schritt 6.
 
 Die Blätter «Positionen» und «Zelländerungen» enthalten alle Einzelheiten zum Nachschlagen (mit Filter in der
-Kopfzeile). Das Blatt «Systemspezifisch» zeigt, wo GEVER bei den Spalten abweicht, die in E-Gov unverändert bleiben.
+Kopfzeile). Das Blatt «Vergleich mit GEVER» zeigt für jede Spalte, an wie vielen Positionen E-Gov nach dem Abgleich
+mit GEVER übereinstimmt – und weshalb an den übrigen nicht.
 
 ## Schritt 6 – Entscheide eintragen (nur wenn das Blatt «Entscheide» Zeilen enthält)
 
@@ -202,6 +214,10 @@ verwendet werden, in E-Gov aber fehlen.
 3. Speichern, den Prüfbericht in `eingang` legen und das Werkzeug nochmals starten – wie bei den Entscheiden.
 
 Bleibt die Spalte leer, behält die betroffene Position in E-Gov ihre bisherige federführende Organisationseinheit.
+
+Weiter unten im Blatt, bei den Gruppen, die es nur in E-Gov gibt, kann **«nur in E-Gov – Prüfvermerk»** stehen. Das
+heisst: Diese Untergruppe bleibt an den genannten Positionen federführend, obwohl GEVER die übergeordnete Gruppe
+nennt. Hier ist nichts einzutragen – nur zu bestätigen, dass das stimmt (siehe Schritt 5, Hinweise).
 
 ## Schritt 7 – Freigabe und Ablage
 
@@ -257,6 +273,8 @@ welche Zellen noch abweichen – und die importierende Stelle informieren.
 | `[FEHLER]` bei einem Selbsttest, keine Importdatei im Ordner `ausgabe` | Das Werkzeug hat einen Widerspruch in seinem eigenen Ergebnis entdeckt. | **Nichts importieren.** Prüfbericht und beide Exporte an die für das Werkzeug zuständige Person geben. |
 | `Python wurde auf diesem Computer nicht gefunden` | Python ist nicht installiert. | Siehe «Einmalige Einrichtung». |
 | Viel mehr Änderungen als erwartet | Falscher oder alter Export; oder im OS wurde viel umgestellt. | Exportdatum prüfen (Blatt «Übersicht»). Im Zweifel nicht importieren. |
+| Hinweis `Spalte ohne Regel` | Der E-Gov-Export enthält eine Spalte, die das Werkzeug noch nicht kennt (z. B. nach einem Update von Acta Nova). | Die Spalte bleibt unverändert. Der für das Werkzeug zuständigen Person melden, damit die Regel ergänzt wird. |
+| Eine technische Einstellung soll in E-Gov bleiben, wie sie ist | Das Werkzeug übernimmt sie sonst aus GEVER. | Über die Kommandozeile mit `--belassen EIGENSCHAFT` starten (Namen: Blatt «Spaltenregeln», letzter Teil des technischen Namens). |
 | Nach dem Import stimmt etwas nicht | – | Den aufbewahrten ursprünglichen E-Gov-Export (Schritt 2) zurück importieren lassen. Er sollte die alten Werte wiederherstellen (wird beim Testimport bestätigt, Annahme A6 im Lösungsvorschlag). Neu angelegte Positionen bleiben bestehen, sind aber inaktiv. |
 
 ---
