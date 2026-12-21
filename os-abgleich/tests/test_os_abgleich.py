@@ -33,9 +33,12 @@ class Basis(unittest.TestCase):
         self.ordner = Path(self._tmp.name)
         self.addCleanup(self._tmp.cleanup)
 
-    def lauf(self, gever_zeilen=None, egov_zeilen=None, entscheide=None, **optionen):
+    def lauf(self, gever_zeilen=None, egov_zeilen=None, entscheide=None, gruppen=False, **optionen):
         gever, egov = hilfe.schreibe_beispiel(self.ordner, gever_zeilen, egov_zeilen)
         self.gever_pfad, self.egov_pfad = gever, egov
+        if gruppen:
+            paar = gruppen if isinstance(gruppen, tuple) else (None, None)
+            optionen["gruppen_gever_pfad"], optionen["gruppen_egov_pfad"] = hilfe.schreibe_gruppen(self.ordner, *paar)
         ergebnis = oa.lauf(gever, egov, self.ordner / "aus", entscheide_pfad=entscheide, melde=STILL,
                            zeitpunkt=dt.datetime(2026, 12, 2, 8, 0, len(list((self.ordner).glob("aus/*"))) % 60),
                            **optionen)
@@ -286,6 +289,200 @@ class TestEntscheide(Basis):
         self.assertEqual(oa.lese_entscheide(self.ergebnis["bericht"]), {})
 
 
+class TestGruppen(Basis):
+    """Federführende Organisationseinheit über die Gruppen-Übersetzung GEVER -> E-Gov."""
+
+    def gruppe(self, nummer):
+        wert = self.wirksam(nummer, "LeadingGroup")
+        return None if wert is None else wert.rpartition(":")[0]
+
+    def test_gruppenexport_wird_gelesen(self):
+        gever_pfad, egov_pfad = hilfe.schreibe_gruppen(self.ordner)
+        gever, egov = oa.Gruppenexport(gever_pfad), oa.Gruppenexport(egov_pfad)
+        self.assertFalse(gever.ist_egov)
+        self.assertTrue(egov.ist_egov)
+        self.assertEqual(len(gever.gruppen), 6)
+        self.assertEqual(len(egov.gruppen), 7)
+        self.assertEqual(egov.kurz(hilfe.E_NUM), "TP-NA-Numbering")
+        self.assertEqual(egov.vorfahren(hilfe.E_NUM), ["BAKOM-TP-NA", "BAKOM-TP", "BAKOM-DIR"])
+        self.assertTrue(gever.aktiv("BAKOM-ALT"))
+        self.assertFalse(egov.aktiv("BAKOM-ALT"))
+        # es werden nur Kennung, Bezeichnungen, übergeordnete Gruppe und Aktiv-Zustand behalten
+        self.assertEqual(sorted(gever.gruppen["BAKOM-DIR"]), sorted(oa.Gruppenexport.PFLICHT))
+        # ein OS-Export ist kein Gruppen-Export und umgekehrt
+        os_gever, _os_egov = hilfe.schreibe_beispiel(self.ordner)
+        with self.assertRaises(oa.Abbruch):
+            oa.Gruppenexport(os_gever)
+        with self.assertRaises(oa.Abbruch):
+            oa.Export(gever_pfad)
+
+    def test_uebersetzung_automatisch(self):
+        gever_pfad, egov_pfad = hilfe.schreibe_gruppen(self.ordner)
+        u = oa.Gruppenuebersetzung(oa.Gruppenexport(gever_pfad), oa.Gruppenexport(egov_pfad))
+        self.assertEqual(u.ziel("BAKOM-TP"), "BAKOM-TP")
+        self.assertEqual(u.eintraege["BAKOM-TP"]["art"], u.GLEICHE_ID)
+        # andere TransportID, aber gleiche Kurzbezeichnung und Bezeichnung
+        self.assertEqual(u.ziel(hilfe.G_SND), hilfe.E_SND)
+        self.assertEqual(u.eintraege[hilfe.G_SND]["art"], u.GLEICHER_NAME)
+        # keine Entsprechung: bleibt offen, Vorschlag ist die übergeordnete Gruppe
+        self.assertIsNone(u.ziel(hilfe.G_DO))
+        self.assertEqual(u.eintraege[hilfe.G_DO]["vorschlag"], "BAKOM-DIR")
+        self.assertIsNone(u.ziel("gibt-es-nicht"))
+        # E-Gov-eigene Untergruppe
+        self.assertTrue(u.nur_in_egov(hilfe.E_NUM))
+        self.assertFalse(u.nur_in_egov(hilfe.E_SND))      # ist Ziel einer GEVER-Gruppe
+        self.assertTrue(u.ist_egov_verfeinerung(hilfe.E_NUM, "BAKOM-TP"))
+        self.assertFalse(u.ist_egov_verfeinerung(hilfe.E_NUM, "BAKOM-DIR-XY"))
+        self.assertFalse(u.ist_egov_verfeinerung("BAKOM-TP-NA", "BAKOM-TP"))   # gibt es auch in GEVER
+
+    def test_gleiche_kurzbezeichnung_allein_genuegt_nicht(self):
+        egov = hilfe.beispiel_gruppen_egov()
+        for eintrag in egov:
+            if eintrag["TransportID"] == hilfe.E_SND:
+                eintrag["MultilingualName:de"] = "Ganz andere Einheit"
+        gever_pfad, egov_pfad = hilfe.schreibe_gruppen(self.ordner, None, egov)
+        u = oa.Gruppenuebersetzung(oa.Gruppenexport(gever_pfad), oa.Gruppenexport(egov_pfad))
+        self.assertIsNone(u.ziel(hilfe.G_SND))
+
+    def test_federfuehrung_wird_uebersetzt_uebernommen(self):
+        gever, egov = hilfe.beispiel_mit_gruppen()
+        self.lauf(gever, egov, gruppen=True)
+        a = self.abgleich
+        self.assertEqual(a.regel_fuer("LeadingGroup"), oa.FEDERFUEHRUNG)
+        self.assertEqual(self.gruppe("0"), "BAKOM-DIR")
+        self.assertEqual(self.gruppe("02"), "BAKOM-DIR")                 # war in E-Gov leer
+        self.assertEqual(self.gruppe("4"), "BAKOM-TP")                   # war DIR
+        self.assertEqual(self.gruppe("45"), hilfe.E_SND)                 # GEVER-GUID -> E-Gov-GUID
+        self.assertEqual(self.gruppe("452"), hilfe.E_SND)                # neue Position
+        self.assertEqual(self.gruppe("451.1"), "BAKOM-TP")
+        self.assertEqual(self.gruppe("451.0"), hilfe.E_NUM)              # E-Gov-eigene Untergruppe bleibt
+        self.assertEqual(self.gruppe("011"), "BAKOM-DIR")                # Digital Office gibt es in E-Gov nicht
+        self.assertEqual(self.gruppe("012"), "BAKOM-DIR")                # BAKOM-ALT ist in E-Gov inaktiv
+        self.assertEqual(self.gruppe("91"), "BAKOM-DIR")                 # GEVER leer: nichts löschen
+        self.assertEqual(self.gruppe("92"), "BAKOM-DIR")                 # nur in E-Gov: unverändert
+        # der geschriebene Verweis trägt den Alias, den E-Gov verwendet
+        self.assertEqual(self.zeile("4")["LeadingGroup"], "BAKOM-TP:TenantGroup")
+        arten = [h[0] for h in a.hinweise]
+        self.assertIn("Federführung: Gruppe ohne Entsprechung", arten)
+        self.assertIn("Federführung: Gruppe in E-Gov inaktiv", arten)
+        self.assertIn("Federführung: E-Gov-eigene Untergruppe bleibt", arten)
+        self.assertIn("Federführung ändert an aktiver E-Gov-Position", arten)   # 451.1 wird aktiv und wechselt DIR -> TP
+        self.assertNotIn("Federführung nicht übernommen", arten)
+        self.assertEqual(a.ffoe["nicht übernommen: Gruppe ohne Entsprechung in E-Gov"], 1)
+        self.assertEqual(a.ffoe["nicht übernommen: Gruppe in E-Gov inaktiv"], 1)
+        self.assertEqual(a.ffoe["nicht übernommen: E-Gov-eigene Untergruppe bleibt"], 1)
+        self.assertEqual(a.ffoe["übernommen: neue Position"], 1)
+        self.assertEqual(a.ffoe["übernommen: in E-Gov bisher leer"], 1)
+        # zweiter Lauf auf dem Ergebnis ändert nichts mehr
+        gruppen_gever, gruppen_egov = hilfe.schreibe_gruppen(self.ordner)
+        zweiter = oa.Abgleich(oa.Export(self.gever_pfad), oa.Export(self.ergebnis["import"]),
+                              gruppen_gever=oa.Gruppenexport(gruppen_gever), gruppen_egov=oa.Gruppenexport(gruppen_egov))
+        self.assertEqual(zweiter.aenderungen, [])
+        self.assertEqual(zweiter.neue, [])
+
+    def test_ohne_gruppen_exporte_bleibt_die_federfuehrung(self):
+        gever, egov = hilfe.beispiel_mit_gruppen()
+        self.lauf(gever, egov)
+        self.assertEqual(self.abgleich.regel_fuer("LeadingGroup"), oa.BELASSEN)
+        self.assertEqual(self.gruppe("4"), "BAKOM-DIR")
+        self.assertIsNone(self.gruppe("02"))
+        self.assertIn("Federführung nicht übernommen", [h[0] for h in self.abgleich.hinweise])
+
+    def test_federfuehrung_ausnehmen(self):
+        gever, egov = hilfe.beispiel_mit_gruppen()
+        self.lauf(gever, egov, gruppen=True, belassen=["LeadingGroup"])
+        self.assertEqual(self.gruppe("4"), "BAKOM-DIR")
+        self.assertIsNone(self.gruppe("02"))
+
+    def test_zuordnung_von_hand(self):
+        gever, egov = hilfe.beispiel_mit_gruppen()
+        self.lauf(gever, egov, gruppen=True)
+        if openpyxl is None:
+            self.skipTest("openpyxl nicht installiert (wird nur für diesen Test benötigt)")
+        mappe = openpyxl.load_workbook(self.ergebnis["bericht"])
+        blatt = mappe["Gruppen"]
+        kopf = [zelle.value for zelle in blatt[1]]
+        sp_tid, sp_hand = kopf.index("TransportID GEVER") + 1, kopf.index("E-Gov-Gruppe von Hand") + 1
+        # unzugeordnete, im OS verwendete Gruppen stehen zuoberst
+        self.assertEqual(blatt.cell(2, 1).value, "BAKOM-DIR-DO")
+        for nr in range(2, blatt.max_row + 1):
+            if blatt.cell(nr, sp_tid).value == hilfe.G_DO:
+                blatt.cell(nr, sp_hand).value = "bakom-gds"       # Kurzbezeichnung, Gross-/Kleinschreibung egal
+        pfad = self.ordner / "Pruefbericht_mit_Gruppen.xlsx"
+        mappe.save(pfad)
+        self.assertEqual(oa.lese_gruppenzuordnung(pfad), {hilfe.G_DO: "bakom-gds"})
+        self.lauf(gever, egov, entscheide=pfad, gruppen=True)
+        self.assertEqual(self.gruppe("011"), "BAKOM-GDS")
+        u = self.abgleich.uebersetzung
+        self.assertEqual(u.eintraege[hilfe.G_DO]["art"], u.VON_HAND)
+        self.assertNotIn("Federführung: Gruppe ohne Entsprechung", [h[0] for h in self.abgleich.hinweise])
+        # die Eingabe steht im neuen Prüfbericht wieder (Gedächtnis über mehrere Läufe)
+        self.assertEqual(oa.lese_gruppenzuordnung(self.ergebnis["bericht"]), {hilfe.G_DO: "bakom-gds"})
+
+    def test_fehlerhafte_zuordnung_von_hand(self):
+        gever_pfad, egov_pfad = hilfe.schreibe_gruppen(self.ordner)
+        with self.assertRaises(oa.Abbruch) as fehler:
+            oa.Gruppenuebersetzung(oa.Gruppenexport(gever_pfad), oa.Gruppenexport(egov_pfad), {hilfe.G_DO: "Tippfehler"})
+        self.assertIn("Tippfehler", str(fehler.exception))
+
+    def test_unvollstaendige_oder_vertauschte_gruppen_exporte(self):
+        gever, egov = hilfe.schreibe_beispiel(self.ordner)
+        gruppen_gever, gruppen_egov = hilfe.schreibe_gruppen(self.ordner)
+        with self.assertRaises(oa.Abbruch):
+            oa.lauf(gever, egov, self.ordner / "aus", melde=STILL, gruppen_gever_pfad=gruppen_gever)
+        with self.assertRaises(oa.Abbruch) as fehler:
+            oa.lauf(gever, egov, self.ordner / "aus", melde=STILL, gruppen_gever_pfad=gruppen_egov,
+                    gruppen_egov_pfad=gruppen_gever)
+        self.assertIn("vertauscht", str(fehler.exception))
+
+    def test_keine_benutzerkennungen_in_den_ausgaben(self):
+        gever, egov = hilfe.beispiel_mit_gruppen()
+        self.lauf(gever, egov, gruppen=True)
+        for pfad in (self.ergebnis["bericht"], self.ergebnis["import"]):
+            with zipfile.ZipFile(pfad) as paket:
+                for name in paket.namelist():
+                    self.assertNotIn(hilfe.TESTBENUTZER.encode("utf-8"), paket.read(name), "%s in %s" % (name, pfad.name))
+
+    @unittest.skipIf(openpyxl is None, "openpyxl nicht installiert")
+    def test_blatt_gruppen_im_pruefbericht(self):
+        gever, egov = hilfe.beispiel_mit_gruppen()
+        self.lauf(gever, egov, gruppen=True)
+        mappe = openpyxl.load_workbook(self.ergebnis["bericht"])
+        self.assertEqual(mappe.sheetnames[:3], ["Übersicht", "Entscheide", "Gruppen"])
+        blatt = mappe["Gruppen"]
+        zeilen = [[zelle.value for zelle in zeile] for zeile in blatt.iter_rows(min_row=2)]
+        zuordnung = dict((z[2], z[5]) for z in zeilen if z[2])
+        self.assertEqual(zuordnung[hilfe.G_SND], "gleiche Kurzbezeichnung und Bezeichnung")
+        self.assertEqual(zuordnung[hilfe.G_DO], "keine Entsprechung")
+        self.assertEqual(zuordnung["BAKOM-TP"], "gleiche TransportID")
+        # nur in E-Gov vorhandene Gruppen sind als Auswahlhilfe aufgeführt
+        self.assertIn("TP-NA-Numbering", [z[6] for z in zeilen if z[5] == "nur in E-Gov"])
+
+
+class TestSystemspezifisch(Basis):
+    """Spalten, die in E-Gov unverändert bleiben, werden mit GEVER verglichen (nur Information)."""
+
+    def test_vergleich_und_hinweis_zur_aktenzeichenbildung(self):
+        gever = hilfe.beispiel_gever()
+        for zeile in gever:
+            if zeile["TransportID"] == "ActaNova-91-BAKOM":
+                zeile["DelimiterPrefixForFile"] = None      # GEVER: kein Trennzeichen, E-Gov: «-»
+        self.lauf(gever_zeilen=gever)
+        vergleich = dict((x["spalte"].eigenschaft, x) for x in self.abgleich.belassen_vergleich)
+        self.assertEqual(vergleich["DelimiterPrefixForFile"]["abweichend"], 1)
+        self.assertEqual(vergleich["DelimiterPrefixForFile"]["beispiele"][("(leer)", "-")], ["91"])
+        self.assertEqual(vergleich["ReferenceNumberCreationModeFile"]["abweichend"], 0)
+        self.assertNotIn("TransportID", vergleich)
+        self.assertNotIn("Name:de", vergleich)              # wird übernommen, gehört nicht in diesen Vergleich
+        self.assertIn("Aktenzeichenbildung weicht ab", [h[0] for h in self.abgleich.hinweise])
+        # die Importdatei selbst bleibt in dieser Spalte unverändert
+        self.assertEqual(self.zeile("91")["DelimiterPrefixForFile"], "-")
+
+    def test_kein_hinweis_wenn_alles_gleich(self):
+        self.lauf()
+        self.assertNotIn("Aktenzeichenbildung weicht ab", [h[0] for h in self.abgleich.hinweise])
+
+
 class TestDateien(Basis):
     def test_unveraendertes_bleibt_bytegenau(self):
         self.lauf()
@@ -340,7 +537,8 @@ class TestDateien(Basis):
         self.lauf()
         mappe = openpyxl.load_workbook(self.ergebnis["bericht"])
         self.assertEqual(mappe.sheetnames, ["Übersicht", "Entscheide", "Statusänderungen", "Positionen", "Änderungsmuster",
-                                            "Zelländerungen", "Neue Positionen", "Nur in E-Gov", "Hinweise", "Spaltenregeln"])
+                                            "Zelländerungen", "Neue Positionen", "Nur in E-Gov", "Hinweise",
+                                            "Systemspezifisch", "Spaltenregeln"])
         entscheide = mappe["Entscheide"]
         self.assertEqual([z.value for z in entscheide[1]][:3], ["Position", "Titel", "Konflikt"])
         self.assertEqual(sorted(entscheide.cell(nr, 1).value for nr in range(2, entscheide.max_row + 1)), ["012", "451.2", "92"])
@@ -365,7 +563,20 @@ class TestDateien(Basis):
 
     def test_eingangsordner_wird_erkannt(self):
         gever, egov = hilfe.schreibe_beispiel(self.ordner)
-        self.assertEqual(oa.finde_eingaben(self.ordner), (gever, egov, None))
+        self.assertEqual(oa.finde_eingaben(self.ordner),
+                         {"gever": gever, "egov": egov, "bericht": None, "gruppen_gever": None, "gruppen_egov": None})
+        # Gruppen-Exporte werden erkannt und dem richtigen System zugeordnet
+        gruppen_gever, gruppen_egov = hilfe.schreibe_gruppen(self.ordner)
+        gefunden = oa.finde_eingaben(self.ordner)
+        self.assertEqual((gefunden["gever"], gefunden["egov"]), (gever, egov))
+        self.assertEqual((gefunden["gruppen_gever"], gefunden["gruppen_egov"]), (gruppen_gever, gruppen_egov))
+        # nur ein Gruppen-Export: unvollständig
+        gruppen_egov.unlink()
+        with self.assertRaises(oa.Abbruch) as fehler:
+            oa.finde_eingaben(self.ordner)
+        self.assertIn("nur ein Gruppen-Export", str(fehler.exception))
+        gruppen_gever.unlink()
+        # zwei E-Gov-Exporte: mehrdeutig
         (self.ordner / "kopie.xlsx").write_bytes(egov.read_bytes())
         with self.assertRaises(oa.Abbruch):
             oa.finde_eingaben(self.ordner)

@@ -23,10 +23,11 @@ Das Werkzeug rechnet das aus. **Es ändert selbst nichts in Acta Nova.** Es erze
 |---|---|---|
 | 1 | OS aus GEVER exportieren | ISCeco / BAKOM |
 | 2 | OS aus E-Gov exportieren | BIT / BAKOM |
-| 3 | Beide Dateien in den Ordner `eingang` legen | BAKOM |
+| 2a | freiwillig: Gruppen aus GEVER und E-Gov exportieren (für die federführende Organisationseinheit) | ISCeco / BIT / BAKOM |
+| 3 | Die Dateien in den Ordner `eingang` legen | BAKOM |
 | 4 | Werkzeug starten | BAKOM |
 | 5 | Prüfbericht kontrollieren | BAKOM (Records Management) |
-| 6 | Entscheide eintragen, Werkzeug nochmals starten | BAKOM |
+| 6 | Entscheide und Gruppen-Zuordnungen eintragen, Werkzeug nochmals starten | BAKOM |
 | 7 | Freigabe (Vier-Augen-Prinzip) und Ablage | BAKOM |
 | 8 | Importdatei in E-Gov importieren (zuerst Testumgebung) | BIT |
 | 9 | Kontrolllauf: Hat der Import gestimmt? | BAKOM |
@@ -73,18 +74,32 @@ Stunden, später – wenn nur wenige Positionen geändert wurden – einige Minu
 
 Beide Exporte sollten vom **selben Tag** stammen.
 
+## Schritt 2a – Gruppen exportieren (freiwillig)
+
+Dieser Schritt ist nur nötig, wenn auch die **federführende Organisationseinheit** der Positionen aus GEVER nach E-Gov
+übernommen werden soll. Ohne diesen Schritt bleibt sie in E-Gov, wie sie ist.
+
+1. In Acta Nova **GEVER** die Gruppen des BAKOM über den Transportkanal «Gruppen» exportieren. **[noch zu ergänzen]**
+2. Dasselbe in Acta Nova **E-Gov**.
+3. Wenn möglich **ohne Rollen** exportieren: Die Zuordnung von Personen zu Gruppen braucht es für den Abgleich nicht.
+
+Es braucht immer **beide** Gruppen-Exporte. Die Dateien heissen etwa `AN_GEVER_Gruppen_….xlsx` und
+`AN_EGOV_Gruppen_….xlsx`.
+
 ## Schritt 3 – Dateien in den Ordner `eingang` legen
 
 1. Den Ordner `eingang` öffnen.
-2. **Alte Exporte entfernen.** Es darf je System nur eine Datei im Ordner liegen.
-3. Die beiden neuen Exporte hineinkopieren.
+2. **Alte Exporte entfernen.** Es darf je System und Art nur eine Datei im Ordner liegen.
+3. Die neuen Exporte hineinkopieren.
 
-So sieht der Ordner danach aus:
+So sieht der Ordner danach aus (die beiden Gruppen-Dateien nur, wenn Schritt 2a gemacht wurde):
 
 ```
 eingang
 ├── AN_GEVER_30112026_132054.xlsx
 ├── AN_EGOV_30112026_132231.xlsx
+├── AN_GEVER_Gruppen_02122026_161530.xlsx
+├── AN_EGOV_Gruppen_02122026_161655.xlsx
 └── LIESMICH.txt
 ```
 
@@ -98,15 +113,20 @@ Sie müssen nicht angeben, welche Datei welche ist. Das Werkzeug erkennt es selb
    ```
    Positionen GEVER / E-Gov:        1345 / 1333
    Neue Positionen für E-Gov:       27
-   Geänderte Zellen:                729
+   Geänderte Zellen:                971
    Offene Entscheide (Konflikte):   16
-   Hinweise:                        21
+   Federführende OE:                aus GEVER; 106 von 117 GEVER-Gruppen in E-Gov zugeordnet
+   Hinweise:                        23
 
      [OK] Importdatei lässt sich wieder einlesen
      [OK] ...
-   Prüfbericht: ...\ausgabe\Pruefbericht_20261202_131406.xlsx
-   Importdatei: ...\ausgabe\AN_EGOV_IMPORT_20261202_131406.xlsx
+   Prüfbericht: ...\ausgabe\Pruefbericht_20261221_143332.xlsx
+   Importdatei: ...\ausgabe\AN_EGOV_IMPORT_20261221_143332.xlsx
    ```
+
+   Die Zahlen hängen von Ihren Exporten ab. Ohne die beiden Gruppen-Exporte (Schritt 2a) steht in der Zeile
+   «Federführende OE» stattdessen `bleibt wie in E-Gov (keine Gruppen-Exporte angegeben)`, und es sind weniger
+   geänderte Zellen (mit den Exporten vom 30.11.2026: 729 statt 971).
 
 3. Kontrollieren: Steht vor **jeder** Zeile `[OK]`? Dann Enter drücken; das Fenster schliesst sich.
 
@@ -138,10 +158,12 @@ Reihenfolge durch:
    - «Titeländerung an aktiver E-Gov-Position»: Ist der neue Titel richtig?
    - «Referenz nicht nachgewiesen»: Ein GEVER-Wert wurde vorsichtshalber nicht übernommen.
    - «GEVER-Stammdaten prüfen»: Die Angaben in GEVER sind widersprüchlich.
-5. **Entscheide** – siehe Schritt 6.
+   - «Federführung ändert an aktiver E-Gov-Position»: Ist die neue Organisationseinheit richtig?
+   - «Aktenzeichenbildung weicht ab»: GEVER und E-Gov würden Aktenzeichen unterschiedlich bilden – melden.
+5. **Entscheide** und – falls vorhanden – **Gruppen**: siehe Schritt 6.
 
 Die Blätter «Positionen» und «Zelländerungen» enthalten alle Einzelheiten zum Nachschlagen (mit Filter in der
-Kopfzeile).
+Kopfzeile). Das Blatt «Systemspezifisch» zeigt, wo GEVER bei den Spalten abweicht, die in E-Gov unverändert bleiben.
 
 ## Schritt 6 – Entscheide eintragen (nur wenn das Blatt «Entscheide» Zeilen enthält)
 
@@ -166,6 +188,20 @@ diese Positionen in E-Gov **unverändert**, bis Sie entschieden haben.
 
 Beim nächsten Abgleich (Wochen oder Monate später) legen Sie den letzten Prüfbericht wieder in `eingang`. So bleiben
 frühere Entscheide erhalten.
+
+### Gruppen von Hand zuordnen (nur wenn das Blatt «Gruppen» vorhanden ist)
+
+Das Blatt **Gruppen** zeigt, welche Organisationseinheit von GEVER welcher in E-Gov entspricht. Fast alle werden
+automatisch gefunden. Zuoberst stehen – in der Spalte «Zuordnung» farbig hinterlegt – die Gruppen, die im OS
+verwendet werden, in E-Gov aber fehlen.
+
+1. Für eine solche Zeile entscheiden, welche E-Gov-Gruppe an ihre Stelle treten soll. Die Spalte «Vorschlag» nennt
+   die übergeordnete Gruppe; weiter unten im Blatt stehen die Gruppen, die es nur in E-Gov gibt.
+2. In der **gelben Spalte «E-Gov-Gruppe von Hand»** die Kurzbezeichnung dieser E-Gov-Gruppe eintragen
+   (z. B. `BAKOM-DIR-STAB`).
+3. Speichern, den Prüfbericht in `eingang` legen und das Werkzeug nochmals starten – wie bei den Entscheiden.
+
+Bleibt die Spalte leer, behält die betroffene Position in E-Gov ihre bisherige federführende Organisationseinheit.
 
 ## Schritt 7 – Freigabe und Ablage
 
@@ -216,6 +252,8 @@ welche Zellen noch abweichen – und die importierende Stelle informieren.
 | `… ist keine lesbare Excel-Datei` | Datei beschädigt oder keine `.xlsx`-Datei. | Export wiederholen. |
 | `Die Positionsnummer … kommt mehrfach vor` | Im Export gibt es zwei Positionen mit derselben Nummer. | Im betreffenden System bereinigen (Records Management). |
 | `Im Blatt «Entscheide» … sind Einträge fehlerhaft` | In der Spalte «Entscheid» steht ein Wert, der nicht in der Liste ist. | Wert aus der Auswahlliste wählen, speichern, erneut starten. |
+| `Im Blatt «Gruppen» sind von Hand eingetragene Zuordnungen fehlerhaft` | Die eingetragene Kurzbezeichnung gibt es in E-Gov nicht (Tippfehler?). | Kurzbezeichnung aus dem Blatt «Gruppen», Spalte «Kurzbezeichnung E-Gov», übernehmen. |
+| `… liegt nur ein Gruppen-Export` | Es wurde nur der Gruppen-Export eines Systems abgelegt. | Den zweiten Gruppen-Export dazulegen – oder beide weglassen. |
 | `[FEHLER]` bei einem Selbsttest, keine Importdatei im Ordner `ausgabe` | Das Werkzeug hat einen Widerspruch in seinem eigenen Ergebnis entdeckt. | **Nichts importieren.** Prüfbericht und beide Exporte an die für das Werkzeug zuständige Person geben. |
 | `Python wurde auf diesem Computer nicht gefunden` | Python ist nicht installiert. | Siehe «Einmalige Einrichtung». |
 | Viel mehr Änderungen als erwartet | Falscher oder alter Export; oder im OS wurde viel umgestellt. | Exportdatum prüfen (Blatt «Übersicht»). Im Zweifel nicht importieren. |

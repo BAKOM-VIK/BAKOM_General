@@ -159,10 +159,11 @@ Aufbewahrungsfrist, Aussonderungsfrist, Archivwürdigkeit (+ Begründung, Method
 | **Systemspezifische Technik** | Trennzeichen zwischen Subdossiers / nach Ordnungsposition, Maximale Dossier-Verschachtelungstiefe, Standard-Verschlussvermerk, drei Vorlagen, Geschäftszeichenbildung Dossier, Federführende Organisationseinheit, «beim Registrieren behalten», Ordner-Bearbeitung, Dokumentvorschau, Zusatzkomponentenkategorie, Gültig von/bis, Versteckt, Schutz, Code | bleibt wie in E-Gov |
 | **Nur in GEVER vorhanden** | Methode Sampling / Selektion, Status, Standort, Beschreibung Dossierbildung | kann E-Gov nicht aufnehmen |
 
-Die **federführende Organisationseinheit** ist zwar ein OS-Attribut, wird hier aber als systemspezifisch behandelt:
-Die Organisationseinheiten haben in den beiden Systemen teils verschiedene TransportIDs (z. B. GEVER
-`f84d5f88-…` gegenüber E-Gov `BAKOM-DIR-GDS`), und sie steuert in Acta Nova Zuständigkeiten. Laut StrucTool-Anleitung
-kommen die federführenden OE ohnehin aus Acta Nova.
+Die **federführende Organisationseinheit** ist ein OS-Attribut, verweist aber auf Gruppen des jeweiligen Systems.
+Ohne Kenntnis der Gruppen bleibt sie deshalb, wie sie in E-Gov ist. Mit den Gruppen-Exporten beider Systeme lässt
+sie sich aus GEVER übernehmen – die Gruppen tragen überwiegend dieselbe TransportID. Diese und alle übrigen
+«systemspezifischen» Spalten sind in [04_Systemspezifische_Technik.md](04_Systemspezifische_Technik.md) einzeln
+untersucht.
 
 ### Abweichungen der wirksamen Werte (1318 gemeinsame Positionen)
 

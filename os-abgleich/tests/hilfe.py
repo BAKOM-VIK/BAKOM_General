@@ -166,32 +166,39 @@ def _tabellenblatt(spalten, zeilen, sst):
             % (NS_R, NS, bereich, breite, "".join(teile), bereich)), "$%s$%d" % (_b(breite - 1), len(zeilen) + 1)
 
 
-def _inhaltsblatt(eigenschaften, sst):
+ALIASE_OS = [("SubjectArea", "a2c1a347-4b37-40f0-a4b8-775dfa8850bb", "Ordnungsposition"),
+             ("TopLevelSubjectArea", "e9935f42-d085-4cbd-84fd-552c73d83b60", "Ordnungspositionshierarchie"),
+             ("DefaultSubjectArea", "e3d04aac-f00b-4f1f-b514-7622d4a3b721", "Ordnungssystem (Standardeinstel"),
+             ("TenantGroup", "0b4f2d10-7458-4e37-94dd-2dcb9936766f", None),
+             ("DeletionModeClassificationType", "a3d4603b-7d18-4e73-ae79-83ea1d9f6d5c", None)]
+ALIASE_GRUPPEN = [("Group", "aa1761a4-226c-4ebe-91f0-8fff4974b175", "Gruppe (System)"),
+                  ("Role", "23c68c62-5b0f-4857-8df2-c161c0077745", "Rolle"),
+                  ("GroupType", "bdbb9696-177b-4b73-98cf-321b2fbead0c", None),
+                  ("Position", "5bbe6c4d-dc88-4a27-8bff-0ac62ee34333", None),
+                  ("User", "759da370-e2c4-4221-b878-be378c916042", None)]
+
+
+def _inhaltsblatt(eigenschaften, sst, bezeichner="SubjectAreaTransportChannel", kanal_id=KANAL_ID, aliase=ALIASE_OS):
     zeilen = [
         (1, [("A", "Transportkanal", 1)]),
-        (2, [("A", "ID", 2), ("B", KANAL_ID, 0)]),
-        (3, [("A", "Technischer Bezeichner des Transportkanals", 2), ("B", "SubjectAreaTransportChannel", 0)]),
+        (2, [("A", "ID", 2), ("B", kanal_id, 0)]),
+        (3, [("A", "Technischer Bezeichner des Transportkanals", 2), ("B", bezeichner, 0)]),
         (4, [("A", "Transportkanal-Eigenschaften", 2), ("B", json.dumps(eigenschaften, ensure_ascii=False), 0)]),
         (7, [("A", "Arbeitsblatt-Zuordnungen", 1)]),
         (8, [("A", "Alias", 2), ("B", "Objekttyp-ID", 2), ("C", "Arbeitsblattname", 2)]),
-        (9, [("A", "SubjectArea", 0), ("B", "a2c1a347-4b37-40f0-a4b8-775dfa8850bb", 0), ("C", "Ordnungsposition", 0)]),
-        (10, [("A", "TopLevelSubjectArea", 0), ("B", "e9935f42-d085-4cbd-84fd-552c73d83b60", 0),
-              ("C", "Ordnungspositionshierarchie", 0)]),
-        (11, [("A", "DefaultSubjectArea", 0), ("B", "e3d04aac-f00b-4f1f-b514-7622d4a3b721", 0),
-              ("C", "Ordnungssystem (Standardeinstel", 0)]),
-        (12, [("A", "TenantGroup", 0), ("B", "0b4f2d10-7458-4e37-94dd-2dcb9936766f", 0)]),
-        (13, [("A", "DeletionModeClassificationType", 0), ("B", "a3d4603b-7d18-4e73-ae79-83ea1d9f6d5c", 0)]),
     ]
+    for nr, (alias, objekttyp, blatt) in enumerate(aliase, start=9):
+        zeilen.append((nr, [("A", alias, 0), ("B", objekttyp, 0)] + ([("C", blatt, 0)] if blatt else [])))
     teile = []
     for nr, zellen in zeilen:
         teile.append('<x:row r="%d" spans="1:3">' % nr)
         for spalte, text, stil in zellen:
             teile.append('<x:c r="%s%d" s="%d" t="s"><x:v>%d</x:v></x:c>' % (spalte, nr, stil, sst.einfach(text)))
         teile.append("</x:row>")
-    return (BOM + '<?xml version="1.0" encoding="utf-8"?><x:worksheet xmlns:r="%s" xmlns:x="%s"><x:dimension ref="A1:C13" />'
+    return (BOM + '<?xml version="1.0" encoding="utf-8"?><x:worksheet xmlns:r="%s" xmlns:x="%s"><x:dimension ref="A1:C%d" />'
             '<x:sheetViews><x:sheetView workbookViewId="0" /></x:sheetViews><x:sheetFormatPr defaultRowHeight="15" />'
             '<x:sheetData>%s</x:sheetData><x:mergeCells count="2"><x:mergeCell ref="A1:B1" /><x:mergeCell ref="A7:C7" />'
-            '</x:mergeCells></x:worksheet>' % (NS_R, NS, "".join(teile)))
+            '</x:mergeCells></x:worksheet>' % (NS_R, NS, zeilen[-1][0], "".join(teile)))
 
 
 def _stile():
@@ -210,8 +217,47 @@ def _stile():
             '<x:cellStyle name="Normal" xfId="0" builtinId="0" /></x:cellStyles></x:styleSheet>' % (NS, "".join(xfs)))
 
 
+def _paket(pfad, blaetter, sst):
+    """Schreibt die Arbeitsmappe. blaetter: Liste (Name, XML, Ende des Filterbereichs oder None)."""
+    namen, verweise, typen_blatt, definierte = [], [], [], []
+    for index, (name, _xml, ende) in enumerate(blaetter):
+        namen.append('<x:sheet name="%s" sheetId="%d" r:id="rId%d" />' % (name, index + 2, index + 2))
+        verweise.append('<Relationship Type="%s/worksheet" Target="/xl/worksheets/sheet%d.xml" Id="rId%d" />'
+                        % (NS_R, index + 1, index + 2))
+        typen_blatt.append('<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-'
+                           'officedocument.spreadsheetml.worksheet+xml" />' % (index + 1))
+        if ende:
+            definierte.append('<x:definedName name="_xlnm._FilterDatabase" localSheetId="%d" hidden="1">\'%s\'!$A$1:%s'
+                              '</x:definedName>' % (index, name, ende))
+    workbook = (BOM + '<?xml version="1.0" encoding="utf-8"?><x:workbook xmlns:r="%s" xmlns:x="%s"><x:workbookPr '
+                'codeName="ThisWorkbook" /><x:bookViews><x:workbookView firstSheet="0" activeTab="0" /></x:bookViews>'
+                '<x:sheets>%s</x:sheets><x:definedNames>%s</x:definedNames><x:calcPr calcId="125725" /></x:workbook>'
+                % (NS_R, NS, "".join(namen), "".join(definierte)))
+    rels = (BOM + '<?xml version="1.0" encoding="utf-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+            'relationships"><Relationship Type="%s/sharedStrings" Target="/xl/sharedStrings.xml" Id="rId90" /><Relationship '
+            'Type="%s/styles" Target="/xl/styles.xml" Id="rId91" />%s</Relationships>' % (NS_R, NS_R, "".join(verweise)))
+    typen = (BOM + '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+             '<Default Extension="xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml" />'
+             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml" />'
+             '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'
+             'sharedStrings+xml" /><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.'
+             'spreadsheetml.styles+xml" />%s</Types>' % "".join(typen_blatt))
+    wurzel = (BOM + '<?xml version="1.0" encoding="utf-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+              'relationships"><Relationship Type="%s/officeDocument" Target="/xl/workbook.xml" Id="R1" /></Relationships>' % NS_R)
+    with zipfile.ZipFile(str(pfad), "w", zipfile.ZIP_DEFLATED) as paket:
+        paket.writestr("xl/workbook.xml", workbook.encode("utf-8"))
+        paket.writestr("_rels/.rels", wurzel.encode("utf-8"))
+        paket.writestr("xl/sharedStrings.xml", sst.xml().encode("utf-8"))
+        paket.writestr("xl/_rels/workbook.xml.rels", rels.encode("utf-8"))
+        paket.writestr("xl/styles.xml", _stile().encode("utf-8"))
+        for index, (_name, xml, _ende) in enumerate(blaetter):
+            paket.writestr("xl/worksheets/sheet%d.xml" % (index + 1), xml.encode("utf-8"))
+        paket.writestr("[Content_Types].xml", typen.encode("utf-8"))
+    return pfad
+
+
 def schreibe_export(pfad, app_titel, spalten, zeilen, hier_zeile, std_zeile, name="AN_TEST"):
-    """Schreibt einen künstlichen Export. zeilen/hier_zeile/std_zeile: dict Eigenschaft -> Wert."""
+    """Schreibt einen künstlichen Export des Ordnungssystems. zeilen/hier_zeile/std_zeile: dict Eigenschaft -> Wert."""
     sst = _Zeichenketten()
     eigenschaften = {"AppVersion": "4.8.0.0 Test", "AppTitle": app_titel, "SubSubjectAreasTransportMode": 1,
                      "Name": name, "ExportDateTime": "2026-11-30T13:20:54.2227303+01:00",
@@ -224,45 +270,120 @@ def schreibe_export(pfad, app_titel, spalten, zeilen, hier_zeile, std_zeile, nam
     blatt3, ende3 = _tabellenblatt(hier_spalten, [hier_zeile], sst)
     std_spalten = [s for s in spalten if not (s[1] or "").endswith("ShortName")]
     blatt4, ende4 = _tabellenblatt(std_spalten, [std_zeile], sst)
-    workbook = (BOM + '<?xml version="1.0" encoding="utf-8"?><x:workbook xmlns:r="%s" xmlns:x="%s"><x:workbookPr '
-                'codeName="ThisWorkbook" /><x:bookViews><x:workbookView firstSheet="0" activeTab="0" /></x:bookViews>'
-                '<x:sheets><x:sheet name="Inhalt" sheetId="2" r:id="rId2" /><x:sheet name="Ordnungsposition" sheetId="3" '
-                'r:id="rId3" /><x:sheet name="Ordnungspositionshierarchie" sheetId="4" r:id="rId4" /><x:sheet '
-                'name="Ordnungssystem (Standardeinstel" sheetId="5" r:id="rId5" /></x:sheets><x:definedNames>'
-                '<x:definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">\'Ordnungsposition\'!$A$1:%s'
-                '</x:definedName><x:definedName name="_xlnm._FilterDatabase" localSheetId="2" hidden="1">'
-                '\'Ordnungspositionshierarchie\'!$A$1:%s</x:definedName><x:definedName name="_xlnm._FilterDatabase" '
-                'localSheetId="3" hidden="1">\'Ordnungssystem (Standardeinstel\'!$A$1:%s</x:definedName></x:definedNames>'
-                '<x:calcPr calcId="125725" /></x:workbook>'
-                % (NS_R, NS, ende2, ende3, ende4))
-    rels = (BOM + '<?xml version="1.0" encoding="utf-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
-            'relationships"><Relationship Type="%s/sharedStrings" Target="/xl/sharedStrings.xml" Id="rId6" /><Relationship '
-            'Type="%s/styles" Target="/xl/styles.xml" Id="rId7" /><Relationship Type="%s/worksheet" Target="/xl/worksheets/'
-            'sheet1.xml" Id="rId2" /><Relationship Type="%s/worksheet" Target="/xl/worksheets/sheet2.xml" Id="rId3" />'
-            '<Relationship Type="%s/worksheet" Target="/xl/worksheets/sheet3.xml" Id="rId4" /><Relationship Type="%s/worksheet" '
-            'Target="/xl/worksheets/sheet4.xml" Id="rId5" /></Relationships>' % ((NS_R,) * 6))
-    typen = (BOM + '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-             '<Default Extension="xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml" />'
-             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml" />'
-             '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'
-             'sharedStrings+xml" /><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.'
-             'spreadsheetml.styles+xml" />%s</Types>'
-             % "".join('<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-'
-                       'officedocument.spreadsheetml.worksheet+xml" />' % n for n in (1, 2, 3, 4)))
-    wurzel = (BOM + '<?xml version="1.0" encoding="utf-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
-              'relationships"><Relationship Type="%s/officeDocument" Target="/xl/workbook.xml" Id="R1" /></Relationships>' % NS_R)
-    with zipfile.ZipFile(str(pfad), "w", zipfile.ZIP_DEFLATED) as paket:
-        paket.writestr("xl/workbook.xml", workbook.encode("utf-8"))
-        paket.writestr("_rels/.rels", wurzel.encode("utf-8"))
-        paket.writestr("xl/sharedStrings.xml", sst.xml().encode("utf-8"))
-        paket.writestr("xl/_rels/workbook.xml.rels", rels.encode("utf-8"))
-        paket.writestr("xl/styles.xml", _stile().encode("utf-8"))
-        paket.writestr("xl/worksheets/sheet1.xml", blatt1.encode("utf-8"))
-        paket.writestr("xl/worksheets/sheet2.xml", blatt2.encode("utf-8"))
-        paket.writestr("xl/worksheets/sheet3.xml", blatt3.encode("utf-8"))
-        paket.writestr("xl/worksheets/sheet4.xml", blatt4.encode("utf-8"))
-        paket.writestr("[Content_Types].xml", typen.encode("utf-8"))
-    return pfad
+    return _paket(pfad, [("Inhalt", blatt1, None), ("Ordnungsposition", blatt2, ende2),
+                         ("Ordnungspositionshierarchie", blatt3, ende3),
+                         ("Ordnungssystem (Standardeinstel", blatt4, ende4)], sst)
+
+
+# -----------------------------------------------------------------------------
+# Gruppen-Exporte (Transportkanal GroupTransportChannel)
+# -----------------------------------------------------------------------------
+
+SPALTEN_GRUPPEN = [
+    ("TransportID", None),
+    ("Übergeordnete Gruppe", "Remotion.SecurityManager.Domain.OrganizationalStructure.Group.Parent"),
+    ("E-Mail-Adresse", "ActaNova.Domain.OrganizationalStructureInheritablePropertiesMixinBase.EMailAddress"),
+    ("Aktiv", "Rubicon.Domain.TenantBoundOrganizationalStructure.TenantGroupAwareGroupMixin.IsActive"),
+    ("Name:de", "Rubicon.Domain.MultilingualProperties.MultilingualGroupMixin.MultilingualName:de"),
+    ("Kurzbezeichnung:de", "Rubicon.Domain.MultilingualProperties.MultilingualGroupMixin.MultilingualShortName:de"),
+]
+SPALTEN_ROLLEN = [
+    ("TransportID", None),
+    ("Gruppe", "Remotion.SecurityManager.Domain.OrganizationalStructure.Role.Group"),
+    ("Stelle", "Remotion.SecurityManager.Domain.OrganizationalStructure.Role.Position"),
+    ("Benutzer", "Remotion.SecurityManager.Domain.OrganizationalStructure.Role.User"),
+]
+TESTBENUTZER = "LDAPSynced_p-0000001"   # erfundene Kennung; darf in keiner Ausgabe des Werkzeugs erscheinen
+
+# erfundene TransportIDs für Gruppen, die in den beiden Systemen verschieden heissen
+G_SND = "44444444-0000-0000-0000-00000000aaaa"   # GEVER: Sektion Sicherheit
+E_SND = "55555555-0000-0000-0000-00000000bbbb"   # E-Gov: dieselbe Sektion, andere TransportID
+G_DO = "66666666-0000-0000-0000-00000000aaaa"    # GEVER: Digital Office (in E-Gov nicht vorhanden)
+E_NUM = "77777777-0000-0000-0000-00000000bbbb"   # E-Gov: eigene Untergruppe «Numbering»
+
+
+def gruppe(tid, kurz, name, eltern=None, aktiv=True):
+    return {"TransportID": tid, "Parent": eltern + ":Group" if eltern else None, "EMailAddress": STERN,
+            "IsActive": aktiv, "MultilingualName:de": name, "MultilingualShortName:de": kurz}
+
+
+def beispiel_gruppen_gever():
+    return [
+        gruppe("BAKOM-DIR", "BAKOM-DIR", "Direktion"),
+        gruppe("BAKOM-TP", "BAKOM-TP", "Abteilung Telecomdienste", "BAKOM-DIR"),
+        gruppe("BAKOM-TP-NA", "BAKOM-TP-NA", "Sektion Nummerierung", "BAKOM-TP"),
+        gruppe(G_SND, "BAKOM-TP-SND", "Sektion Sicherheit", "BAKOM-TP"),
+        gruppe(G_DO, "BAKOM-DIR-DO", "Digital Office", "BAKOM-DIR"),
+        gruppe("BAKOM-ALT", "BAKOM-ALT", "Aufgelöste Sektion", "BAKOM-DIR"),
+    ]
+
+
+def beispiel_gruppen_egov():
+    return [
+        gruppe("BAKOM-DIR", "BAKOM-DIR", "Direktion"),
+        gruppe("BAKOM-TP", "BAKOM-TP", "Abteilung Telecomdienste", "BAKOM-DIR"),
+        gruppe("BAKOM-TP-NA", "BAKOM-TP-NA", "Sektion Nummerierung", "BAKOM-TP"),
+        gruppe(E_SND, "BAKOM-TP-SND", "Sektion Sicherheit", "BAKOM-TP"),
+        gruppe(E_NUM, "TP-NA-Numbering", "TP-NA Numbering", "BAKOM-TP-NA"),
+        gruppe("BAKOM-GDS", "BAKOM-GDS", "Geschäftsstelle Digitale Schweiz", "BAKOM-DIR"),
+        gruppe("BAKOM-ALT", "BAKOM-ALT", "Aufgelöste Sektion", "BAKOM-DIR", aktiv=False),
+    ]
+
+
+def schreibe_gruppenexport(pfad, app_titel, gruppen):
+    sst = _Zeichenketten()
+    eigenschaften = {"AppVersion": "4.8.0.0 Test", "AppTitle": app_titel, "IncludeSubGroups": 1, "IncludeRoles": 1,
+                     "Name": "Gruppen Test", "ExportDateTime": "2026-12-02T16:15:30.3424322+01:00",
+                     "ExportingUserDisplayName": "Muster Hans (TEST)", "CultureString": "de-CH"}
+    blatt1 = _inhaltsblatt(eigenschaften, sst, "GroupTransportChannel", "3ba4301b-8084-48c6-9f4a-3f8d1c4ea8b5", ALIASE_GRUPPEN)
+    blatt2, ende2 = _tabellenblatt(SPALTEN_GRUPPEN, gruppen, sst)
+    rollen = [{"TransportID": "R-%04d" % nr, "Group": eintrag["TransportID"] + ":Group",
+               "Position": "21036A54-0000-0000-0000-000000000000:Position", "User": TESTBENUTZER + ":User"}
+              for nr, eintrag in enumerate(gruppen)]
+    blatt3, ende3 = _tabellenblatt(SPALTEN_ROLLEN, rollen, sst)
+    return _paket(pfad, [("Inhalt", blatt1, None), ("Gruppe (System)", blatt2, ende2), ("Rolle", blatt3, ende3)], sst)
+
+
+def schreibe_gruppen(ordner, gever_gruppen=None, egov_gruppen=None,
+                     gever_titel="Acta Nova UVEK TEST 4.8", egov_titel="EGov 4.8 Test"):
+    """Schreibt beide Gruppen-Exporte und liefert (GEVER-Pfad, E-Gov-Pfad)."""
+    gever = schreibe_gruppenexport(ordner / "AN_GEVER_Gruppen_test.xlsx", gever_titel,
+                                   beispiel_gruppen_gever() if gever_gruppen is None else gever_gruppen)
+    egov = schreibe_gruppenexport(ordner / "AN_EGOV_Gruppen_test.xlsx", egov_titel,
+                                  beispiel_gruppen_egov() if egov_gruppen is None else egov_gruppen)
+    return gever, egov
+
+
+def beispiel_mit_gruppen():
+    """Beispiel-OS, in dem die federführenden Organisationseinheiten alle Fälle der Übersetzung abdecken.
+
+    GEVER                                   E-Gov heute            erwartet in der Importdatei
+    0, 01, 02  BAKOM-DIR (geerbt)           DIR / DIR / leer       02: DIR (bisher leer)
+    011        Digital Office (nur GEVER)   DIR                    bleibt DIR (keine Entsprechung) + Hinweis
+    012        BAKOM-ALT                    DIR                    bleibt DIR (in E-Gov inaktiv) + Hinweis
+    4          BAKOM-TP                     DIR                    TP (andere Gruppe)
+    45, 452    Sektion Sicherheit (GUID)    DIR / –                E-Gov-GUID der Sektion (gleiche Bezeichnung)
+    451, 451.x BAKOM-TP                     DIR; 451.0: Numbering  TP; 451.0 bleibt (E-Gov-eigene Untergruppe)
+    9, 91      leer                         DIR                    bleibt DIR (GEVER leer)
+    """
+    gever = beispiel_gever()
+    for zeile in gever:
+        tid = zeile["TransportID"]
+        if tid == "ActaNova-011-BAKOM":
+            zeile["LeadingGroup"] = G_DO + ":TenantGroup"
+        elif tid == "ActaNova-012-BAKOM":
+            zeile["LeadingGroup"] = "BAKOM-ALT:TenantGroup"
+        elif tid == "ActaNova-45-BAKOM":
+            zeile["LeadingGroup"] = G_SND + ":TenantGroup"
+        elif tid == "ActaNova-451-BAKOM":
+            zeile["LeadingGroup"] = "BAKOM-TP:TenantGroup"
+    egov = beispiel_egov()
+    for zeile in egov:
+        if zeile["TransportID"] == "02":
+            zeile["LeadingGroup"] = None
+        elif zeile["TransportID"] == "451.0":
+            zeile["LeadingGroup"] = E_NUM + ":TenantGroup"
+    return gever, egov
 
 
 # -----------------------------------------------------------------------------

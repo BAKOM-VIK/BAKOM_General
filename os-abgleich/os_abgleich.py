@@ -33,6 +33,7 @@ Aufruf
 ------
     python os_abgleich.py --gever GEVER.xlsx --egov EGOV.xlsx
                           [--entscheide Pruefbericht.xlsx] [--ausgabe ORDNER]
+                          [--gruppen-gever GRUPPEN.xlsx --gruppen-egov GRUPPEN.xlsx]
                           [--belassen EIGENSCHAFT] [--referenz-erlauben WERT]
 
 Ohne Argumente gestartet sucht das Skript die beiden Exporte (und einen
@@ -57,7 +58,7 @@ from collections import Counter, OrderedDict
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-VERSION = "0.1.0 (Prototyp)"
+VERSION = "0.2.0 (Prototyp)"
 
 # =============================================================================
 # 1. Fachliche Regeln (hier wird festgelegt, WAS das Skript macht)
@@ -71,6 +72,7 @@ INVERTIEREN = "Invertierung"
 BEMERKUNG = "Bemerkung"
 UEBERNEHMEN = "Übernehmen"
 BELASSEN = "Belassen"
+FEDERFUEHRUNG = "Federführung"   # nur wenn die Gruppen-Exporte beider Systeme vorliegen
 
 # Regel je Eigenschaft. Die Eigenschaft ist der letzte Teil des technischen
 # Spaltennamens (zweite Zeile der Spaltenüberschrift im Export), weil sich die
@@ -111,6 +113,10 @@ REFERENZ_EIGENSCHAFTEN = {
     "DefaultDeletionModeCH", "RetentionPeriodCategory", "PublicDisclosureIntention",
     "DataProtection", "ClassificationCategory", "LeadingGroup",
 }
+
+# Spalten, die bestimmen, wie das Aktenzeichen (Geschäftszeichen) eines Dossiers gebildet wird. Sie bleiben in
+# E-Gov unverändert. Weicht der wirksame GEVER-Wert ab, wird das im Prüfbericht ausdrücklich gemeldet.
+AKTENZEICHEN_EIGENSCHAFTEN = ["DelimiterPrefixForFile", "DelimiterPrefixForSubFile", "ReferenceNumberCreationModeFile"]
 
 # Woran wird erkannt, dass GEVER eine Position an die Fachapplikation abgetreten hat?
 # a) Text in «Beschreibung Position» (heutiger Stand der Daten)
@@ -458,6 +464,39 @@ class Arbeitsmappe:
 # 4. Ein Acta-Nova-Export des Ordnungssystems
 # =============================================================================
 
+def lese_inhalt(mappe):
+    """Liest das Blatt «Inhalt» eines Transportkanal-Exports.
+
+    Liefert (Kanal-Eigenschaften, Zuordnung Alias -> Arbeitsblattname, technischer Bezeichner des Kanals).
+    Die Auswertung ist sprachunabhängig: Sie stützt sich auf den Aufbau, nicht auf die Beschriftungen.
+    """
+    namen = mappe.blattnamen()
+    if not namen:
+        raise Abbruch("«%s» enthält keine Arbeitsblätter." % mappe.pfad.name)
+    zeilen = mappe.matrix(namen[0])
+    kanal, alias, bezeichner, json_zeile = {}, OrderedDict(), "", None
+    for index, zeile in enumerate(zeilen):
+        zelle = zeile[1] if len(zeile) > 1 else None
+        if not isinstance(zelle, str):
+            continue
+        if re.match(r"^\w+TransportChannel$", zelle.strip()):
+            bezeichner = zelle.strip()
+        if zelle.lstrip().startswith("{"):
+            try:
+                kanal = json.loads(zelle)
+                json_zeile = index
+                break
+            except ValueError:
+                pass
+    for zeile in zeilen[(json_zeile + 1) if json_zeile is not None else 0:]:
+        a = zeile[0] if len(zeile) > 0 else None
+        b = zeile[1] if len(zeile) > 1 else None
+        c = zeile[2] if len(zeile) > 2 else None
+        if isinstance(a, str) and isinstance(b, str) and RE_GUID.match(b.strip()):
+            alias[a.strip()] = c.strip() if isinstance(c, str) and c.strip() else None
+    return kanal, alias, bezeichner
+
+
 class Spalte:
     def __init__(self, index, kopf):
         self.index = index
@@ -489,27 +528,10 @@ class Export:
     # -- Blatt «Inhalt» ------------------------------------------------------
     def _lese_inhalt(self):
         namen = self.mappe.blattnamen()
-        if not namen:
-            raise Abbruch("«%s» enthält keine Arbeitsblätter." % self.name)
-        zeilen = self.mappe.matrix(namen[0])
-        self.kanal = {}
-        self.alias = OrderedDict()  # Alias -> Arbeitsblattname oder None
-        json_zeile = None
-        for index, zeile in enumerate(zeilen):
-            zelle = zeile[1] if len(zeile) > 1 else None
-            if isinstance(zelle, str) and zelle.lstrip().startswith("{"):
-                try:
-                    self.kanal = json.loads(zelle)
-                    json_zeile = index
-                    break
-                except ValueError:
-                    pass
-        for zeile in zeilen[(json_zeile + 1) if json_zeile is not None else 0:]:
-            a = zeile[0] if len(zeile) > 0 else None
-            b = zeile[1] if len(zeile) > 1 else None
-            c = zeile[2] if len(zeile) > 2 else None
-            if isinstance(a, str) and isinstance(b, str) and RE_GUID.match(b.strip()):
-                self.alias[a.strip()] = c.strip() if isinstance(c, str) and c.strip() else None
+        self.kanal, self.alias, self.kanal_bezeichner = lese_inhalt(self.mappe)
+        if self.kanal_bezeichner and self.kanal_bezeichner != "SubjectAreaTransportChannel":
+            raise Abbruch("«%s» ist kein Export des Ordnungssystems (Transportkanal «%s»)."
+                          % (self.name, self.kanal_bezeichner))
         self.app_titel = str(self.kanal.get("AppTitle") or "")
         self.export_zeit = str(self.kanal.get("ExportDateTime") or "")
         self.export_name = str(self.kanal.get("Name") or "")
@@ -711,6 +733,180 @@ class Export:
 
 
 # =============================================================================
+# 4b. Gruppen (Organisationseinheiten) und ihre Übersetzung GEVER -> E-Gov
+# =============================================================================
+
+class Gruppenexport:
+    """Export des Transportkanals «GroupTransportChannel» (Gruppen / Organisationseinheiten).
+
+    Gelesen wird ausschliesslich das Blatt der Gruppen. Das Blatt «Rolle» (wer gehört zu welcher Gruppe) wird
+    nie ausgewertet; von den Gruppen selbst werden nur Kennung, Bezeichnung, übergeordnete Gruppe und
+    Aktiv-Zustand behalten.
+    """
+
+    PFLICHT = ["TransportID", "Parent", "IsActive", "MultilingualName:de", "MultilingualShortName:de"]
+
+    def __init__(self, pfad):
+        self.mappe = Arbeitsmappe(pfad)
+        self.name = self.mappe.pfad.name
+        self.kanal, alias, self.kanal_bezeichner = lese_inhalt(self.mappe)
+        blatt = alias.get("Group")
+        if self.kanal_bezeichner != "GroupTransportChannel" or not blatt or blatt not in self.mappe.blattnamen():
+            raise Abbruch("«%s» ist kein Export der Gruppen (Transportkanal GroupTransportChannel)." % self.name)
+        self.app_titel = str(self.kanal.get("AppTitle") or "")
+        self.export_zeit = str(self.kanal.get("ExportDateTime") or "")
+        self.ist_egov = bool(re.search(r"e-?gov", self.app_titel, re.I))
+        zellen = self.mappe.zellen(blatt)
+        kopf = zellen.get(1, {})
+        spalten = [Spalte(index, kopf[index]) for index in sorted(kopf)]
+        vorhanden = set(spalte.eigenschaft for spalte in spalten)
+        fehlend = [eig for eig in self.PFLICHT if eig not in vorhanden]
+        if fehlend:
+            raise Abbruch("«%s»: Im Blatt «%s» fehlen erwartete Spalten: %s." % (self.name, blatt, ", ".join(fehlend)))
+        self.gruppen = OrderedDict()   # TransportID -> dict
+        for nr in sorted(zellen):
+            if nr == 1 or not zellen[nr]:
+                continue
+            eintrag = dict((spalte.eigenschaft, zellen[nr].get(spalte.index)) for spalte in spalten
+                           if spalte.eigenschaft in self.PFLICHT)
+            if leer(eintrag.get("TransportID")):
+                continue
+            tid = str(eintrag["TransportID"])
+            if tid in self.gruppen:
+                raise Abbruch("«%s»: Gruppen-TransportID «%s» kommt mehrfach vor." % (self.name, tid))
+            self.gruppen[tid] = eintrag
+        if not self.gruppen:
+            raise Abbruch("«%s»: Das Blatt «%s» enthält keine Gruppen." % (self.name, blatt))
+
+    def kurz(self, tid):
+        """Kurzbezeichnung der Gruppe (ersatzweise die TransportID)."""
+        gruppe = self.gruppen.get(tid)
+        return (anzeige(gruppe.get("MultilingualShortName:de")) or tid) if gruppe else tid
+
+    def bezeichnung(self, tid):
+        gruppe = self.gruppen.get(tid)
+        return anzeige(gruppe.get("MultilingualName:de")) if gruppe else ""
+
+    def aktiv(self, tid):
+        gruppe = self.gruppen.get(tid)
+        return bool(gruppe) and gruppe.get("IsActive") is not False
+
+    def eltern(self, tid):
+        gruppe = self.gruppen.get(tid)
+        oben = Export.verweis(gruppe.get("Parent"))[0] if gruppe and not leer(gruppe.get("Parent")) else ""
+        return oben or None
+
+    def vorfahren(self, tid):
+        """Übergeordnete Gruppen von unten nach oben."""
+        kette = []
+        oben = self.eltern(tid)
+        while oben and oben not in kette:
+            kette.append(oben)
+            oben = self.eltern(oben)
+        return kette
+
+
+class Gruppenuebersetzung:
+    """«Übersetzungsbibliothek»: Welche E-Gov-Gruppe entspricht einer GEVER-Gruppe?
+
+    Automatisch zugeordnet wird,
+      1. wenn die Gruppe in E-Gov dieselbe TransportID hat;
+      2. sonst, wenn genau eine nur in E-Gov vorhandene Gruppe dieselbe Kurzbezeichnung UND Bezeichnung trägt.
+    Alles andere bleibt offen, bis ein Mensch die Entsprechung im Blatt «Gruppen» des Prüfberichts einträgt.
+    """
+
+    GLEICHE_ID = "gleiche TransportID"
+    GLEICHER_NAME = "gleiche Kurzbezeichnung und Bezeichnung"
+    VON_HAND = "von Hand zugeordnet"
+    KEINE = "keine Entsprechung"
+
+    def __init__(self, gever, egov, von_hand=None):
+        self.gever, self.egov = gever, egov
+        self.eintraege = OrderedDict()   # GEVER-TransportID -> {ziel, art, vorschlag, eingabe}
+
+        def schluessel(export, tid):
+            return (export.kurz(tid).strip().lower(), export.bezeichnung(tid).strip().lower())
+
+        nach_name = {}
+        for tid in egov.gruppen:
+            if tid not in gever.gruppen:
+                nach_name.setdefault(schluessel(egov, tid), []).append(tid)
+        for tid in gever.gruppen:
+            ziel, art = None, self.KEINE
+            if tid in egov.gruppen:
+                ziel, art = tid, self.GLEICHE_ID
+            else:
+                kandidaten = nach_name.get(schluessel(gever, tid), [])
+                if len(kandidaten) == 1 and not leer(gever.gruppen[tid].get("MultilingualShortName:de")):
+                    ziel, art = kandidaten[0], self.GLEICHER_NAME
+            self.eintraege[tid] = {"ziel": ziel, "art": art, "vorschlag": None, "eingabe": ""}
+        fehler = []
+        for tid, text in (von_hand or {}).items():
+            text = anzeige(text).strip()
+            if not text:
+                continue
+            if tid not in self.eintraege:
+                fehler.append("GEVER-Gruppe «%s» gibt es im Gruppen-Export nicht (mehr)." % tid)
+                continue
+            ziel = self.finde_egov(text)
+            if ziel is None:
+                fehler.append("«%s» (für GEVER-Gruppe %s) ist weder Kurzbezeichnung noch TransportID einer E-Gov-Gruppe."
+                              % (text, gever.kurz(tid)))
+                continue
+            self.eintraege[tid].update(ziel=ziel, art=self.VON_HAND, eingabe=text)
+        if fehler:
+            raise Abbruch("Im Blatt «Gruppen» sind von Hand eingetragene Zuordnungen fehlerhaft:\n  - %s"
+                          % "\n  - ".join(fehler))
+        for tid, eintrag in self.eintraege.items():
+            if eintrag["ziel"] is None:   # Vorschlag: nächste übergeordnete GEVER-Gruppe, die E-Gov kennt
+                for oben in gever.vorfahren(tid):
+                    if self.eintraege.get(oben, {}).get("ziel"):
+                        eintrag["vorschlag"] = self.eintraege[oben]["ziel"]
+                        break
+        self.ziele = set(eintrag["ziel"] for eintrag in self.eintraege.values() if eintrag["ziel"])
+
+    def finde_egov(self, text):
+        """E-Gov-Gruppe zu einer Eingabe (TransportID oder Kurzbezeichnung, Gross-/Kleinschreibung egal)."""
+        if text in self.egov.gruppen:
+            return text
+        treffer = [tid for tid in self.egov.gruppen if self.egov.kurz(tid).strip().lower() == text.strip().lower()]
+        return treffer[0] if len(treffer) == 1 else None
+
+    def ziel(self, gever_tid):
+        eintrag = self.eintraege.get(gever_tid)
+        return eintrag["ziel"] if eintrag else None
+
+    def nur_in_egov(self, egov_tid):
+        return egov_tid in self.egov.gruppen and egov_tid not in self.gever.gruppen and egov_tid not in self.ziele
+
+    def ist_egov_verfeinerung(self, egov_tid, ziel_tid):
+        """E-Gov verwendet eine nur dort vorhandene Untergruppe der (übersetzten) GEVER-Gruppe."""
+        return self.nur_in_egov(egov_tid) and ziel_tid in self.egov.vorfahren(egov_tid)
+
+
+def lese_gruppenzuordnung(pfad):
+    """Von Hand eingetragene Zuordnungen aus dem Blatt «Gruppen» eines früheren Prüfberichts:
+    dict GEVER-TransportID -> Eingabe (Kurzbezeichnung oder TransportID der E-Gov-Gruppe)."""
+    mappe = Arbeitsmappe(pfad)
+    if "Gruppen" not in mappe.blattnamen():
+        return {}
+    zeilen = mappe.matrix("Gruppen")
+    if not zeilen:
+        return {}
+    kopf = [str(z).strip().lower() if z is not None else "" for z in zeilen[0]]
+    sp_tid = next((i for i, text in enumerate(kopf) if text.startswith("transportid gever")), None)
+    sp_ein = next((i for i, text in enumerate(kopf) if text.startswith("e-gov-gruppe von hand")), None)
+    if sp_tid is None or sp_ein is None:
+        return {}
+    zuordnung = OrderedDict()
+    for zeile in zeilen[1:]:
+        tid, eingabe = zeile[sp_tid], zeile[sp_ein]
+        if not leer(tid) and not leer(eingabe):
+            zuordnung[anzeige(tid).strip()] = anzeige(eingabe).strip()
+    return zuordnung
+
+
+# =============================================================================
 # 5. Entscheide einlesen (Blatt «Entscheide» eines früheren Prüfberichts)
 # =============================================================================
 
@@ -816,16 +1012,30 @@ class Pos:
 
 
 class Abgleich:
-    def __init__(self, gever, egov, entscheide=None, erlaubte_referenzen=(), belassen=()):
+    def __init__(self, gever, egov, entscheide=None, erlaubte_referenzen=(), belassen=(),
+                 gruppen_gever=None, gruppen_egov=None, gruppen_von_hand=None):
         self.gever = gever
         self.egov = egov
         self.entscheide = dict(entscheide or {})
         self.erlaubte_referenzen = set(erlaubte_referenzen or ())
         self.belassen = set(belassen or ())   # Eigenschaften, die ausnahmsweise NICHT übernommen werden
-        unbekannt = [e for e in self.belassen if SPALTENREGELN.get(e) != UEBERNEHMEN]
+        moeglich = [e for e, r in SPALTENREGELN.items() if r == UEBERNEHMEN] + ["LeadingGroup"]
+        unbekannt = [e for e in self.belassen if e not in moeglich]
         if unbekannt:
             raise Abbruch("--belassen: «%s» ist keine Eigenschaft, die übernommen wird. Möglich sind: %s"
-                          % (", ".join(unbekannt), ", ".join(e for e, r in SPALTENREGELN.items() if r == UEBERNEHMEN)))
+                          % (", ".join(unbekannt), ", ".join(moeglich)))
+        self.uebersetzung = None   # Gruppen-Übersetzung GEVER -> E-Gov (nur mit beiden Gruppen-Exporten)
+        if gruppen_gever is not None or gruppen_egov is not None:
+            if gruppen_gever is None or gruppen_egov is None:
+                raise Abbruch("Für die Übernahme der federführenden Organisationseinheit braucht es die Gruppen-Exporte "
+                              "beider Systeme (GEVER und E-Gov). Es wurde nur einer angegeben.")
+            if gruppen_gever.ist_egov or not gruppen_egov.ist_egov:
+                raise Abbruch("Die Gruppen-Exporte sind vertauscht oder stammen aus demselben System "
+                              "(als GEVER angegeben: %s; als E-Gov angegeben: %s)."
+                              % (gruppen_gever.app_titel, gruppen_egov.app_titel))
+            self.uebersetzung = Gruppenuebersetzung(gruppen_gever, gruppen_egov, gruppen_von_hand)
+        self.ziel_wirksam = {}   # (Nummer, Eigenschaft) -> Zielwert (für die Selbsttests)
+        self.ffoe = Counter()    # Kennzahlen zur federführenden Organisationseinheit
         self.hinweise = []       # (Art, Position, Titel, Spalte, Text)
         self.pos = OrderedDict()
         self.markierungsquellen = Counter()
@@ -839,6 +1049,8 @@ class Abgleich:
     def regel_fuer(self, eigenschaft):
         if eigenschaft in self.belassen:
             return BELASSEN
+        if eigenschaft == "LeadingGroup" and self.uebersetzung is not None:
+            return FEDERFUEHRUNG
         return SPALTENREGELN.get(eigenschaft, BELASSEN)
 
     def bezeichnung(self, eigenschaft):
@@ -854,6 +1066,8 @@ class Abgleich:
         self._berechne_status()
         self._berechne_bemerkung()
         self._uebernehme_metadaten()
+        self._uebernehme_federfuehrung()
+        self._vergleiche_belassene_spalten()
         self._sammle_hinweise()
         self._sammle_aenderungen()
 
@@ -1008,7 +1222,7 @@ class Abgleich:
                 elif eig == "LeadingShortNameSeparator":
                     wert = self.gever.wirksam(p.gever_tid, eig)
                     wert = None if leer(wert) else wert
-                elif regel in (UEBERNEHMEN, INVERTIEREN, BEMERKUNG):
+                elif regel in (UEBERNEHMEN, INVERTIEREN, BEMERKUNG, FEDERFUEHRUNG):
                     wert = None  # wird in den folgenden Schritten gesetzt
                 elif eig == "LeadingGroup":
                     wert = self.gever.wirksam(p.gever_tid, eig) if eig in self.gever.spalte else None
@@ -1218,7 +1432,6 @@ class Abgleich:
         self.eig_uebernehmen = [s.eigenschaft for s in self.egov.spalten
                                 if self.regel_fuer(s.eigenschaft) == UEBERNEHMEN and s.eigenschaft in self.gever.spalte]
         self.egov_wert_bleibt = Counter()   # Eigenschaft -> Anzahl (GEVER leer, E-Gov hat Wert)
-        self.ziel_wirksam = {}              # (Nummer, Eigenschaft) -> Zielwert (für die Selbsttests)
         gemeldet = set()
         for nr in self.von_oben:  # Eltern vor Kindern
             p = self.pos[nr]
@@ -1260,6 +1473,123 @@ class Abgleich:
                     p.regel[eig] = ("Bisheriger wirksamer E-Gov-Wert wird fest gesetzt, damit er sich durch die Änderung "
                                     "der übergeordneten Position nicht ungewollt ändert")
 
+    # -- Federführende Organisationseinheit ---------------------------------------
+    def _uebernehme_federfuehrung(self):
+        """Federführende Organisationseinheit: GEVER-Wert, übersetzt in die Gruppen von E-Gov.
+
+        Nur aktiv, wenn die Gruppen-Exporte beider Systeme vorliegen. Der E-Gov-Wert bleibt stehen, wenn
+          * die GEVER-Gruppe in E-Gov keine Entsprechung hat oder die Entsprechung dort inaktiv ist;
+          * E-Gov eine eigene, nur dort vorhandene Untergruppe der GEVER-Gruppe verwendet (Verfeinerung).
+        """
+        eig = "LeadingGroup"
+        if self.regel_fuer(eig) != FEDERFUEHRUNG or eig not in self.egov.spalte or eig not in self.gever.spalte:
+            return
+        u = self.uebersetzung
+        aliase = Counter(Export.verweis(z.get(eig))[1] for z in self.egov.positionen
+                         if not leer(z.get(eig)) and z.get(eig) != STERN)
+        alias = aliase.most_common(1)[0][0] if aliase else "TenantGroup"
+        spaltenname = self.bezeichnung(eig)
+        ohne, inaktiv = OrderedDict(), OrderedDict()
+        for nr in self.von_oben:
+            p = self.pos[nr]
+            bisher = self.wirksam_alt(p, eig)
+            bisher_tid = Export.verweis(bisher)[0] if not leer(bisher) else None
+            ziel, art = bisher, None
+            if p.gever is not None:
+                wert = self.gever.wirksam(p.gever_tid, eig)
+                if not leer(wert):
+                    gever_tid = Export.verweis(wert)[0]
+                    egov_tid = u.ziel(gever_tid)
+                    if egov_tid is None:
+                        ohne.setdefault(gever_tid, []).append(nr)
+                        p.gesperrt.add(eig)
+                        self.ffoe["nicht übernommen: Gruppe ohne Entsprechung in E-Gov"] += 1
+                    elif not u.egov.aktiv(egov_tid):
+                        inaktiv.setdefault(egov_tid, []).append(nr)
+                        p.gesperrt.add(eig)
+                        self.ffoe["nicht übernommen: Gruppe in E-Gov inaktiv"] += 1
+                    elif bisher_tid and bisher_tid != egov_tid and u.ist_egov_verfeinerung(bisher_tid, egov_tid):
+                        p.gesperrt.add(eig)
+                        self.ffoe["nicht übernommen: E-Gov-eigene Untergruppe bleibt"] += 1
+                        self.hinweis("Federführung: E-Gov-eigene Untergruppe bleibt", p, spaltenname,
+                                     "GEVER: «%s». E-Gov verwendet «%s» – eine nur in E-Gov vorhandene Untergruppe davon. "
+                                     "Sie bleibt erhalten." % (u.gever.kurz(gever_tid), u.egov.kurz(bisher_tid)))
+                    else:
+                        ziel, art = "%s:%s" % (egov_tid, alias), u.eintraege[gever_tid]["art"]
+            self.ziel_wirksam[(nr, eig)] = ziel
+            if gleich(self.wirksam_neu(nr, eig), ziel):
+                if art:
+                    self.ffoe["bereits gleich"] += 1
+                continue
+            p.neu_werte[eig] = None if leer(ziel) else ziel
+            if p.neu:
+                self.ffoe["übernommen: neue Position"] += 1
+                continue
+            if art is None:
+                p.regel[eig] = ("Bisheriger wirksamer E-Gov-Wert wird fest gesetzt, damit er sich durch die Änderung "
+                                "der übergeordneten Position nicht ungewollt ändert")
+                continue
+            self.ffoe["übernommen: in E-Gov bisher leer" if leer(bisher) else "übernommen: in E-Gov bisher andere Gruppe"] += 1
+            p.regel[eig] = "Federführende OE aus GEVER übernommen (Zuordnung der Gruppe: %s)" % art
+            if not leer(bisher) and p.aktiv_neu and not p.kinder:
+                self.hinweis("Federführung ändert an aktiver E-Gov-Position", p, spaltenname,
+                             "Bisher in E-Gov: «%s» → neu aus GEVER: «%s». Bitte prüfen, welche Organisationseinheit "
+                             "richtig ist (falls E-Gov: in GEVER/StrucTool korrigieren oder die Spalte ausnehmen)."
+                             % (u.egov.kurz(bisher_tid), u.egov.kurz(Export.verweis(ziel)[0])))
+        for gever_tid, nummern in ohne.items():
+            vorschlag = (u.eintraege.get(gever_tid) or {}).get("vorschlag")
+            self.hinweise.append((
+                "Federführung: Gruppe ohne Entsprechung", "", "", spaltenname,
+                "Die GEVER-Gruppe «%s» (%s) gibt es in E-Gov nicht. An %d Positionen (%s) bleibt deshalb der bisherige "
+                "E-Gov-Wert. Abhilfe: im Blatt «Gruppen» die entsprechende E-Gov-Gruppe von Hand eintragen%s – oder die "
+                "Gruppe in E-Gov anlegen lassen."
+                % (u.gever.kurz(gever_tid), u.gever.bezeichnung(gever_tid) or gever_tid, len(nummern),
+                   ", ".join(nummern[:8]) + (" …" if len(nummern) > 8 else ""),
+                   " (Vorschlag: übergeordnete Gruppe «%s»)" % u.egov.kurz(vorschlag) if vorschlag else "")))
+        for egov_tid, nummern in inaktiv.items():
+            self.hinweise.append((
+                "Federführung: Gruppe in E-Gov inaktiv", "", "", spaltenname,
+                "Die E-Gov-Gruppe «%s» ist inaktiv und wird deshalb nicht zugewiesen. An %d Positionen (%s) bleibt der "
+                "bisherige E-Gov-Wert." % (u.egov.kurz(egov_tid), len(nummern), ", ".join(nummern[:8]))))
+
+    # -- Spalten, die in E-Gov unverändert bleiben: Vergleich mit GEVER (nur Information) ---------
+    def _vergleiche_belassene_spalten(self):
+        """Stellt für jede Spalte, die in E-Gov unverändert bleibt, den wirksamen GEVER-Wert dem wirksamen
+        Wert der Importdatei gegenüber. Es wird nichts geändert; weicht eine Spalte der Aktenzeichenbildung
+        ab, entsteht ein Hinweis."""
+        self.belassen_vergleich = []
+        for spalte in self.egov.spalten:
+            eig = spalte.eigenschaft
+            if (self.regel_fuer(eig) not in (BELASSEN, SCHLUESSEL)
+                    or eig in ("TransportID", "TopLevelSubjectArea", "ParentSubjectArea")):
+                continue
+            eintrag = {"spalte": spalte, "in_gever": eig in self.gever.spalte, "gleich": 0, "abweichend": 0,
+                       "aktiv": 0, "paare": Counter(), "beispiele": {}}
+            if eintrag["in_gever"]:
+                for nr, p in self.pos.items():
+                    if p.gever is None:
+                        continue
+                    wert_gever, wert_egov = self.gever.wirksam(p.gever_tid, eig), self.wirksam_neu(nr, eig)
+                    if gleich(wert_gever, wert_egov):
+                        eintrag["gleich"] += 1
+                        continue
+                    eintrag["abweichend"] += 1
+                    if p.aktiv_neu:
+                        eintrag["aktiv"] += 1
+                    paar = (kurz(wert_gever) or "(leer)", kurz(wert_egov) or "(leer)")
+                    eintrag["paare"][paar] += 1
+                    eintrag["beispiele"].setdefault(paar, []).append(nr)
+            self.belassen_vergleich.append(eintrag)
+            if eig in AKTENZEICHEN_EIGENSCHAFTEN and eintrag["abweichend"]:
+                paar, anzahl = eintrag["paare"].most_common(1)[0]
+                self.hinweise.append((
+                    "Aktenzeichenbildung weicht ab", "", "", spalte.bezeichnung,
+                    "Bei %d Positionen (%d davon in E-Gov aktiv) ist der wirksame Wert in GEVER ein anderer als in E-Gov, "
+                    "am häufigsten GEVER «%s» gegenüber E-Gov «%s» (z. B. %s). Die Spalte bestimmt die Bildung des "
+                    "Aktenzeichens und wird bewusst nicht automatisch übernommen – bitte fachlich klären."
+                    % (eintrag["abweichend"], eintrag["aktiv"], paar[0], paar[1],
+                       ", ".join(eintrag["beispiele"][paar][:6]))))
+
     # -- Hinweise ---------------------------------------------------------------
     def _sammle_hinweise(self):
         g = self.gever
@@ -1280,7 +1610,8 @@ class Abgleich:
                                  "Titel bisher in E-Gov: «%s» → neu aus GEVER: «%s». Bitte prüfen, welcher "
                                  "Titel richtig ist (falls E-Gov: zuerst in GEVER/StrucTool korrigieren)."
                                  % (anzeige(p.roh_alt("Name:de")), anzeige(p.neu_werte["Name:de"])))
-                if "LeadingGroup" in g.spalte and "LeadingGroup" in self.egov.spalte:
+                if (self.regel_fuer("LeadingGroup") == BELASSEN and "LeadingGroup" in g.spalte
+                        and "LeadingGroup" in self.egov.spalte):
                     ffoe_g = g.wirksam(p.gever_tid, "LeadingGroup")
                     ffoe_e = self.egov.wirksam(p.egov_tid, "LeadingGroup")
                     if not leer(ffoe_g) and not leer(ffoe_e) and not gleich(ffoe_g, ffoe_e) and not p.kinder:
@@ -1299,6 +1630,12 @@ class Abgleich:
                     "Nicht übertragbar", "", "", spalte.bezeichnung,
                     "Diese GEVER-Spalte gibt es in E-Gov nicht (%s). %d Positionen haben einen eigenen Wert, "
                     "häufigste Werte: %s." % (spalte.technisch, len(gefuellt), beispiel)))
+        if self.uebersetzung is None and "LeadingGroup" in g.spalte and "LeadingGroup" in self.egov.spalte:
+            self.hinweise.append((
+                "Federführung nicht übernommen", "", "", self.bezeichnung("LeadingGroup"),
+                "Die federführende Organisationseinheit bleibt, wie sie in E-Gov ist, weil keine Gruppen-Exporte "
+                "angegeben wurden. Mit den Gruppen-Exporten beider Systeme (--gruppen-gever, --gruppen-egov bzw. "
+                "Ablage im Ordner «eingang») wird sie aus GEVER übernommen."))
         for eig, anzahl in self.egov_wert_bleibt.items():
             self.hinweise.append((
                 "E-Gov-Wert bleibt erhalten", "", "", self.bezeichnung(eig),
@@ -1712,9 +2049,33 @@ def selbsttests(abgleich, import_pfad, geaenderte_teile):
                     fehler_bleibt.append("%s/%s: «%s» statt bisher «%s»" % (nr, eig, kurz(ist), kurz(bisher)))
             if not gleich(ist, abgleich.ziel_wirksam.get((nr, eig))):
                 fehler.append("%s/%s: weicht vom berechneten Ziel ab" % (nr, eig))
+    if abgleich.regel_fuer("LeadingGroup") == FEDERFUEHRUNG and "LeadingGroup" in e.spalte:
+        u = abgleich.uebersetzung   # federführende Organisationseinheit über die Gruppen-Übersetzung
+        for nr, p in abgleich.pos.items():
+            ist = aus.wirksam(p.egov_tid, "LeadingGroup")
+            ist_tid = Export.verweis(ist)[0] if not leer(ist) else None
+            if not gleich(ist, abgleich.ziel_wirksam.get((nr, "LeadingGroup"))):
+                fehler.append("%s/LeadingGroup: weicht vom berechneten Ziel ab" % nr)
+            wert_gever = g.wirksam(p.gever_tid, "LeadingGroup") if p.gever is not None else None
+            if p.gever is not None and not leer(wert_gever) and "LeadingGroup" not in p.gesperrt:
+                if ist_tid != u.ziel(Export.verweis(wert_gever)[0]):
+                    fehler.append("%s/LeadingGroup: «%s» statt Entsprechung von «%s»" % (nr, kurz(ist), kurz(wert_gever)))
+            else:
+                bisher = e.wirksam(p.egov_tid, "LeadingGroup") if p.egov is not None else None
+                if not gleich(ist, bisher):
+                    fehler_bleibt.append("%s/LeadingGroup: «%s» statt bisher «%s»" % (nr, kurz(ist), kurz(bisher)))
+            geschrieben = aus.zeile_von_tid[p.egov_tid].get("LeadingGroup")
+            if not leer(geschrieben) and geschrieben != STERN and "LeadingGroup" in p.neu_werte:
+                if Export.verweis(geschrieben)[0] not in u.egov.gruppen or not u.egov.aktiv(Export.verweis(geschrieben)[0]):
+                    fehler.append("%s/LeadingGroup: Gruppe «%s» gibt es in E-Gov nicht oder sie ist inaktiv" % (nr, kurz(geschrieben)))
     test("Aktenführungs-Metadaten: wirksamer Wert in der Importdatei = wirksamer GEVER-Wert", fehler)
     test("Wo GEVER nichts vorgibt (leer, nur in E-Gov, unbekannter Verweis), bleibt der wirksame E-Gov-Wert gleich",
          fehler_bleibt)
+    if abgleich.uebersetzung is not None:
+        ergebnisse.append(("Federführende Organisationseinheit: nur Gruppen, die es in E-Gov gibt und die dort aktiv sind",
+                           not any("LeadingGroup" in text for text in fehler + fehler_bleibt),
+                           "in Ordnung" if not any("LeadingGroup" in text for text in fehler + fehler_bleibt)
+                           else "siehe die beiden Tests oben"))
 
     # T7 Nicht zu übernehmende Spalten bestehender Positionen unverändert
     fehler = []
@@ -2004,6 +2365,16 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
     u.append([Z("Eingaben", S_FETT)])
     u.append(["GEVER-Export (Quelle)", "%s – %s, exportiert %s" % (g.name, g.app_titel, g.export_zeit)])
     u.append(["E-Gov-Export (Ziel/Gerüst)", "%s – %s, exportiert %s" % (e.name, e.app_titel, e.export_zeit)])
+    ueb = a.uebersetzung
+    if ueb is not None:
+        arten = Counter(eintrag["art"] for eintrag in ueb.eintraege.values())
+        u.append(["Gruppen-Exporte (für die federführende OE)", "GEVER: %s (exportiert %s) | E-Gov: %s (exportiert %s)"
+                  % (ueb.gever.name, ueb.gever.export_zeit, ueb.egov.name, ueb.egov.export_zeit)])
+        u.append(["Gruppen-Übersetzung GEVER → E-Gov", "%d GEVER-Gruppen – %s"
+                  % (len(ueb.eintraege), "; ".join("%s: %d" % (art, n) for art, n in arten.most_common()))])
+    else:
+        u.append(["Gruppen-Exporte (für die federführende OE)",
+                  "nicht angegeben – die federführende Organisationseinheit bleibt, wie sie in E-Gov ist"])
     u.append(["Berücksichtigte Entscheide", "%d" % len([p for p in a.konflikte if p.entscheid])])
     u.append(["Erzeugt am", zeitpunkt.strftime("%d.%m.%Y %H:%M")])
     u.append(["Importdatei", import_name if alle_tests_ok else "– (nicht erzeugt)"])
@@ -2024,6 +2395,8 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
     u.append(["Bestehende Positionen, die deaktiviert werden", len(deaktivieren)])
     u.append(["Geänderte Zellen in bestehenden Positionen", len(a.aenderungen)])
     u.append(["Bestehende Positionen mit mindestens einer Änderung", len(set(x["pos"].nr for x in a.aenderungen))])
+    for text, anzahl in sorted(a.ffoe.items()):
+        u.append(["Federführende OE – " + text, anzahl])
     u.append(["Offene Entscheide (Konflikte)", Z(len(a.offene_konflikte), S_WARNUNG if a.offene_konflikte else S_GUT)])
     u.append(["Hinweise", len(a.hinweise)])
     u.append([])
@@ -2035,6 +2408,8 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
     for titel, text in [
         ("Entscheide", "Konfliktfälle, die das Werkzeug nicht selbst entscheiden darf. In der gelben Spalte «Entscheid» "
                        "auswählen, speichern und das Werkzeug mit diesem Bericht erneut starten."),
+        ("Gruppen", "Übersetzung der Organisationseinheiten GEVER → E-Gov (nur mit Gruppen-Exporten). Fehlende "
+                    "Entsprechungen in der gelben Spalte von Hand eintragen."),
         ("Statusänderungen", "Alle Positionen, bei denen sich «Aktiv» oder «Auswahl möglich» in E-Gov ändert, sowie neue Positionen."),
         ("Positionen", "Alle Positionen mit GEVER-Zustand, E-Gov-Zustand vorher/nachher und Begründung."),
         ("Änderungsmuster", "Verdichtete Sicht: welche Wertänderung kommt wie oft vor (zum schnellen Plausibilisieren)."),
@@ -2042,6 +2417,7 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
         ("Neue Positionen", "Zeilen, die in E-Gov neu angelegt werden."),
         ("Nur in E-Gov", "Positionen, die es im GEVER-OS nicht gibt. Sie bleiben unverändert."),
         ("Hinweise", "Auffälligkeiten und Informationen, die nicht automatisch übertragen werden."),
+        ("Systemspezifisch", "Spalten, die in E-Gov unverändert bleiben: Wo weicht GEVER wirksam ab? (nur Information)"),
         ("Spaltenregeln", "Welche Spalte wie behandelt wird."),
     ]:
         u.append([titel, text])
@@ -2059,6 +2435,49 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
                        "Position bleibt in E-Gov unverändert", Z(p.entscheid or "", S_EINGABE),
                        Z(p.entscheid_bemerkung or "", S_EINGABE)])
     mappe.blatt("Entscheide", zeilen, [11, 42, 9, 52, 44, 30, 30, 18, 40], auswahl=(7, ENTSCHEID_WERTE), textspalten=(0,))
+
+    # ---- Gruppen (Übersetzungsbibliothek) ----------------------------------------
+    if ueb is not None:
+        im_os_gever = Counter(Export.verweis(g.wirksam(tid, "LeadingGroup"))[0] for tid in g.zeile_von_tid
+                              if not leer(g.wirksam(tid, "LeadingGroup")))
+        im_os_egov = Counter(Export.verweis(e.wirksam(tid, "LeadingGroup"))[0] for tid in e.zeile_von_tid
+                             if not leer(e.wirksam(tid, "LeadingGroup")))
+        zeilen = [["Kurzbezeichnung GEVER", "Bezeichnung GEVER", "TransportID GEVER", "In GEVER aktiv",
+                   "Im GEVER-OS federführend (Positionen)", "Zuordnung", "Kurzbezeichnung E-Gov", "Bezeichnung E-Gov",
+                   "TransportID E-Gov", "In E-Gov aktiv", "Vorschlag (übergeordnete Gruppe)", "E-Gov-Gruppe von Hand",
+                   "Bemerkung"]]
+
+        def reihenfolge(tid):
+            eintrag = ueb.eintraege[tid]
+            return (0 if eintrag["ziel"] is None and im_os_gever.get(tid) else 1, ueb.gever.kurz(tid).lower())
+
+        for tid in sorted(ueb.eintraege, key=reihenfolge):
+            eintrag = ueb.eintraege[tid]
+            ziel = eintrag["ziel"]
+            if ziel is None:
+                stil = S_WARNUNG if im_os_gever.get(tid) else S_NORMAL
+            elif eintrag["art"] == ueb.GLEICHE_ID:
+                stil = S_NORMAL
+            else:
+                stil = S_INFO
+            bemerkung = ""
+            if ziel is None and im_os_gever.get(tid):
+                bemerkung = "Wird im OS verwendet, hat in E-Gov aber keine Entsprechung: bitte zuordnen."
+            elif ziel is not None and not ueb.egov.aktiv(ziel):
+                bemerkung = "Die E-Gov-Gruppe ist inaktiv und wird nicht zugewiesen."
+            zeilen.append([ueb.gever.kurz(tid), ueb.gever.bezeichnung(tid), tid, ja_nein(ueb.gever.aktiv(tid)),
+                           im_os_gever.get(tid, 0), Z(eintrag["art"], stil),
+                           ueb.egov.kurz(ziel) if ziel else "", ueb.egov.bezeichnung(ziel) if ziel else "", ziel or "",
+                           ja_nein(ueb.egov.aktiv(ziel)) if ziel else "",
+                           ueb.egov.kurz(eintrag["vorschlag"]) if eintrag["vorschlag"] else "",
+                           Z(eintrag["eingabe"], S_EINGABE), bemerkung])
+        for tid in sorted(ueb.egov.gruppen, key=lambda t: ueb.egov.kurz(t).lower()):
+            if tid in ueb.ziele:
+                continue
+            zeilen.append(["", "", "", "", "", Z("nur in E-Gov", S_GRAU), ueb.egov.kurz(tid), ueb.egov.bezeichnung(tid), tid,
+                           ja_nein(ueb.egov.aktiv(tid)), "", "",
+                           "Im E-Gov-OS federführend an %d Positionen." % im_os_egov[tid] if im_os_egov.get(tid) else ""])
+        mappe.blatt("Gruppen", zeilen, [24, 44, 40, 10, 14, 34, 24, 44, 40, 10, 22, 24, 60], textspalten=(2, 8, 11))
 
     # ---- Statusänderungen -------------------------------------------------------
     zeilen = [["Position", "Titel", "Art", "Führung laut GEVER", "Aktiv vorher", "Aktiv nachher",
@@ -2161,6 +2580,26 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
         zeilen.append([art, nr, titel, spalte, text])
     mappe.blatt("Hinweise", zeilen, [32, 11, 40, 28, 120], textspalten=(1,))
 
+    # ---- Systemspezifisch (Spalten, die in E-Gov unverändert bleiben) -------------
+    zeilen = [["Spalte", "Bezeichnung in E-Gov", "Bezeichnung in GEVER", "Regel", "Bestimmt das Aktenzeichen",
+               "Positionen wirksam gleich", "Positionen wirksam abweichend", "davon in E-Gov aktiv",
+               "Häufigste Abweichungen (GEVER → E-Gov: Anzahl)", "Beispiele"]]
+    for eintrag in a.belassen_vergleich:
+        spalte = eintrag["spalte"]
+        eig = spalte.eigenschaft
+        if not eintrag["in_gever"]:
+            zeilen.append([spalte.buchstabe, spalte.bezeichnung, "– (in GEVER nicht vorhanden)", a.regel_fuer(eig), "", "", "",
+                           "", "", ""])
+            continue
+        paare = eintrag["paare"].most_common(4)
+        zeilen.append([spalte.buchstabe, spalte.bezeichnung, g.spalte[eig].bezeichnung, a.regel_fuer(eig),
+                       "Ja" if eig in AKTENZEICHEN_EIGENSCHAFTEN else "", eintrag["gleich"],
+                       Z(eintrag["abweichend"], S_WARNUNG if eintrag["abweichend"] else S_GUT), eintrag["aktiv"],
+                       "\n".join("%s → %s: %d" % (paar[0], paar[1], n) for paar, n in paare)
+                       + ("\n…" if len(eintrag["paare"]) > 4 else ""),
+                       ", ".join(eintrag["beispiele"][paare[0][0]][:8]) if paare else ""])
+    mappe.blatt("Systemspezifisch", zeilen, [8, 40, 40, 18, 12, 12, 12, 10, 70, 50])
+
     # ---- Spaltenregeln ----------------------------------------------------------
     erklaerung = {
         SCHLUESSEL: "Identität/Struktur: bei bestehenden Positionen bleibt der E-Gov-Wert (TransportID erhalten); bei neuen Positionen aus GEVER abgeleitet.",
@@ -2168,6 +2607,8 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
         BEMERKUNG: "«Beschreibung Position» aus GEVER, ohne den Hinweis auf die Fachapplikation E-Gov.",
         UEBERNEHMEN: "Aktenführungs-Metadatum: wirksamer GEVER-Wert wird übernommen (leerer GEVER-Wert löscht nichts).",
         BELASSEN: "Systemspezifisch: E-Gov-Wert bleibt unverändert; neue Positionen erhalten den E-Gov-Standard.",
+        FEDERFUEHRUNG: "Aus GEVER, übersetzt über das Blatt «Gruppen». Der E-Gov-Wert bleibt, wenn die Gruppe in E-Gov "
+                       "fehlt oder E-Gov eine eigene Untergruppe verwendet.",
     }
     je_spalte = Counter(x["eig"] for x in a.aenderungen)
     zeilen = [["Spalte", "Bezeichnung in E-Gov", "Bezeichnung in GEVER", "Technischer Name (E-Gov)", "Regel", "Erklärung",
@@ -2193,34 +2634,52 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
 # =============================================================================
 
 def finde_eingaben(ordner):
-    """Sucht im Ordner je einen GEVER- und E-Gov-Export sowie optional einen Prüfbericht mit Entscheiden."""
-    gever, egov, berichte = [], [], []
+    """Sucht im Ordner die Eingabedateien und erkennt selbst, welche Datei was ist.
+
+    Pflicht: je ein Export des Ordnungssystems aus GEVER und aus E-Gov.
+    Freiwillig: je ein Export der Gruppen aus beiden Systemen (für die federführende Organisationseinheit) und
+    ein Prüfbericht eines früheren Laufs (Entscheide, von Hand zugeordnete Gruppen).
+    Liefert ein dict mit den Schlüsseln gever, egov, bericht, gruppen_gever, gruppen_egov.
+    """
+    gefunden = {"gever": [], "egov": [], "gruppen_gever": [], "gruppen_egov": []}
+    berichte = []
     for pfad in sorted(Path(ordner).glob("*.xlsx")):
         if pfad.name.startswith("~$"):
             continue
         try:
             mappe = Arbeitsmappe(pfad)
+            if "Entscheide" in mappe.blattnamen():
+                berichte.append(pfad)
+                continue
+            bezeichner = lese_inhalt(mappe)[2]
+            if bezeichner == "GroupTransportChannel":
+                gefunden["gruppen_egov" if Gruppenexport(pfad).ist_egov else "gruppen_gever"].append(pfad)
+            else:
+                gefunden["egov" if Export(pfad).ist_egov else "gever"].append(pfad)
         except Abbruch:
             continue
-        if "Entscheide" in mappe.blattnamen():
-            berichte.append(pfad)
-            continue
-        try:
-            export = Export(pfad)
-        except Abbruch:
-            continue
-        (egov if export.ist_egov else gever).append(pfad)
-    if len(gever) != 1 or len(egov) != 1:
+    if len(gefunden["gever"]) != 1 or len(gefunden["egov"]) != 1:
         raise Abbruch(
             "Im Ordner «%s» müssen genau ein GEVER-Export und genau ein E-Gov-Export liegen "
             "(gefunden: %d GEVER, %d E-Gov). Bitte alte Dateien entfernen oder die Dateien mit --gever und --egov angeben."
-            % (ordner, len(gever), len(egov)))
-    bericht = max(berichte, key=lambda p: p.stat().st_mtime) if berichte else None
-    return gever[0], egov[0], bericht
+            % (ordner, len(gefunden["gever"]), len(gefunden["egov"])))
+    if len(gefunden["gruppen_gever"]) > 1 or len(gefunden["gruppen_egov"]) > 1:
+        raise Abbruch("Im Ordner «%s» liegen mehrere Gruppen-Exporte desselben Systems (GEVER: %d, E-Gov: %d). "
+                      "Bitte alte Dateien entfernen." % (ordner, len(gefunden["gruppen_gever"]), len(gefunden["gruppen_egov"])))
+    if len(gefunden["gruppen_gever"]) != len(gefunden["gruppen_egov"]):
+        raise Abbruch("Im Ordner «%s» liegt nur ein Gruppen-Export (%s). Für die Übernahme der federführenden "
+                      "Organisationseinheit braucht es die Gruppen-Exporte beider Systeme – oder keinen."
+                      % (ordner, "GEVER" if gefunden["gruppen_gever"] else "E-Gov"))
+    return {
+        "gever": gefunden["gever"][0], "egov": gefunden["egov"][0],
+        "bericht": max(berichte, key=lambda p: p.stat().st_mtime) if berichte else None,
+        "gruppen_gever": gefunden["gruppen_gever"][0] if gefunden["gruppen_gever"] else None,
+        "gruppen_egov": gefunden["gruppen_egov"][0] if gefunden["gruppen_egov"] else None,
+    }
 
 
 def lauf(gever_pfad, egov_pfad, ausgabe, entscheide_pfad=None, erlaubte_referenzen=(), zeitpunkt=None, melde=print,
-         belassen=()):
+         belassen=(), gruppen_gever_pfad=None, gruppen_egov_pfad=None):
     zeitpunkt = zeitpunkt or dt.datetime.now()
     ausgabe = Path(ausgabe)
     ausgabe.mkdir(parents=True, exist_ok=True)
@@ -2232,8 +2691,20 @@ def lauf(gever_pfad, egov_pfad, ausgabe, entscheide_pfad=None, erlaubte_referenz
     if entscheide_pfad:
         melde("Lese Entscheide:    %s" % entscheide_pfad)
         entscheide = lese_entscheide(entscheide_pfad)
+    gruppen_gever = gruppen_egov = None
+    gruppen_von_hand = {}
+    if gruppen_gever_pfad or gruppen_egov_pfad:
+        if not (gruppen_gever_pfad and gruppen_egov_pfad):
+            raise Abbruch("Bitte die Gruppen-Exporte beider Systeme angeben (--gruppen-gever und --gruppen-egov) oder keinen.")
+        melde("Lese Gruppen GEVER: %s" % gruppen_gever_pfad)
+        gruppen_gever = Gruppenexport(gruppen_gever_pfad)
+        melde("Lese Gruppen E-Gov: %s" % gruppen_egov_pfad)
+        gruppen_egov = Gruppenexport(gruppen_egov_pfad)
+        if entscheide_pfad:
+            gruppen_von_hand = lese_gruppenzuordnung(entscheide_pfad)
     melde("Gleiche ab ...")
-    abgleich = Abgleich(gever, egov, entscheide, erlaubte_referenzen, belassen)
+    abgleich = Abgleich(gever, egov, entscheide, erlaubte_referenzen, belassen,
+                        gruppen_gever, gruppen_egov, gruppen_von_hand)
     stempel = zeitpunkt.strftime("%Y%m%d_%H%M%S")
     import_pfad = ausgabe / ("AN_EGOV_IMPORT_%s.xlsx" % stempel)
     bericht_pfad = ausgabe / ("Pruefbericht_%s.xlsx" % stempel)
@@ -2254,13 +2725,17 @@ def hauptprogramm(argumente=None):
                     "Acta Nova E-Gov sowie einen Prüfbericht.")
     parser.add_argument("--gever", help="Excel-Export des Ordnungssystems aus Acta Nova GEVER (Quelle)")
     parser.add_argument("--egov", help="Excel-Export des Ordnungssystems aus Acta Nova E-Gov (Ziel/Gerüst)")
-    parser.add_argument("--entscheide", help="Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide»")
+    parser.add_argument("--entscheide", help="Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide» "
+                                             "(und gegebenenfalls von Hand zugeordneten Gruppen im Blatt «Gruppen»)")
+    parser.add_argument("--gruppen-gever", help="Export der Gruppen aus Acta Nova GEVER (freiwillig; zusammen mit "
+                                                "--gruppen-egov wird die federführende Organisationseinheit übernommen)")
+    parser.add_argument("--gruppen-egov", help="Export der Gruppen aus Acta Nova E-Gov (freiwillig)")
     parser.add_argument("--ausgabe", help="Ordner für Importdatei und Prüfbericht (Standard: Unterordner «ausgabe»)")
     parser.add_argument("--referenz-erlauben", action="append", default=[], metavar="WERT",
                         help="Technischen GEVER-Wert freigeben, der im E-Gov-Export nicht vorkommt (mehrfach möglich)")
     parser.add_argument("--belassen", action="append", default=[], metavar="EIGENSCHAFT",
-                        help="Aktenführungs-Metadatum ausnahmsweise NICHT aus GEVER übernehmen, z. B. "
-                             "PublicDisclosureIntention (mehrfach möglich)")
+                        help="Eigenschaft ausnahmsweise NICHT aus GEVER übernehmen, z. B. PublicDisclosureIntention "
+                             "oder LeadingGroup (mehrfach möglich)")
     parser.add_argument("--version", action="version", version="os_abgleich.py " + VERSION)
     args = parser.parse_args(argumente)
     for strom in (sys.stdout, sys.stderr):   # Umlaute/Sonderzeichen dürfen die Ausgabe nie abbrechen lassen
@@ -2273,13 +2748,18 @@ def hauptprogramm(argumente=None):
     try:
         if args.gever and args.egov:
             gever_pfad, egov_pfad, entscheide_pfad = args.gever, args.egov, args.entscheide
+            gruppen_gever_pfad, gruppen_egov_pfad = args.gruppen_gever, args.gruppen_egov
         elif args.gever or args.egov:
             raise Abbruch("Bitte entweder beide Dateien (--gever und --egov) angeben oder keine.")
         else:
-            gever_pfad, egov_pfad, gefunden = finde_eingaben(basis / "eingang")
-            entscheide_pfad = args.entscheide or gefunden
+            gefunden = finde_eingaben(basis / "eingang")
+            gever_pfad, egov_pfad = gefunden["gever"], gefunden["egov"]
+            entscheide_pfad = args.entscheide or gefunden["bericht"]
+            gruppen_gever_pfad = args.gruppen_gever or gefunden["gruppen_gever"]
+            gruppen_egov_pfad = args.gruppen_egov or gefunden["gruppen_egov"]
         ergebnis = lauf(gever_pfad, egov_pfad, args.ausgabe or (basis / "ausgabe"), entscheide_pfad,
-                        args.referenz_erlauben, belassen=args.belassen)
+                        args.referenz_erlauben, belassen=args.belassen,
+                        gruppen_gever_pfad=gruppen_gever_pfad, gruppen_egov_pfad=gruppen_egov_pfad)
     except Abbruch as fehler:
         print("\nABBRUCH: %s" % fehler, file=sys.stderr)
         if interaktiv:
@@ -2291,6 +2771,12 @@ def hauptprogramm(argumente=None):
     print("Neue Positionen für E-Gov:       %d" % len(a.neue))
     print("Geänderte Zellen:                %d" % len(a.aenderungen))
     print("Offene Entscheide (Konflikte):   %d" % len(a.offene_konflikte))
+    if a.uebersetzung is None:
+        print("Federführende OE:                bleibt wie in E-Gov (keine Gruppen-Exporte angegeben)")
+    else:
+        offen = sum(1 for eintrag in a.uebersetzung.eintraege.values() if eintrag["ziel"] is None)
+        print("Federführende OE:                aus GEVER; %d von %d GEVER-Gruppen in E-Gov zugeordnet"
+              % (len(a.uebersetzung.eintraege) - offen, len(a.uebersetzung.eintraege)))
     print("Hinweise:                        %d" % len(a.hinweise))
     print()
     for name, ok, detail in ergebnis["tests"]:

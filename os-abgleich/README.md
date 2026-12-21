@@ -23,12 +23,14 @@ Das Werkzeug ändert nichts in Acta Nova. Importiert wird von Hand, nach Kontrol
 | [docs/01_Analyse.md](docs/01_Analyse.md) | Was in den Exporten steckt: Aufbau, TransportIDs, Metadaten, Unstimmigkeiten |
 | [docs/02_Loesungsvorschlag.md](docs/02_Loesungsvorschlag.md) | Vorgeschlagene Regeln, Ergebnis, offene Entscheide, Annahmen, Betriebsvarianten |
 | [docs/03_Anleitung_Schritt_fuer_Schritt.md](docs/03_Anleitung_Schritt_fuer_Schritt.md) | Anleitung für Anwenderinnen und Anwender (Entwurf) |
+| [docs/04_Systemspezifische_Technik.md](docs/04_Systemspezifische_Technik.md) | Welche Spalten in E-Gov bleiben und warum; Übersetzung der Gruppen für die federführende Organisationseinheit |
 
 ## Schnellstart
 
 Voraussetzung: Python 3.8 oder neuer. Es werden keine Zusatzpakete benötigt.
 
-1. Die beiden Exporte **unverändert** in den Ordner `eingang` legen.
+1. Die beiden Exporte des Ordnungssystems **unverändert** in den Ordner `eingang` legen (freiwillig zusätzlich die
+   Gruppen-Exporte beider Systeme, dann wird auch die federführende Organisationseinheit übernommen).
 2. Unter Windows `OS-Abgleich starten.cmd` doppelklicken – oder:
 
 ```bash
@@ -40,15 +42,16 @@ python os_abgleich.py
 Mit ausdrücklichen Angaben:
 
 ```bash
-python os_abgleich.py --gever GEVER.xlsx --egov EGOV.xlsx --entscheide Pruefbericht_alt.xlsx --ausgabe ausgabe
+python os_abgleich.py --gever GEVER.xlsx --egov EGOV.xlsx --gruppen-gever GRUPPEN_GEVER.xlsx --gruppen-egov GRUPPEN_EGOV.xlsx --entscheide Pruefbericht_alt.xlsx --ausgabe ausgabe
 ```
 
 | Option | Bedeutung |
 |---|---|
 | `--gever`, `--egov` | die beiden Exporte (sonst: Ordner `eingang`) |
-| `--entscheide` | Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide» |
+| `--gruppen-gever`, `--gruppen-egov` | Exporte der Gruppen beider Systeme (freiwillig, nur gemeinsam): die federführende Organisationseinheit wird aus GEVER übernommen |
+| `--entscheide` | Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide» (und von Hand zugeordneten Gruppen im Blatt «Gruppen») |
 | `--ausgabe` | Zielordner (Standard: `ausgabe`) |
-| `--belassen EIGENSCHAFT` | ein Aktenführungs-Metadatum ausnahmsweise nicht übernehmen, z. B. `PublicDisclosureIntention` |
+| `--belassen EIGENSCHAFT` | eine Eigenschaft ausnahmsweise nicht übernehmen, z. B. `PublicDisclosureIntention` oder `LeadingGroup` |
 | `--referenz-erlauben WERT` | technischen GEVER-Wert freigeben, der im E-Gov-Export nicht vorkommt |
 
 ## Aufbau

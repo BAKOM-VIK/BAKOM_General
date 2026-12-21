@@ -1,6 +1,6 @@
 # Lösungsvorschlag «OS-Abgleich GEVER → E-Gov»
 
-Stand: 2. Dezember 2026 · Status: **Vorschlag zur Prüfung** (Human in the loop) – noch keine freigegebene Lösung.
+Stand: 21. Dezember 2026 · Status: **Vorschlag zur Prüfung** (Human in the loop) – noch keine freigegebene Lösung.
 
 Grundlage ist die [Analyse der Exporte](01_Analyse.md). Dieses Dokument beschreibt
 
@@ -90,9 +90,18 @@ Methode), Aufbewahrungsfrist, Aussonderungsfrist, Schutzfristkategorie, Öffentl
 
 ### R5 – Systemspezifisches bleibt, wie es ist
 
-Trennzeichen, Geschäftszeichenbildung, Vorlagen, federführende Organisationseinheit, Gültig von/bis usw. werden bei
-bestehenden Positionen nie verändert, ebenso die Blätter «Inhalt», «Ordnungspositionshierarchie» und
-«Ordnungssystem (Standardeinstellung)».
+Trennzeichen, Geschäftszeichenbildung, Vorlagen, Gültig von/bis usw. werden bei bestehenden Positionen nie verändert,
+ebenso die Blätter «Inhalt», «Ordnungspositionshierarchie» und «Ordnungssystem (Standardeinstellung)». Der
+Prüfbericht zeigt im Blatt «Systemspezifisch», wo GEVER bei diesen Spalten wirksam abweicht; betrifft das die Bildung
+des Aktenzeichens, entsteht ein eigener Hinweis. Begründung je Spalte:
+[04_Systemspezifische_Technik.md](04_Systemspezifische_Technik.md).
+
+### R5a – Federführende Organisationseinheit (nur mit Gruppen-Exporten)
+
+Ohne weitere Angaben bleibt die federführende OE, wie sie in E-Gov ist. Werden zusätzlich die **Gruppen-Exporte beider
+Systeme** mitgegeben, wird sie aus GEVER übernommen und dabei über eine Übersetzungstabelle der Gruppen
+(Blatt «Gruppen») in die Gruppen von E-Gov übersetzt. Der E-Gov-Wert bleibt, wenn die Gruppe in E-Gov fehlt oder
+inaktiv ist oder wenn E-Gov eine eigene Untergruppe der GEVER-Gruppe verwendet.
 
 ### R6 – Neue Positionen
 
@@ -148,6 +157,12 @@ Geänderte Zellen nach Spalte (in Klammern: davon an Positionen, die in E-Gov ak
 
 Die vollständige Liste (jede Zelle, vorher/nachher, Regel) steht im Prüfbericht.
 
+**Mit den Gruppen-Exporten vom 02.12.2026** kommen 242 Zellen der Spalte «Federführende Organisationseinheit» dazu
+(971 statt 729 Zellen, 526 statt 521 Positionen): 235 bisher leere Zellen – fast nur Strukturknoten – erhalten die
+Gruppe aus GEVER, an 6 Positionen wechselt die Gruppe, und bei 163.5 (gibt es nur in E-Gov) wird der bisher geerbte
+Wert «leer» fest eingetragen, damit er sich durch die Änderung an 163 nicht ändert. 26 der 27 neuen Positionen
+werden mit federführender OE angelegt. Einzelheiten: [04_Systemspezifische_Technik.md](04_Systemspezifische_Technik.md), Kapitel 5.
+
 ---
 
 ## 4. Human in the loop
@@ -158,12 +173,14 @@ Die vollständige Liste (jede Zelle, vorher/nachher, Regel) steht im Prüfberich
 |---|---|
 | Übersicht | Eingaben, Kennzahlen, Ergebnis der Selbsttests |
 | **Entscheide** | Konfliktfälle mit gelber Spalte «Entscheid» (Auswahlliste) |
+| **Gruppen** | nur mit Gruppen-Exporten: Übersetzung der Organisationseinheiten GEVER → E-Gov, gelbe Spalte für Zuordnungen von Hand |
 | Statusänderungen | alle Änderungen an «Aktiv» / «Auswahl möglich» und alle neuen Positionen |
 | Positionen | alle Positionen mit Zustand GEVER, E-Gov vorher/nachher, Begründung |
 | Änderungsmuster | verdichtet: welche Wertänderung kommt wie oft vor |
 | Zelländerungen | jede geänderte Zelle |
 | Neue Positionen / Nur in E-Gov | die betreffenden Positionen |
 | Hinweise | Auffälligkeiten, nicht Übertragbares, Nacharbeiten |
+| Systemspezifisch | Spalten, die in E-Gov bleiben: wo weicht GEVER wirksam ab? |
 | Spaltenregeln | welche Spalte wie behandelt wird |
 
 ### 4.2 Entscheide
@@ -196,7 +213,7 @@ K6 in GEVER Strukturknoten, in E-Gov aktive Endposition.
 | E2 | **Öffentlichkeitsstatus:** GEVER (fast überall «Zu prüfen») würde 274 differenziertere E-Gov-Werte überschreiben, 45 davon an aktiven Positionen. | Fachlich klären, welcher Stand gilt. Bis dahin Spalte ausnehmen (`--belassen PublicDisclosureIntention`). |
 | E3 | **«Archivwürdigkeit Begründung»** bedeutet in GEVER «Beschreibung Methode». An 27 Positionen würde die Sampling-Regel den Begründungstext ersetzen (208 Begründungen bleiben). | Übernehmen – die Sampling-Regel wird bei der Aussonderung gebraucht. |
 | E4 | **Nicht übertragbare GEVER-Angaben** («Methode Sampling / Selektion» an 36 Positionen, «Beschreibung Dossierbildung»). | Vorerst weglassen. Alternative: Methode dem Text voranstellen («Sampling: jedes 100. Dossier»). |
-| E5 | **Federführende Organisationseinheit** wird nicht übernommen (systemspezifisch; an E-Gov-geführten Positionen weichen 314.1, 314.2, 583.21 ab). | So belassen. |
+| E5 | **Federführende Organisationseinheit:** ohne Gruppen-Exporte bleibt sie wie in E-Gov; mit Gruppen-Exporten wird sie aus GEVER übernommen. Offen sind zwei Gruppen ohne Entsprechung in E-Gov und die Frage RA-AR oder RA-RM bei 583.2x. | Mit Gruppen-Exporten arbeiten; offene Punkte S1–S4 in [04_Systemspezifische_Technik.md](04_Systemspezifische_Technik.md). |
 | E6 | **Datenschutzstufe «ConfidentialMinimum»** (10 Positionen unter 11 «Personal») ist im E-Gov-Export nicht nachweisbar. | Bei BIT klären, ob der Wert in E-Gov existiert; dann freigeben. Die Positionen sind in E-Gov inaktiv. |
 | E7 | **Titel an aktiven E-Gov-Positionen** ändern sich: 531.1 «Amateurfunk RTG/RTF» → «Ausweis Amateurfunk», 452.11 (Schreibweise). | Prüfen, welcher Titel richtig ist; falls E-Gov, zuerst in GEVER/StrucTool korrigieren. |
 | E8 | **15 Positionen nur in E-Gov** (032.0–032.9, 080.1, 163.4, 163.5, 281.17, 321.6, 92, 98). | Ins OS aufnehmen oder in E-Gov bereinigen; der Abgleich fasst sie nicht an. |
@@ -219,6 +236,7 @@ Der Import selbst konnte nicht getestet werden. Der Vorschlag beruht auf folgend
 | A4 | Neue Positionen lassen sich per Import mit vorgegebener TransportID anlegen. | 27 neue, inaktive Positionen vorhanden. |
 | A5 | Bestehende Dossiers behalten ihre Metadaten; die Positionswerte gelten für neu eröffnete Dossiers. | Stichprobe an einem bestehenden Dossier. |
 | A6 | Ein Re-Import des ursprünglichen E-Gov-Exports stellt die alten Werte wieder her (Rückweg). | In der Testumgebung ausprobieren. |
+| A7 | Eine federführende OE an Strukturknoten hat in E-Gov keine Nebenwirkung auf Zugriffe oder Abläufe (nur mit Gruppen-Exporten relevant). | Stichprobe an einem aktiven Knoten, z. B. 45: Sehen und nutzen die bisherigen Benutzer die Unterpositionen wie zuvor? |
 
 **Vorschlag für den Test:** Import zuerst in einer E-Gov-Test-/Abnahmeumgebung. Danach neuen E-Gov-Export ziehen
 und den Abgleich nochmals laufen lassen: Er muss **0 geänderte Zellen und 0 neue Positionen** melden. Dieser
@@ -246,12 +264,14 @@ Die Regeln sind in allen Varianten dieselben; es geht nur darum, **wo** sie ausg
 
 ## 8. Qualitätssicherung des Prototyps
 
-- **13 Selbsttests bei jedem Lauf:** Die erzeugte Importdatei wird wieder eingelesen und geprüft (u. a. TransportIDs
-  und Struktur erhalten, alle GEVER-Positionen vorhanden, wirksame Metadaten = GEVER, systemspezifische Spalten
-  unverändert, genau die gemeldeten Zellen geändert, Invertierungsregeln, Datentypen, übrige Dateiteile bytegenau).
-  Schlägt ein Test fehl, wird **keine** Importdatei abgelegt.
-- **25 automatische Tests** mit künstlichen Mini-Exporten (`tests/`), u. a. Entscheid-Kreislauf, Vererbung,
-  unbekannte Verweise, verschobene Positionen, vertauschte Dateien, Wiederholbarkeit (zweiter Lauf ändert nichts).
+- **13 Selbsttests bei jedem Lauf** (14 mit Gruppen-Exporten): Die erzeugte Importdatei wird wieder eingelesen und
+  geprüft (u. a. TransportIDs und Struktur erhalten, alle GEVER-Positionen vorhanden, wirksame Metadaten = GEVER,
+  systemspezifische Spalten unverändert, genau die gemeldeten Zellen geändert, Invertierungsregeln, Datentypen,
+  übrige Dateiteile bytegenau, nur in E-Gov vorhandene und aktive Gruppen). Schlägt ein Test fehl, wird **keine**
+  Importdatei abgelegt.
+- **38 automatische Tests** mit künstlichen Mini-Exporten (`tests/`), u. a. Entscheid-Kreislauf, Vererbung,
+  unbekannte Verweise, verschobene Positionen, vertauschte Dateien, Gruppen-Übersetzung samt Zuordnung von Hand,
+  Wiederholbarkeit (zweiter Lauf ändert nichts).
 - **Gegenkontrolle** der echten Importdatei mit einem unabhängigen Excel-Leser (openpyxl), Prüfung gegen das
   Office-Open-XML-Schema und Öffnen in LibreOffice.
 
@@ -267,7 +287,7 @@ Die Regeln sind in allen Varianten dieselben; es geht nur darum, **wo** sie ausg
 
 ## 10. Nächste Schritte
 
-1. Prüfbericht durchsehen, Entscheide E1–E12 treffen.
+1. Prüfbericht durchsehen, Entscheide E1–E12 und S1–S8 treffen.
 2. Konflikte möglichst in GEVER/StrucTool bereinigen, neu exportieren, Abgleich wiederholen.
 3. Testimport in einer E-Gov-Testumgebung, Annahmen A1–A6 bestätigen, Kontrolllauf.
 4. Betriebsvariante festlegen; danach die [Schritt-für-Schritt-Anleitung](03_Anleitung_Schritt_fuer_Schritt.md)
