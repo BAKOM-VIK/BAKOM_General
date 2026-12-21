@@ -384,7 +384,7 @@ Aktiv-Zustand). Das Blatt «Rolle» mit den Benutzerkennungen wird nicht ausgewe
 | S5 | Die maximale Verschachtelungstiefe 5 gilt neu auch in E-Gov. Einverstanden? | Vor dem Import prüfen, ob E-Gov tiefer verschachtelte Dossiers hat. Sonst so belassen; andernfalls `--belassen MaxSubFileNestingLevelForFile`. |
 | S6 | Trennzeichen bei 584 / 584.x in GEVER leer. | In GEVER prüfen und korrigieren. |
 | S7 | Die Gruppen-Exporte enthalten 3592 bzw. 1629 Rollenzeilen mit Benutzerkennungen. | Für den Abgleich nicht nötig: künftig ohne Rollen exportieren (in den vorliegenden Exporten ist die Option `IncludeRoles` gesetzt). |
-| S8 | In E-Gov ist an einer Position die dort inaktive Gruppe `BAKOM-MP-FS` federführend. | In E-Gov bzw. im OS bereinigen. |
+| S8 | In E-Gov ist an Position **321.6 «Finanzhilfe COVID-19»** die Gruppe `BAKOM-MP-FS` «Sektion Finanzen und Statistik» federführend, die in E-Gov (und in GEVER) inaktiv ist. Die Position gibt es nur in E-Gov, sie ist dort inaktiv; der Abgleich lässt sie unverändert. | Zusammen mit den übrigen nur in E-Gov vorhandenen Positionen bereinigen (E8 im Lösungsvorschlag). Keine Wirkung auf den Betrieb. |
 | S9 | **Prüfvermerk:** 314.1, 314.2 und 409 behalten ihre E-Gov-eigene Untergruppe. Richtig so? | Bestätigen; sonst die federführende OE in E-Gov von Hand auf die GEVER-Gruppe stellen. |
 | S10 | «Gültig von» aus GEVER ersetzt an 53 Positionen das Inbetriebnahmedatum in E-Gov (2023 → 2012). Einverstanden? | Übernehmen, wenn das Datum in E-Gov keine eigene Bedeutung hat; sonst `--belassen ValidFrom`. |
 | S11 | Die Vorlage «Kopieempfänger» gibt es nur in GEVER. Braucht E-Gov sie? | Wenn ja: in E-Gov anlegen lassen und mit `--referenz-erlauben` freigeben. |
