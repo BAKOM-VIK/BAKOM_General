@@ -385,8 +385,12 @@ class TestGruppen(Basis):
         self.assertEqual(a.ffoe["nicht übernommen: Gruppe ohne Entsprechung in E-Gov"], 1)
         self.assertEqual(a.ffoe["nicht übernommen: Gruppe in E-Gov inaktiv"], 1)
         self.assertEqual(a.ffoe["nicht übernommen: E-Gov-eigene Untergruppe bleibt (Prüfvermerk)"], 1)
-        self.assertEqual(a.ffoe["übernommen: neue Position"], 1)
-        self.assertEqual(a.ffoe["übernommen: in E-Gov bisher leer"], 1)
+        self.assertEqual(a.ffoe["übernommen: neue Position"], 1)         # 452 gibt es in E-Gov noch nicht
+        self.assertEqual(a.ffoe["übernommen: in E-Gov bisher leer"], 1)  # 02 gibt es in E-Gov, das Feld war leer
+        # jede GEVER-Position mit federführender OE steht in genau einer Kennzahl, und jede Kennzahl hat ihren Text
+        mit_gruppe = [z for z in a.gever.positionen if not oa.leer(a.gever.wirksam(z["TransportID"], "LeadingGroup"))]
+        self.assertEqual(sum(a.ffoe.values()), len(mit_gruppe))
+        self.assertEqual(set(a.ffoe) - set(schluessel for schluessel, _text in oa.FFOE_ZEILEN), set())
         # zweiter Lauf auf dem Ergebnis ändert nichts mehr
         gruppen_gever, gruppen_egov = hilfe.schreibe_gruppen(self.ordner)
         zweiter = oa.Abgleich(oa.Export(self.gever_pfad), oa.Export(self.ergebnis["import"]),
@@ -463,6 +467,11 @@ class TestGruppen(Basis):
         self.lauf(gever, egov, gruppen=True)
         mappe = openpyxl.load_workbook(self.ergebnis["bericht"])
         self.assertEqual(mappe.sheetnames[:3], ["Übersicht", "Entscheide", "Gruppen"])
+        uebersicht = dict((zeile[0].value, zeile[1].value) for zeile in mappe["Übersicht"].iter_rows() if zeile[0].value)
+        self.assertEqual(uebersicht["Federführende OE – neue Position (gibt es in E-Gov noch nicht): mit der Gruppe aus "
+                                    "GEVER angelegt"], 1)
+        self.assertEqual(uebersicht["Federführende OE – Summe der Zeilen oben (= GEVER-Positionen mit federführender OE)"],
+                         sum(self.abgleich.ffoe.values()))
         blatt = mappe["Gruppen"]
         zeilen = [[zelle.value for zelle in zeile] for zeile in blatt.iter_rows(min_row=2)]
         zuordnung = dict((z[2], z[5]) for z in zeilen if z[2])

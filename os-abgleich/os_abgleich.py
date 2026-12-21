@@ -168,6 +168,21 @@ G_UNTERGRUPPE = "E-Gov-eigene Untergruppe bleibt"
 G_LEER = "GEVER leer – E-Gov-Wert bleibt"
 G_REGEL = "Spalte bleibt gemäss Regel in E-Gov"
 
+# Kennzahlen zur federführenden Organisationseinheit im Blatt «Übersicht»: (Zähler, Anzeigetext), in dieser
+# Reihenfolge. «Bestehende Position» = gibt es in E-Gov schon; «neue Position» = gibt es dort noch nicht.
+FFOE_ZEILEN = [
+    ("bereits gleich", "bestehende Position: bereits gleich wie in GEVER"),
+    ("übernommen: in E-Gov bisher leer", "bestehende Position: aus GEVER übernommen, das Feld war in E-Gov bisher leer"),
+    ("übernommen: in E-Gov bisher andere Gruppe",
+     "bestehende Position: aus GEVER übernommen, in E-Gov stand bisher eine andere Gruppe"),
+    ("übernommen: neue Position", "neue Position (gibt es in E-Gov noch nicht): mit der Gruppe aus GEVER angelegt"),
+    ("nicht übernommen: Gruppe ohne Entsprechung in E-Gov",
+     "nicht übernommen: die GEVER-Gruppe hat in E-Gov keine Entsprechung (bestehende und neue Positionen)"),
+    ("nicht übernommen: Gruppe in E-Gov inaktiv", "nicht übernommen: die Gruppe ist in E-Gov inaktiv"),
+    ("nicht übernommen: E-Gov-eigene Untergruppe bleibt (Prüfvermerk)",
+     "nicht übernommen: E-Gov-eigene Untergruppe bleibt (Prüfvermerk)"),
+]
+
 # Hinweise, die ein Mensch bei der Prüfung ausdrücklich beurteilen soll («Bitte prüfen»). Alle übrigen
 # Hinweise dienen der Kenntnisnahme.
 PRUEF_ARTEN = {
@@ -2631,8 +2646,13 @@ def schreibe_pruefbericht(abgleich, pfad, tests, import_name, zeitpunkt):
     u.append(["Bestehende Positionen, die deaktiviert werden", len(deaktivieren)])
     u.append(["Geänderte Zellen in bestehenden Positionen", len(a.aenderungen)])
     u.append(["Bestehende Positionen mit mindestens einer Änderung", len(set(x["pos"].nr for x in a.aenderungen))])
-    for text, anzahl in sorted(a.ffoe.items()):
-        u.append(["Federführende OE – " + text, anzahl])
+    if a.ffoe:
+        # Jede GEVER-Position mit federführender OE steht in genau einer dieser Zeilen.
+        for schluessel, text in FFOE_ZEILEN:
+            if a.ffoe.get(schluessel):
+                u.append(["Federführende OE – " + text, a.ffoe[schluessel]])
+        u.append(["Federführende OE – Summe der Zeilen oben (= GEVER-Positionen mit federführender OE)",
+                  sum(a.ffoe.values())])
     u.append(["Offene Entscheide (Konflikte)", Z(len(a.offene_konflikte), S_WARNUNG if a.offene_konflikte else S_GUT)])
     zu_pruefen = sum(1 for h in a.hinweise if h[0] in PRUEF_ARTEN)
     u.append(["Hinweise", len(a.hinweise)])
