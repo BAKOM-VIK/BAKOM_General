@@ -309,8 +309,8 @@ E-Gov schon. «Neue Position» heisst: Es gibt sie in E-Gov noch nicht, sie wird
 
 | Fall | Positionen | Einzelheiten |
 |---|---|---|
-| bestehende Position, bereits gleich wie in GEVER | 1070 | – |
-| bestehende Position, aus GEVER übernommen – das Feld war in E-Gov bisher **leer** | 235 | 234 Strukturknoten (45 davon in E-Gov aktiv) und 453.44; keine aktive Endposition |
+| bestehende Position, bereits gleich wie in GEVER | 1069 | – |
+| bestehende Position, aus GEVER übernommen – das Feld war in E-Gov bisher **leer** | 236 | 235 Strukturknoten (46 davon in E-Gov aktiv) und 453.44; keine aktive Endposition. Geschrieben werden dafür 235 Zellen: 583.2 erbt den neuen Wert von 583. |
 | bestehende Position, aus GEVER übernommen – in E-Gov stand bisher eine **andere Gruppe** | 6 | 583.20, 583.21, 583.29: RA-RM → RA-AR · 688: RA → RA-AR · 163.3: RA-RM → RA · 523.2: KF-FK → KF |
 | **neue Position** (gibt es in E-Gov noch nicht), mit der Gruppe aus GEVER angelegt | 26 | 26 der 27 neuen Positionen: 534, 584 (+4), 521.18, 525.32, 681.5 (+4), 681.6 (+4), 681.20–29, 681.40–49; die 27., 165, steht in der nächsten Zeile |
 | nicht übernommen: Gruppe ohne Entsprechung | 5 | 070, 071, 072, 079 (bleiben `BAKOM-DIR-GDS`), 165 (neue Position, wird ohne federführende OE angelegt) |

@@ -1651,8 +1651,11 @@ class Abgleich:
                         ziel, art = "%s:%s" % (egov_tid, alias), u.eintraege[gever_tid]["art"]
             self.ziel_wirksam[(nr, eig)] = ziel
             if gleich(self.wirksam_neu(nr, eig), ziel):
-                if art:
+                if art and gleich(bisher, ziel):
                     self.ffoe["bereits gleich"] += 1
+                elif art:   # keine eigene Zelle nötig: Die Position erbt den neuen Wert der übergeordneten Position
+                    self.ffoe["übernommen: in E-Gov bisher leer" if leer(bisher)
+                              else "übernommen: in E-Gov bisher andere Gruppe"] += 1
                 continue
             p.neu_werte[eig] = None if leer(ziel) else ziel
             if p.neu:
@@ -2413,7 +2416,7 @@ def selbsttests(abgleich, import_pfad, geaenderte_teile):
 # =============================================================================
 
 # Zellstile des Prüfberichts
-S_NORMAL, S_KOPF, S_TITEL, S_FETT, S_GUT, S_WARNUNG, S_FEHLER, S_EINGABE, S_TEXT, S_GRAU, S_INFO = range(11)
+S_NORMAL, S_KOPF, S_TITEL, S_FETT, S_GUT, S_WARNUNG, S_FEHLER, S_EINGABE, S_TEXT, S_GRAU, S_INFO, S_PROZENT = range(12)
 
 
 class Z:
@@ -2421,6 +2424,13 @@ class Z:
 
     def __init__(self, wert, stil=S_NORMAL):
         self.wert, self.stil = wert, stil
+
+
+class Formel:
+    """Zelle mit Excel-Formel. Das Ergebnis wird mitgeschrieben, damit die Datei auch ohne Neuberechnung stimmt."""
+
+    def __init__(self, formel, ergebnis, stil=S_NORMAL):
+        self.formel, self.ergebnis, self.stil = formel, ergebnis, stil
 
 
 class Berichtsmappe:
@@ -2436,6 +2446,9 @@ class Berichtsmappe:
 
     @staticmethod
     def _zelle(ref, wert, stil):
+        if isinstance(wert, Formel):
+            ergebnis = repr(wert.ergebnis) if isinstance(wert.ergebnis, float) else wert.ergebnis
+            return '<c r="%s" s="%d"><f>%s</f><v>%s</v></c>' % (ref, wert.stil, xml_text(wert.formel), ergebnis)
         if isinstance(wert, Z):
             wert, stil = wert.wert, wert.stil
         if wert is None or wert == "":
@@ -2525,7 +2538,8 @@ class Berichtsmappe:
                xf(0, 6, numfmt=49),      # S_EINGABE (gelb = hier ausfüllen)
                xf(0, 0, numfmt=49),      # S_TEXT
                xf(4, 0),                 # S_GRAU
-               xf(0, 7)]                 # S_INFO
+               xf(0, 7),                 # S_INFO
+               xf(0, 0, numfmt=10)]      # S_PROZENT (0.00%)
         return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="%s">'
                 '<fonts count="%d">%s</fonts><fills count="%d">%s</fills>'
                 '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>%s</borders>'

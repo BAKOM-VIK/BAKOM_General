@@ -122,8 +122,8 @@ Sie müssen nicht angeben, welche Datei welche ist. Das Werkzeug erkennt es selb
 
      [OK] Importdatei lässt sich wieder einlesen
      [OK] ...
-   Prüfbericht: ...\ausgabe\Pruefbericht_20261221_155530.xlsx
-   Importdatei: ...\ausgabe\AN_EGOV_IMPORT_20261221_155530.xlsx
+   Prüfbericht: ...\ausgabe\Pruefbericht_20261222_143826.xlsx
+   Importdatei: ...\ausgabe\AN_EGOV_IMPORT_20261222_143826.xlsx
    ```
 
    Die Zahlen hängen von Ihren Exporten ab. Ohne die beiden Gruppen-Exporte (Schritt 2a) steht in der Zeile
