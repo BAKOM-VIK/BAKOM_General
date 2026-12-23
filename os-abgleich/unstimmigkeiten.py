@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import os_abgleich as oa  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 STERN = oa.STERN
 SCHWELLE = 0.5          # über diesem Anteil gilt eine Kategorie als «mehrheitlich unstimmig»
 MAX_BEISPIELE = 3       # so viele Beispiele werden dann gezeigt (je häufigstem Muster eines)
@@ -55,7 +55,34 @@ Z_STIMMT = "NICHT unstimmig"
 NICHT_VERGLEICHEN = ("TransportID", "TopLevelSubjectArea", "ParentSubjectArea", "IsActive", "CanBeSelected", "Remark",
                      "ShortName", "LeadingShortNameSeparator", "LeadingGroup")
 METADATEN = [e for e, r in oa.SPALTENREGELN.items() if r == oa.UEBERNEHMEN]
-TECHNIK = [e for e, r in oa.SPALTENREGELN.items() if r == oa.TECHNIK]
+# Technische Einstellungen in fester Reihenfolge (so bleiben die Nummern D1 bis D17 von Lauf zu Lauf gleich),
+# unabhängig davon, wie os_abgleich.py die einzelne Spalte heute behandelt.
+TECHNIK = ["DelimiterPrefixForFile", "DelimiterPrefixForSubFile", "ReferenceNumberCreationModeFile",
+           "MaxSubFileNestingLevelForFile", "DefaultHasClosingNote", "KeepSubjectAreaWhenRecording", "AllowUserFolderEdit",
+           "IsDocumentPreviewInitiallyVisible", "AdditionalComponentClassificationType", "IsHidden", "Protection", "Code",
+           "CopyRecipientsAttachmentTemplate", "CoverSheetAttachmentTemplate", "AttachedDocumentsAttachmentTemplate",
+           "ValidFrom", "ValidTo"]
+VORLAGEN = ("CopyRecipientsAttachmentTemplate", "CoverSheetAttachmentTemplate", "AttachedDocumentsAttachmentTemplate")
+VERWEISE = set(oa.REFERENZ_EIGENSCHAFTEN) | set(VORLAGEN)   # Spalten mit Verweisen oder festen Listenwerten
+
+# Was der Abgleich (os_abgleich.py) mit einer Kategorie macht, soweit es sich aus den Vorgaben von BAKOM ergibt
+FOLGE = {
+    "A1": "Wird in E-Gov neu angelegt; «Gültig von» und federführende OE aus GEVER (Vorgaben 3 und 7).",
+    "A2": "Vorgabe 9: Die Zeilen bleiben unverändert und werden im Prüfbericht ausgewiesen (Blatt «Nur in E-Gov»).",
+    "A3": "Vorgabe 9: wird im Prüfbericht ausgewiesen (Hinweis «Struktur verschieden»).",
+    "A4": "Vorgabe 5: Kurzbezeichnung und Trennzeichen werden an GEVER angeglichen; die Positionsnummer bleibt gleich.",
+    "B1": "Bleibt unverändert, bis ein Mensch entschieden hat (Blatt «Entscheide» im Prüfbericht).",
+    "E1": "Vorgabe 7: wird aus GEVER übernommen.",
+    "E2": "Vorgabe 7: wird aus GEVER übernommen; an aktiven Endpositionen mit Hinweis «Bitte prüfen».",
+}
+FOLGE_SPALTE = {
+    ("D", "MaxSubFileNestingLevelForFile"): "Vorgabe 4: wird aus GEVER übernommen (vorerst an den obersten Positionen gesetzt, "
+                                            "bis Vorgabe 1 geklärt ist).",
+    ("D", "CopyRecipientsAttachmentTemplate"): "Vorgabe 6: wird nicht transportiert – kein Handlungsbedarf.",
+    ("H", "CopyRecipientsAttachmentTemplate"): "Vorgabe 6: wird nicht transportiert – kein Handlungsbedarf.",
+    ("D", "ValidFrom"): "Vorgabe 3: Bestehende Positionen behalten den E-Gov-Wert – kein Handlungsbedarf.",
+    ("D", "ValidTo"): "Vorgabe 2: Die Enddaten in E-Gov werden gelöscht.",
+}
 
 
 # =============================================================================
@@ -187,6 +214,13 @@ class Bestandesaufnahme:
         self._verweise()
         self._stammdaten()
         self._wurzel()
+        for kategorie in self.kategorien:
+            if kategorie.nummer in FOLGE and not kategorie.bemerkung:
+                kategorie.bemerkung = FOLGE[kategorie.nummer]
+        for (buchstabe, eig), text in FOLGE_SPALTE.items():
+            kategorie = self.kat_von(buchstabe, eig) if (eig in self.e.spalte and eig in self.g.spalte) else None
+            if kategorie is not None and not kategorie.bemerkung:
+                kategorie.bemerkung = text
 
     # -- A: Bestand und Struktur ------------------------------------------------------------
     def _bestand_und_struktur(self):
@@ -350,7 +384,7 @@ class Bestandesaufnahme:
             k = self.neu("%s%d" % (buchstabe, laufnummer), thema, "%s: wirksamer Wert verschieden" % self.name(eig),
                          "Der wirksame Wert (Vererbung aufgelöst) ist in GEVER und E-Gov verschieden.",
                          "Positionen in beiden Systemen", bezug=bezug)
-            bekannt = self.e.bekannte_werte(eig) if eig in oa.REFERENZ_EIGENSCHAFTEN else None
+            bekannt = self.e.bekannte_werte(eig) if eig in VERWEISE else None
             for nr in self.gemeinsam:
                 g_roh, g_w, e_roh, e_w = self.werte(nr, eig)
                 verschieden = not oa.gleich(g_w, e_w)
@@ -568,7 +602,7 @@ class Bestandesaufnahme:
         laufnummer = 0
         for spalte in self.e.spalten:
             eig = spalte.eigenschaft
-            if eig not in oa.REFERENZ_EIGENSCHAFTEN or eig not in self.g.spalte or eig == "LeadingGroup":
+            if eig not in VERWEISE or eig not in self.g.spalte or eig == "LeadingGroup":
                 continue
             bekannt = self.e.bekannte_werte(eig)
             unbekannt = [nr for nr in self.in_gever
@@ -731,8 +765,8 @@ def schreibe(b, pfad, zeitpunkt):
     zeilen.append([])
     zeilen.append([Zelle("So lesen Sie diese Datei", S.S_FETT)])
     for titel, text in [
-        ("Blatt «Prüfung der Vorgaben»", "Ihre neun Punkte: Befund an den Daten, was es braucht, und wo die betroffenen "
-                                         "Positionen stehen."),
+        ("Blatt «Prüfung der Vorgaben»", "Ihre neun Punkte: Befund an den Daten, was es braucht, wo die betroffenen "
+                                         "Positionen stehen und ob der Punkt im Werkzeug umgesetzt ist."),
         ("Blatt «Kategorien»", "Alle geprüften Kategorien mit der Zahl der unstimmigen Positionen – auch die Kategorien "
                                "ohne Unstimmigkeit, damit sichtbar ist, dass sie geprüft wurden."),
         ("Blatt «Unstimmigkeiten»", "Jede betroffene Ordnungsposition, eine Zeile je Kategorie und Position. Mit dem "
@@ -753,7 +787,7 @@ def schreibe(b, pfad, zeitpunkt):
     mappe.blatt("Lesehilfe", zeilen, [58, 120], kopfzeile=False, filter=False)
 
     # ---- Prüfung der Vorgaben ----------------------------------------------------------------
-    mappe.blatt("Prüfung der Vorgaben", pruefung_der_vorgaben(b), [6, 44, 70, 86, 22, 26])
+    mappe.blatt("Prüfung der Vorgaben", pruefung_der_vorgaben(b), [6, 44, 70, 86, 22, 26, 26])
 
     # ---- Unstimmigkeiten (zuerst aufbauen, damit die Zeilenzahlen bekannt sind) ----------------------
     liste = [["Nr.", "Kategorie", "Zeilenart", "Position", "Titel", "Spalte / Merkmal", "GEVER: Rohwert",
@@ -872,11 +906,22 @@ def pruefung_der_vorgaben(b):
     g, e, u = b.g, b.e, b.u
     S, Zelle = oa, oa.Z
     kopf = ["Nr.", "Vorgabe", "Befund an den Daten", "Was die Vorgabe voraussetzt oder bewirkt", "Beurteilung",
-            "Betroffene Positionen: Kategorie"]
+            "Betroffene Positionen: Kategorie", "Stand im Werkzeug (os_abgleich.py %s)" % oa.VERSION]
     zeilen = [kopf]
+    umgesetzt = set(nr for nr, erfuellt in (
+        (2, "ValidTo" in oa.AUCH_LEER), (3, oa.SPALTENREGELN.get("ValidFrom") == oa.NUR_NEU),
+        (4, oa.SPALTENREGELN.get("MaxSubFileNestingLevelForFile") == oa.TECHNIK),
+        (5, oa.SPALTENREGELN.get("ShortName") == oa.NUMMER),
+        (6, oa.SPALTENREGELN.get("CopyRecipientsAttachmentTemplate") == oa.IGNORIEREN),
+        (7, True), (8, "Prüfvermerk: Gruppe ohne Entsprechung in E-Gov" in oa.PRUEF_ARTEN),
+        (9, "Nur in E-Gov: geerbte Werte ändern sich" in oa.PRUEF_ARTEN)) if erfuellt)
 
     def zeile(nr, vorgabe, befund, wirkung, urteil, kategorien, stil):
-        zeilen.append([nr, vorgabe, befund, wirkung, Zelle(urteil, stil), kategorien])
+        if nr in umgesetzt:
+            stand = Zelle("umgesetzt", S.S_GUT)
+        else:
+            stand = Zelle("offen – wird später geklärt" if nr == 1 else "offen", S.S_WARNUNG)
+        zeilen.append([nr, vorgabe, befund, wirkung, Zelle(urteil, stil), kategorien, stand])
 
     def n(nummer):
         return len(b.kat(nummer).unstimmig)
@@ -949,10 +994,10 @@ def pruefung_der_vorgaben(b):
     zeile(4, "Maximale Dossier-Verschachtelungstiefe aus GEVER übernehmen.",
           "GEVER: «%s» am Ordnungssystem, alle Positionen erben. E-Gov: am Ordnungssystem «%s»."
           % (b.text(w["g_oben"]) if w else "?", b.text(w["e_oben"]) if w else "?"),
-          "Zusammen mit Vorgabe 1 gehört der Wert in E-Gov ebenfalls ans Ordnungssystem, nicht an die Positionen. Er gilt "
-          "dann auch für die Positionen, die es nur in E-Gov gibt. Vor dem Import prüfen, ob E-Gov bereits tiefer "
-          "verschachtelte Dossiers hat.",
-          "machbar – Wert am Ordnungssystem setzen", k.nummer if k else "–", S.S_INFO)
+          "Das Werkzeug setzt den Wert an den obersten Positionen; alles darunter erbt, auch die Positionen, die es nur "
+          "in E-Gov gibt. Ob der Wert stattdessen ans Ordnungssystem gehört, wird mit Vorgabe 1 geklärt. Vor dem Import "
+          "prüfen, ob E-Gov bereits tiefer verschachtelte Dossiers hat.",
+          "machbar", k.nummer if k else "–", S.S_GUT)
 
     # 5 Kurzbezeichnung / Trennzeichen
     k_f = b.kat_von("F", "LeadingShortNameSeparator")
@@ -1013,8 +1058,7 @@ def pruefung_der_vorgaben(b):
           % (len(nur), sum(1 for nr in nur if nr in b.aktiv), ", ".join(nr for nr in nur if nr in b.aktiv) or "–",
              erbend, n("A3"), ", ".join(b.kat("A3").unstimmig) or "–"),
           "Die Zeilen dieser Positionen bleiben unverändert. Folge: Ändert sich die übergeordnete Position, ändert sich "
-          "bei ihnen der geerbte, wirksame Wert mit (bisher hat das Werkzeug solche Zellen fest gesetzt, damit das nicht "
-          "geschieht).",
+          "bei ihnen der geerbte, wirksame Wert mit. Der Prüfbericht weist jede solche Änderung unter «Bitte prüfen» aus.",
           "machbar", "A2, A3", S.S_GUT)
 
     # Querschnitt: leerer GEVER-Wert

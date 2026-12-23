@@ -108,7 +108,7 @@ Abgleich über die berechnete Positionsnummer:
 
 Besonderheit: Die vier Positionen 101.x sind in E-Gov anders modelliert (Kurzbezeichnung `.0` ohne Trennzeichen statt
 Kurzbezeichnung `0` mit Trennzeichen `.`). Die Nummer ist dieselbe; über die TransportID oder die Kurzbezeichnung
-allein wären sie nicht zuzuordnen.
+allein wären sie nicht zuzuordnen. Seit Version 0.4.0 gleicht der Abgleich die Schreibweise an GEVER an.
 
 **Folgerung:** Die Importdatei muss für jede bestehende Position die **E-Gov-TransportID** tragen. Am sichersten ist
 es, den E-Gov-Export als Gerüst zu nehmen und nur Inhalte zu ändern.
@@ -153,10 +153,13 @@ Aufbewahrungsfrist, Aussonderungsfrist, Archivwürdigkeit (+ Begründung, Method
 
 | Gruppe | Spalten (Anzeigename E-Gov) | Behandlung im Abgleich |
 |---|---|---|
-| **Identität / Struktur** (5) | TransportID, Ordnungspositionshierarchie, Übergeordnete Ordnungsposition, Kurzbezeichnung, Vorangestelltes Trennzeichen | bleibt wie in E-Gov (TransportID erhalten) |
+| **Identität / Struktur** (3) | TransportID, Ordnungspositionshierarchie, Übergeordnete Ordnungsposition | bleibt wie in E-Gov (TransportID erhalten) |
+| **Positionsnummer** (2) | Kurzbezeichnung, Vorangestelltes Trennzeichen | aus GEVER übernehmen; die Positionsnummer bleibt dabei gleich (seit Version 0.4.0, Vorgabe BAKOM; zuerst: bleibt wie in E-Gov) |
 | **Aktenführendes System** | Aktiv, Auswahl möglich, Bemerkung | wird berechnet (Invertierung) |
 | **Aktenführungs-Metadaten** | Bezeichnung de/en/fr/it, Archivwürdigkeit, Archivwürdigkeit Begründung, Aufbewahrungsfrist, Aussonderungsfrist, Schutzfristkategorie, Öffentlichkeitsstatus Zugangsgesuch, Öffentlichkeitsstatus Begründung, Datenschutz, Klassifizierungskategorie | aus GEVER übernehmen |
-| **Technische Einstellungen** (17) | Trennzeichen zwischen Subdossiers / nach Ordnungsposition, Geschäftszeichenbildung Dossier, Maximale Dossier-Verschachtelungstiefe, Standard-Verschlussvermerk, drei Vorlagen, «beim Registrieren behalten», Ordner-Bearbeitung, Dokumentvorschau, Zusatzkomponentenkategorie, Gültig von/bis, Versteckt, Schutz, Code | aus GEVER übernehmen, wo E-Gov den Wert aufnehmen kann (seit Version 0.3.0; zuerst: bleibt wie in E-Gov) |
+| **Technische Einstellungen** (13) | Trennzeichen zwischen Subdossiers / nach Ordnungsposition, Geschäftszeichenbildung Dossier, Maximale Dossier-Verschachtelungstiefe, Standard-Verschlussvermerk, «beim Registrieren behalten», Ordner-Bearbeitung, Dokumentvorschau, Zusatzkomponentenkategorie, Gültig bis, Versteckt, Schutz, Code | aus GEVER übernehmen, wo E-Gov den Wert aufnehmen kann (seit Version 0.3.0; zuerst: bleibt wie in E-Gov). «Gültig bis» folgt GEVER auch, wo GEVER leer ist (Vorgabe BAKOM) |
+| **Gültig von** (1) | Gültig von | bestehende Positionen behalten den E-Gov-Wert; neue Positionen erhalten das Datum aus GEVER (Vorgabe BAKOM) |
+| **Vorlagen** (3) | Vorlage für Anlage «Kopieempfänger», für Deckblatt, für Anlage «Auflistung der Anlagen» | werden nicht transportiert (Vorgabe BAKOM) |
 | **Federführende Organisationseinheit** (1) | Federführende Organisationseinheit | aus GEVER übernehmen, übersetzt über die Gruppen-Exporte; ohne diese bleibt sie wie in E-Gov |
 | **Nur in GEVER vorhanden** | Methode Sampling / Selektion, Status, Standort, Beschreibung Dossierbildung | kann E-Gov nicht aufnehmen |
 
@@ -164,9 +167,11 @@ Die **federführende Organisationseinheit** ist ein OS-Attribut, verweist aber a
 Ohne Kenntnis der Gruppen bleibt sie deshalb, wie sie in E-Gov ist. Mit den Gruppen-Exporten beider Systeme lässt
 sie sich aus GEVER übernehmen – die Gruppen tragen überwiegend dieselbe TransportID.
 
-Die 18 Spalten der beiden letzten Gruppen galten in der ersten Fassung als «systemspezifische Technik» und blieben
-in E-Gov unverändert. Sie sind in [04_Systemspezifische_Technik.md](04_Systemspezifische_Technik.md) einzeln
-untersucht; seither gilt der Grundsatz «alles, wo möglich, aus GEVER».
+Die 18 Spalten der Gruppen «Technische Einstellungen», «Gültig von», «Vorlagen» und «Federführende
+Organisationseinheit» galten in der ersten Fassung als «systemspezifische Technik» und blieben in E-Gov unverändert.
+Sie sind in [04_Systemspezifische_Technik.md](04_Systemspezifische_Technik.md) einzeln untersucht; seither gilt der
+Grundsatz «alles, wo möglich, aus GEVER», eingeschränkt durch die Vorgaben von BAKOM vom 22.12.2026
+([Lösungsvorschlag](02_Loesungsvorschlag.md), Kapitel 5.1).
 
 ### Abweichungen der wirksamen Werte (1318 gemeinsame Positionen)
 

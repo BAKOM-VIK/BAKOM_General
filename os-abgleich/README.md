@@ -12,8 +12,9 @@ Aus einem GEVER-Export und einem E-Gov-Export des Ordnungssystems erzeugt `os_ab
 1. eine **Importdatei für E-Gov** – mit den TransportIDs von E-Gov, **invertiertem aktenführendem System** (was GEVER
    an E-Gov abgetreten hat, ist in E-Gov aktiv; alles andere inaktiv) und allem Übrigen aus GEVER, soweit E-Gov den
    Wert aufnehmen kann: Aktenführungs-Metadaten (Archivwürdigkeit, Fristen, Datenschutz …), technische Einstellungen
-   (Aktenzeichenbildung, Verschachtelungstiefe, Gültigkeit …) und – mit den Gruppen-Exporten – die federführende
-   Organisationseinheit;
+   (Aktenzeichenbildung, Verschachtelungstiefe, «Gültig bis» …) und – mit den Gruppen-Exporten – die federführende
+   Organisationseinheit. Nicht überschrieben werden «Gültig von» bestehender Positionen und die Vorlagen; Positionen,
+   die es nur in E-Gov gibt, bleiben unverändert (Vorgaben von BAKOM vom 22.12.2026, seit Version 0.4.0);
 2. einen **Prüfbericht** (Excel) mit jeder geplanten Änderung, einer Entscheidliste für Konfliktfälle und den
    Punkten, die ein Mensch ausdrücklich prüfen soll («Bitte prüfen»).
 
@@ -57,7 +58,7 @@ python os_abgleich.py --gever GEVER.xlsx --egov EGOV.xlsx --gruppen-gever GRUPPE
 | `--gruppen-gever`, `--gruppen-egov` | Exporte der Gruppen beider Systeme (freiwillig, nur gemeinsam): die federführende Organisationseinheit wird aus GEVER übernommen |
 | `--entscheide` | Prüfbericht eines früheren Laufs mit ausgefülltem Blatt «Entscheide» (und von Hand zugeordneten Gruppen im Blatt «Gruppen») |
 | `--ausgabe` | Zielordner (Standard: `ausgabe`) |
-| `--belassen EIGENSCHAFT` | eine Eigenschaft ausnahmsweise nicht aus GEVER übernehmen, z. B. `PublicDisclosureIntention`, `MaxSubFileNestingLevelForFile`, `ValidFrom` oder `LeadingGroup` (mehrfach möglich) |
+| `--belassen EIGENSCHAFT` | eine Eigenschaft ausnahmsweise nicht aus GEVER übernehmen, z. B. `PublicDisclosureIntention`, `MaxSubFileNestingLevelForFile`, `ValidTo` oder `LeadingGroup` (mehrfach möglich) |
 | `--referenz-erlauben WERT` | technischen GEVER-Wert freigeben, der im E-Gov-Export nicht vorkommt |
 
 ## Unstimmigkeiten-Liste
@@ -72,7 +73,7 @@ liest dieselben Exporte aus `eingang` (oder `--gever`, `--egov`, `--gruppen-geve
 | Blatt | Inhalt |
 |---|---|
 | Lesehilfe | Grundlage, Kennzahlen, Erklärung |
-| Prüfung der Vorgaben | die neun Vorgaben von BAKOM (Stand 22.12.2026), an den Daten geprüft: Befund, Voraussetzung, betroffene Kategorien |
+| Prüfung der Vorgaben | die neun Vorgaben von BAKOM (Stand 22.12.2026), an den Daten geprüft: Befund, Voraussetzung, betroffene Kategorien und Stand im Werkzeug (2 bis 9 umgesetzt, 1 offen) |
 | Kategorien | alle geprüften Kategorien mit Anzahl und Anteil der unstimmigen Positionen – auch jene ohne Unstimmigkeit |
 | Unstimmigkeiten | jede betroffene Position, eine Zeile je Kategorie und Position, mit Rohwert und wirksamem Wert beider Systeme |
 | Ordnungssystem-Ebene | die Vorgabewerte der obersten Ebene beider Systeme – massgebend, sobald Vererbung («*») 1:1 übernommen wird |

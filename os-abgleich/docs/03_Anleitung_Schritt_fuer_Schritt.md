@@ -115,20 +115,20 @@ Sie müssen nicht angeben, welche Datei welche ist. Das Werkzeug erkennt es selb
    ```
    Positionen GEVER / E-Gov:        1345 / 1333
    Neue Positionen für E-Gov:       27
-   Geänderte Zellen:                1050
+   Geänderte Zellen:                981
    Offene Entscheide (Konflikte):   16
    Federführende OE:                aus GEVER; 106 von 117 GEVER-Gruppen in E-Gov zugeordnet
-   Hinweise:                        27 (davon «Bitte prüfen»: 20)
+   Hinweise:                        37 (davon «Bitte prüfen»: 31)
 
      [OK] Importdatei lässt sich wieder einlesen
      [OK] ...
-   Prüfbericht: ...\ausgabe\Pruefbericht_20261222_143826.xlsx
-   Importdatei: ...\ausgabe\AN_EGOV_IMPORT_20261222_143826.xlsx
+   Prüfbericht: ...\ausgabe\Pruefbericht_20261223_143732.xlsx
+   Importdatei: ...\ausgabe\AN_EGOV_IMPORT_20261223_143732.xlsx
    ```
 
    Die Zahlen hängen von Ihren Exporten ab. Ohne die beiden Gruppen-Exporte (Schritt 2a) steht in der Zeile
    «Federführende OE» stattdessen `bleibt wie in E-Gov (keine Gruppen-Exporte angegeben)`, und es sind weniger
-   geänderte Zellen (mit den Exporten vom 30.11.2026: 808 statt 1050).
+   geänderte Zellen (mit den Exporten vom 30.11.2026: 740 statt 981).
 
 3. Kontrollieren: Steht vor **jeder** Zeile `[OK]`? Dann Enter drücken; das Fenster schliesst sich.
 
@@ -161,21 +161,34 @@ Reihenfolge durch:
    - «Prüfvermerk: E-Gov-eigene Untergruppe bleibt»: E-Gov verwendet eine feinere Organisationseinheit, als GEVER
      nennt. Sie bleibt stehen. Ist sie richtig? Wenn nicht: die federführende Organisationseinheit dieser Position in
      E-Gov von Hand umstellen.
+   - «Prüfvermerk: Gruppe ohne Entsprechung in E-Gov» und «Prüfvermerk: Gruppe in E-Gov inaktiv»: GEVER nennt für
+     diese Position eine Organisationseinheit, die es in E-Gov nicht gibt oder die dort inaktiv ist. Die Position
+     behält ihre bisherige Einheit. Abhilfe: die Gruppe in E-Gov nachbilden bzw. aktivieren (siehe Schritt 6,
+     «Gruppen»).
+   - «Nur in E-Gov: geerbte Werte ändern sich»: Positionen, die es im GEVER-OS nicht gibt, bleiben unangetastet.
+     Sie erben aber Werte von der übergeordneten Position, und diese ändert sich. Der Hinweis nennt jeden Wert
+     vorher und nachher. Ist das richtig? Wenn nicht: den bisherigen Wert an der Position in E-Gov ausdrücklich
+     eintragen. Besonders genau hinsehen, wenn die Position **aktiv** ist.
+   - «Struktur verschieden»: Eine Position hat in einem System Unterpositionen, im andern nicht. Zur Klärung an
+     die OS-verantwortliche Stelle.
    - «Federführung ändert an aktiver E-Gov-Position»: Ist die neue Organisationseinheit richtig?
    - «Titeländerung an aktiver E-Gov-Position»: Ist der neue Titel richtig?
-   - «Einstellung aus GEVER ändert E-Gov»: Eine technische Einstellung (z. B. Verschachtelungstiefe, Gültig von)
+   - «Einstellung aus GEVER ändert E-Gov»: Eine technische Einstellung (z. B. Verschachtelungstiefe, Gültig bis)
      kommt neu aus GEVER. Ist das gewollt?
    - «Aktenzeichenbildung …»: Aktenzeichen würden anders gebildet als bisher bzw. als in GEVER – melden.
    - «Schutzregel: Einschränkung nicht übernommen»: GEVER würde eine in E-Gov aktive Position verstecken oder ihre
      Gültigkeit verkürzen. Das Werkzeug hat das **nicht** übernommen. Ist die Einschränkung gewollt, in E-Gov von
      Hand setzen.
    - «Referenz nicht nachgewiesen»: Ein GEVER-Wert wurde vorsichtshalber nicht übernommen.
+   - «Positionsnummer nicht angeglichen»: Kurzbezeichnung und Trennzeichen einer Position liessen sich nicht an
+     GEVER angleichen, ohne die Nummer einer anderen Position zu verändern – melden.
    - «GEVER-Stammdaten prüfen»: Die Angaben in GEVER sind widersprüchlich.
 5. **Entscheide** und – falls vorhanden – **Gruppen**: siehe Schritt 6.
 
 Die Blätter «Positionen» und «Zelländerungen» enthalten alle Einzelheiten zum Nachschlagen (mit Filter in der
-Kopfzeile). Das Blatt «Vergleich mit GEVER» zeigt für jede Spalte, an wie vielen Positionen E-Gov nach dem Abgleich
-mit GEVER übereinstimmt – und weshalb an den übrigen nicht.
+Kopfzeile). Das Blatt «Nur in E-Gov» führt die Positionen auf, die es im GEVER-OS nicht gibt, samt den geerbten
+Werten, die sich bei ihnen ändern. Das Blatt «Vergleich mit GEVER» zeigt für jede Spalte, an wie vielen Positionen
+E-Gov nach dem Abgleich mit GEVER übereinstimmt – und weshalb an den übrigen nicht.
 
 ## Schritt 6 – Entscheide eintragen (nur wenn das Blatt «Entscheide» Zeilen enthält)
 
@@ -201,19 +214,31 @@ diese Positionen in E-Gov **unverändert**, bis Sie entschieden haben.
 Beim nächsten Abgleich (Wochen oder Monate später) legen Sie den letzten Prüfbericht wieder in `eingang`. So bleiben
 frühere Entscheide erhalten.
 
-### Gruppen von Hand zuordnen (nur wenn das Blatt «Gruppen» vorhanden ist)
+### Gruppen: fehlende Gruppen nachbilden oder von Hand zuordnen (nur wenn das Blatt «Gruppen» vorhanden ist)
 
 Das Blatt **Gruppen** zeigt, welche Organisationseinheit von GEVER welcher in E-Gov entspricht. Fast alle werden
 automatisch gefunden. Zuoberst stehen – in der Spalte «Zuordnung» farbig hinterlegt – die Gruppen, die im OS
-verwendet werden, in E-Gov aber fehlen.
+verwendet werden, in E-Gov aber fehlen; in der Spalte «Bemerkung» stehen die betroffenen Positionen.
 
-1. Für eine solche Zeile entscheiden, welche E-Gov-Gruppe an ihre Stelle treten soll. Die Spalte «Vorschlag» nennt
-   die übergeordnete Gruppe; weiter unten im Blatt stehen die Gruppen, die es nur in E-Gov gibt.
+**Weg A – die Gruppe in E-Gov nachbilden (so von BAKOM vorgesehen):**
+
+1. Die Gruppe in E-Gov anlegen lassen: **Kurzbezeichnung und Bezeichnung genau wie in GEVER** (Spalten
+   «Kurzbezeichnung GEVER» und «Bezeichnung GEVER» im Blatt «Gruppen»), unter der Gruppe aus der Spalte
+   «Vorschlag (übergeordnete Gruppe)», aktiv.
+2. Die Gruppen **neu aus E-Gov exportieren** (Schritt 2a) und im Ordner `eingang` den alten Gruppen-Export von
+   E-Gov ersetzen.
+3. Das Werkzeug nochmals starten. Die Gruppe ist jetzt zugeordnet, der Prüfvermerk verschwunden.
+
+**Weg B – eine bestehende E-Gov-Gruppe an ihre Stelle setzen:**
+
+1. Für die Zeile entscheiden, welche E-Gov-Gruppe an die Stelle der fehlenden treten soll. Die Spalte «Vorschlag»
+   nennt die übergeordnete Gruppe; weiter unten im Blatt stehen die Gruppen, die es nur in E-Gov gibt.
 2. In der **gelben Spalte «E-Gov-Gruppe von Hand»** die Kurzbezeichnung dieser E-Gov-Gruppe eintragen
    (z. B. `BAKOM-DIR-STAB`).
 3. Speichern, den Prüfbericht in `eingang` legen und das Werkzeug nochmals starten – wie bei den Entscheiden.
 
-Bleibt die Spalte leer, behält die betroffene Position in E-Gov ihre bisherige federführende Organisationseinheit.
+Geschieht keines von beiden, behält die betroffene Position in E-Gov ihre bisherige federführende
+Organisationseinheit, und der Prüfvermerk bleibt stehen.
 
 Weiter unten im Blatt, bei den Gruppen, die es nur in E-Gov gibt, kann **«nur in E-Gov – Prüfvermerk»** stehen. Das
 heisst: Diese Untergruppe bleibt an den genannten Positionen federführend, obwohl GEVER die übergeordnete Gruppe
