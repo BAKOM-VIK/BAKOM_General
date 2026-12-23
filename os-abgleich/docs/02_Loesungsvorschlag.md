@@ -274,6 +274,51 @@ K6 in GEVER Strukturknoten, in E-Gov aktive Endposition.
 | E11 | **Betriebsvariante** und Zuständigkeit (Kapitel 7). | Kurzfristig Variante A. |
 | E12 | **Dürfen die Exporte im Git-Repository abgelegt werden?** Sie enthalten interne Angaben (u. a. den Namen der exportierenden Person). | Bis zum Entscheid nicht ablegen (aktueller Stand). |
 
+### 5.1 Vorgaben von BAKOM vom 22.12.2026 – geprüft, noch nicht umgesetzt
+
+Am 22.12.2026 hat BAKOM neun Vorgaben zu den Regeln gemacht. Sie sind an den Exporten geprüft; Befund und alle
+betroffenen Positionen stehen in der Unstimmigkeiten-Liste (`unstimmigkeiten.py`, Blätter «Prüfung der Vorgaben»
+und «Unstimmigkeiten»). **Das Werkzeug rechnet weiterhin nach den Regeln aus Kapitel 2.** Umgesetzt wird erst nach
+Freigabe; wo eine Vorgabe den Regeln aus Kapitel 2 widerspricht, gilt dann die Vorgabe.
+
+| Nr. | Vorgabe | Prüfergebnis | Heute im Werkzeug |
+|---|---|---|---|
+| 1 | Vererbung nicht auflösen, sondern direkt aus GEVER übernehmen | machbar mit Voraussetzung – **offen, wird später geklärt** (siehe unten) | löst die Vererbung auf (R4) |
+| 2 | «Gültig bis» wie in GEVER überall leer | machbar: 4 Enddaten in E-Gov würden gelöscht (583.0, 583.1, 583.9 inaktiv; 451.2 aktiv, nicht wählbar) | Enddaten bleiben |
+| 3 | «Gültig von»: bestehende Positionen nicht überschreiben, neue aus GEVER | machbar; 25 der 27 neuen Positionen haben in GEVER kein Datum und würden ohne angelegt | überschreibt 56 bestehende |
+| 4 | Maximale Verschachtelungstiefe aus GEVER | machbar; wo der Wert in E-Gov steht, hängt von Vorgabe 1 ab | setzt 5 an den 8 obersten Positionen |
+| 5 | Kurzbezeichnung und vorangestelltes Trennzeichen aus GEVER | machbar: betrifft 101.0–101.9, die Nummern bleiben gleich | bleibt wie in E-Gov |
+| 6 | Vorlage aus GEVER ignorieren (nicht transportieren) | machbar | wird geprüft und gemeldet |
+| 7 | Die zwei fehlenden Gruppen werden von Hand nachgebildet; die federführende OE kommt aus GEVER | machbar: Kurzbezeichnung und Bezeichnung genau wie in GEVER, Gruppe aktiv, danach neuer Gruppen-Export aus E-Gov | unverändert |
+| 8 | Gruppe ohne Entsprechung oder Entsprechung inaktiv: Punkt für die Human Review | machbar: heute 5 Positionen (070, 071, 072, 079, 165) | Hinweis je Gruppe, noch nicht je Position |
+| 9 | Positionen, die es in GEVER so nicht gibt: im Prüfbericht anzeigen, nicht a priori ändern | machbar: 15 Positionen nur in E-Gov, dazu 032, 681.2, 681.4 mit anderer Struktur | setzt dort 28 geerbte Zellen fest |
+
+**Vorgabe 1 – was später zu klären ist**
+
+Hintergrund: GEVER erbt fünf Werte von ganz oben (Ordnungssystem bzw. Standardeinstellung), E-Gov liefert dort
+andere. Werden die `*` 1:1 übernommen, ohne das auszugleichen, erhalten in E-Gov 1312 Positionen kein Trennzeichen
+nach der Ordnungsposition mehr (127 davon aktiv), 1319 kein Trennzeichen zwischen Subdossiers, 1345 keine
+Verschachtelungstiefe, 1077 den Öffentlichkeitsstatus «NoFreedomOfInformationAct» statt «Zu prüfen» und 635 keine
+Aufbewahrungsfrist. Allein wegen der verschieden gespeicherten Vererbung ändern sich rund 12'700 Zellen
+bestehender Positionen (heute: 1050).
+
+1. **Wo stehen die fünf Vorgabewerte in E-Gov?**
+   - *an den 8 obersten Positionen (0–6, 9), alles darunter erbt wie in GEVER* – 39 Zellen weichen dann vom
+     GEVER-Rohwert ab; das Werkzeug ändert weiterhin nur Positionen. Nachgerechnet: alle wirksamen Werte gleich wie in
+     GEVER. **Empfehlung.**
+   - *am Ordnungssystem, über die Importdatei gesetzt* – alle Positionen roh gleich wie in GEVER. Nimmt der Import
+     diese eine Zeile nicht an, fehlen die Trennzeichen; das zeigt erst der Testimport.
+   - *am Ordnungssystem, vorher von Hand gesetzt* – das Werkzeug prüft dann nur, ob oben dasselbe steht wie in GEVER.
+2. **Was gilt, wo GEVER leer ist und E-Gov einen Wert hat?** Betroffen: 208 Begründungen der Archivwürdigkeit,
+   23 Begründungen zum Öffentlichkeitsstatus, 9 Aussonderungsfristen. Empfehlung: Der E-Gov-Wert bleibt und wird als
+   bewusste Abweichung ausgewiesen («Gültig bis» wird gemäss Vorgabe 2 in jedem Fall geleert).
+3. **Was gilt für die 15 Positionen, die es nur in E-Gov gibt?** Bleiben ihre Zeilen unangetastet (Vorgabe 9), erben
+   sie neu von der übergeordneten Position: 25 wirksame Werte ändern sich. Bei 92 «Support und Servicemanagement»,
+   der einzigen aktiven, würde die Aufbewahrungsfrist von leer auf 0 und die Archivwürdigkeit von «noch nicht
+   bewertet» auf «nicht archivwürdig» wechseln. Empfehlung: bei 92 die bisher geerbten Werte fest eintragen, die
+   14 inaktiven unangetastet lassen, alle 15 unter «Bitte prüfen» ausweisen. Diese Frage stellt sich mit Vorgabe 9
+   auch dann, wenn Vorgabe 1 nicht umgesetzt wird.
+
 ---
 
 ## 6. Annahmen, die nur ein Testimport bestätigen kann
